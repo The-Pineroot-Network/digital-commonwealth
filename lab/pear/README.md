@@ -1,12 +1,12 @@
-# Pear replication and runtime distribution lab
+# Pear replication, runtime distribution and Commonwealth Hello lab
 
 **Status** · Disposable Round 3 experiment. No foundational technology has been selected.
 
-The lab runs two isolated exercises. The first uses Hypercore, Hyperswarm and HyperDHT under Node.js to test log replication, cold bootstrap and data recovery. The second uses the native Pear v3.8.0 CLI and Bare v1.40.0 runtime to test independent software staging, seeding, warm-sidecar bootstrap behavior and clean application installation after the original publisher disappears. The [Pear architecture documentation](https://docs.pears.com/) describes how these modules relate to the Pear CLI, Bare and Pear OTA.
+The lab runs three isolated exercises. The first uses Hypercore, Hyperswarm and HyperDHT under Node.js to test log replication, cold bootstrap and data recovery. The second uses the native Pear v3.8.0 CLI and Bare v1.40.0 runtime to test independent software staging, seeding, warm-sidecar bootstrap behavior and clean application installation after the original publisher disappears. The third exercises a disposable **Commonwealth Hello** composition (`commonwealth-hello.cjs`) using Hypercore, Hyperswarm, HyperDHT and Node.js `node:crypto` to measure how much custom identity, encryption, membership and scoped authorization code is required beyond native Holepunch transport and replication. The [Pear architecture documentation](https://docs.pears.com/) describes how these modules relate to the Pear CLI, Bare and Pear OTA.
 
 ## Reproduce
 
-Use x86-64 Linux with Bash, `ip` from iproute2, `unshare` from util-linux, unprivileged user, mount and PID namespaces, `curl`, `jq`, `unzip`, `tar`, `sha256sum` and Node.js 26.13.1. The lockfile pins the npm package versions and integrity hashes, and `run-runtime.sh` checks SHA-256 digests for the pinned Pear and Bare release archives before entering the isolated namespace. Each exercise starts in a new network namespace with loopback as its sole interface.
+Use x86-64 Linux with Bash, `ip` from iproute2, `unshare` from util-linux, unprivileged user, mount and PID namespaces, `curl`, `jq`, `unzip`, `tar`, `sha256sum` and Node.js 26.13.1. The lockfile pins the npm package versions and integrity hashes, and `run-runtime.sh` checks SHA-256 digests for the pinned Pear and Bare release archives before entering the isolated namespace. Each exercise starts in a new network namespace with loopback as its sole interface; `run-hello.sh` also enters a private mount and PID namespace with an empty `/etc/resolv.conf` and `hosts: files` in `/etc/nsswitch.conf`.
 
 From the repository root, run the following commands.
 
@@ -14,9 +14,10 @@ From the repository root, run the following commands.
 npm --prefix lab/pear ci --ignore-scripts --no-audit --no-fund
 npm --prefix lab/pear run experiment
 bash lab/pear/run-runtime.sh
+npm --prefix lab/pear run hello
 ```
 
-Each command prints JSON records and exits nonzero if an assertion fails. The [CI workflow](../../.github/workflows/pear.yml) repeats both exercises on a standard hosted Linux runner and uploads the transcripts.
+Each command prints JSON records and exits nonzero if an assertion fails. The [CI workflow](../../.github/workflows/pear.yml) repeats all three exercises on a standard hosted Linux runner and uploads the transcripts.
 
 ## Procedure
 
@@ -37,6 +38,18 @@ Each command prints JSON records and exits nonzero if an assertion fails. The [C
 5. Shut down the `publisher` sidecar and delete both the `publisher` store and the `replica` extracted output files, leaving only the `replica` Pear Hypercore store.
 6. Run `pear seed` from the retained `replica` store, then run `pear install` from a fresh empty `fresh` profile, verify the SHA-256 digests and execute `./bare ./commonwealth-hello.js` (`Hello, Commonwealth. v1.40.0`).
 
+### 3. Commonwealth Hello composition (`commonwealth-hello.cjs`)
+
+1. Enter an isolated user, mount, network and PID namespace (`unshare --user --map-root-user --net --mount --pid --fork --kill-child`) with an empty `/etc/resolv.conf`, `hosts: files` in `/etc/nsswitch.conf`, loopback only, zero IPv4 or IPv6 routes and verified DNS failure (`dns.lookup` and `Resolver.resolve4`).
+2. Start a local HyperDHT bootstrap (`127.0.0.1:49741`), founding authority `operator-a`, surviving operators `operator-b` and `operator-c` and clean member profiles `alice-d1` and `bob`, each in separate child processes with distinct storage paths and transport keys.
+3. Have `operator-a` sign and append an invitation admitting Alice plus grants for `resource:alpha` and `resource:control` on a replicated Hypercore authority log. Replicate and verify the authority log at `operator-b` and `operator-c`.
+4. Have Alice sign a greeting to `resource:alpha` at `operator-b`, replicate `publicState` to `operator-c` and verify through `bob` reading solely from `operator-c` (Tests 07, 08 and 09).
+5. Have Alice send a unique end-to-end encrypted payload to Bob (ephemeral X25519 ECDH, HKDF-SHA256, ChaCha20-Poly1305 AEAD and Ed25519 outer and inner signatures) into `operator-b`'s correspondence Hypercore store. Inspect `operator-b`'s raw stored block bytes and metadata, confirm `operator-b`'s own key fails decryption and confirm `bob` replicates from `operator-b`, verifies Alice's signatures and decrypts the original payload (Test 06).
+6. Confirm `operator-b` and `operator-c` deny an out-of-scope write to `resource:beta`, replicate `operator-a`'s revocation of `resource:alpha`, reject a second write to `resource:alpha` and still permit `resource:control` (Test 09).
+7. Replicate `operator-a`'s revocation of Alice's membership, confirm `operator-c` rejects member writes (`MEMBERSHIP_REVOKED`) while verifying a standalone Ed25519 challenge against Alice's identity key (Test 07).
+8. Export Alice's identity from `alice-d1` to clean `alice-d2`, delete `alice-d1`, kill `operator-a` (`SIGKILL`) and delete its storage, retire the initial bootstrap, restart surviving `operator-b` from retained disk storage onto a fresh bootstrap (`127.0.0.1:49742`) and verify a fresh challenge signed on `alice-d2` against Alice's original public key (Test 05).
+9. Report exact non-empty line counts distinguishing custom identity, encryption and authorization code from Holepunch replication and transport wiring.
+
 See the [experimental record](../../results/pear/README.md) for observations and limits.
 
-**A retained Pear store can re-seed and install a verified application after the publisher is removed.**
+**Hypercore provides replication and transport while identity, confidentiality, membership and authorization require custom composition.**

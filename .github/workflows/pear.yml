@@ -38,6 +38,10 @@ jobs:
         run: bash run-runtime.sh | tee runtime-distribution.jsonl
         working-directory: lab/pear
         shell: bash
+      - name: Test Commonwealth Hello composition
+        run: bash run-hello.sh | tee commonwealth-hello.jsonl
+        working-directory: lab/pear
+        shell: bash
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
@@ -45,4 +49,5 @@ jobs:
           path: |
             lab/pear/loopback-replication.jsonl
             lab/pear/runtime-distribution.jsonl
+            lab/pear/commonwealth-hello.jsonl
           if-no-files-found: ignore
