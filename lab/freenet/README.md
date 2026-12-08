@@ -6,15 +6,15 @@
 
 ## Reproduce
 
-Use x86-64 Linux with unprivileged user, network and mount namespaces enabled. The experiment uses Bash, curl, GNU coreutils, iproute2, util-linux, OpenSSL 3 or later and Python 3. It needs internet access during provisioning to fetch the two pinned Freenet release archives. The runner checks their SHA-256 digests before starting the isolated phase. [Freenet v0.2.172 release](https://github.com/freenet/freenet-core/releases/tag/v0.2.172)
+Use x86-64 Linux with unprivileged user, network and mount namespaces enabled. The experiment uses Bash, curl, GNU coreutils, iproute2, util-linux, OpenSSL 3 or later, Python 3 and a Rust toolchain with the `wasm32-unknown-unknown` target. Provisioning fetches the two pinned Freenet release archives and builds the locked WebAssembly contract from [the contract manifest](contract/Cargo.toml) before entering the isolated namespace. The runner checks the release SHA-256 digests and locks dependencies against `Cargo.lock` before starting the isolated phase. [Freenet v0.2.172 release](https://github.com/freenet/freenet-core/releases/tag/v0.2.172)
 
 ```bash
 bash lab/freenet/run.sh ./freenet-evidence
 ```
 
-The output directory must be new. The runner records assertions, peer queries, logs, signed state, served assets and the publisher's public key there. Private keys, node stores and client profiles live in temporary directories which the runner removes after it stops the nodes. The [GitHub Actions workflow](../../.github/workflows/freenet.yml) retains the public measurements and run summary.
+The output directory must be new. The runner records assertions, peer queries, build logs, WASM digests, signed states, served assets and public keys there. Private keys, node stores and client profiles live in temporary directories which the runner removes after it stops the nodes. The [GitHub Actions workflow](../../.github/workflows/freenet.yml) retains the sanitized measurements and run summary.
 
-## Topology and trial
+## Topology and isolation
 
 | Role | Freenet peering | Local API | Bootstrap input |
 |---|---|---|---|
@@ -23,12 +23,18 @@ The output directory must be new. The runner records assertions, peer queries, l
 | Initial peer C | `127.0.0.1:31373` | `127.0.0.1:7503` | B's address and X25519 public key |
 | Replacement peer D | `127.0.0.1:31374` | `127.0.0.1:7504` | B's address and X25519 public key |
 
-Every node has a distinct transport identity, store and configuration. The runner starts D with empty directories after stopping A and removing A's store. Reader profiles start empty and use the website contract ID through their own peer's local API. All roles are administered by one person or one CI job on the same host.
+Every node has a distinct transport identity, store and configuration. The runner starts D with empty directories after stopping A and removing A's store. Reader profiles start empty and query contract IDs through their own peer's local API. All roles are administered by one person or one CI job on the same host.
 
-The runner provisions the binaries, then creates a network namespace with just loopback and a mount namespace with an empty resolver configuration and files-only hostname lookup. It checks the absence of external IPv4 and IPv6 routes, attempts a forbidden connection to a documentation address and confirms that a conventional hostname fails to resolve. It supplies numeric bootstrap addresses and suppresses remote gateway index loading and automatic updates for the pinned release.
+The runner provisions the binaries and builds the WebAssembly contract, then creates a network namespace with just loopback and a mount namespace with an empty resolver configuration and files-only hostname lookup. It checks the absence of external IPv4 and IPv6 routes, attempts a forbidden connection to a documentation address and confirms that a conventional hostname fails to resolve. It supplies numeric bootstrap addresses and suppresses remote gateway index loading and automatic updates for the pinned release.
 
-The fixture is a two-file static website carrying a unique public greeting. The built-in `fdev website` contract packages the files as XZ-compressed state and signs the version and archive with Ed25519. The operator publishes through A. C and B retrieve the contract before A is stopped, then D fetches and serves the original state through the surviving overlay. The runner verifies the downloaded archive against the original public key and confirms that an edited copy fails verification. It moves the website signing key into a separate publisher profile, signs an update through B and verifies the new content through D. If the command times out waiting for acknowledgement, the runner checks the returned state against the new greeting and original public key. [Freenet website contract](https://github.com/freenet/freenet-core/tree/v0.2.172/crates/website-contract)
+## Exercised contracts
 
-The contract exercises public content and one publisher key. It provides no exercise of private messaging, membership or scoped permission changes.
+| Contract | Source | Native vs custom scope |
+|---|---|---|
+| Built-in website contract | [Freenet website contract](https://github.com/freenet/freenet-core/tree/v0.2.172/crates/website-contract) | Native `fdev website` packaging with Ed25519 over version and XZ-compressed archive verified offline by OpenSSL |
+| Commonwealth Hello contract | [Contract source](contract/src/lib.rs) and [client helper](hello-client.py) | Custom Rust WASM `ContractInterface` enforcing charter-signed governance, scoped writes, membership revocation and Ed25519/X25519/HKDF-SHA256/ChaCha20-Poly1305 envelopes |
+
+1. **Built-in website contract**: The operator publishes a two-file static site through A. C and B retrieve the contract before A stops, then D fetches and serves the original state through B. The runner verifies the archive against the publisher's public key, confirms that an edited copy fails verification, moves the signing key to a second publisher profile, signs an update through B and verifies the updated state through D.
+2. **Commonwealth Hello contract**: Contract parameters hold the charter issuer's 32-byte Ed25519 verifying key. Before A stops, the charter issuer initializes the ledger on A, admits Alice, grants `resource:alpha` and `resource:control` and leaves `resource:beta` ungranted. Alice publishes a signed member entry, publishes to `resource:alpha`, is rejected by the Freenet WASM contract on `resource:beta` and publishes an end-to-end encrypted envelope for Bob. After A stops and its store is removed, D fetches the state through B; the helper inspects B's retrieved state and on-disk store files to confirm plaintext absence and record operator-visible metadata, confirms an unrelated operator X25519 key fails decryption and decrypts Bob's payload. D subscribes to the contract, B publishes scope revocation for `resource:alpha` and membership revocation for Alice, D rejects post-revocation retries via the WASM contract and Alice's standalone Ed25519 challenge signature still verifies.
 
 **The replacement peer starts after the founder stops.**

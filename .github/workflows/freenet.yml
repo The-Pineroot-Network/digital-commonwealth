@@ -18,11 +18,17 @@ permissions:
 jobs:
   signed-website:
     runs-on: ubuntu-22.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install minimal Rust wasm32 toolchain and fetch locked dependencies
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+          rustup default stable
+          rustc --version
+          cargo fetch --manifest-path lab/freenet/contract/Cargo.toml --locked --target wasm32-unknown-unknown
       - name: Run without external network routes or DNS
         run: bash lab/freenet/run.sh "$RUNNER_TEMP/freenet-evidence"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -32,9 +38,12 @@ jobs:
           path: |
             ${{ runner.temp }}/freenet-evidence/run.log
             ${{ runner.temp }}/freenet-evidence/downloads.log
+            ${{ runner.temp }}/freenet-evidence/contract-build.log
             ${{ runner.temp }}/freenet-evidence/dns.log
             ${{ runner.temp }}/freenet-evidence/egress.log
             ${{ runner.temp }}/freenet-evidence/*-signature.log
+            ${{ runner.temp }}/freenet-evidence/hello-*.log
+            ${{ runner.temp }}/freenet-evidence/*.sha256
             ${{ runner.temp }}/freenet-evidence/*.state
             ${{ runner.temp }}/freenet-evidence/*.hex
             ${{ runner.temp }}/freenet-evidence/*.txt

@@ -1,0 +1,30 @@
+[package]
+name = "commonwealth-hello"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+description = "Disposable Commonwealth Hello validation contract for Freenet Round 3 testing"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false, features = ["alloc", "serde"] }
+freenet-stdlib = "0.12.1"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+rand = "0.8"
+
+[features]
+default = ["freenet-main-contract", "contract"]
+contract = ["freenet-stdlib/contract"]
+freenet-main-contract = []
+
+[profile.release]
+opt-level = "s"
+strip = "debuginfo"

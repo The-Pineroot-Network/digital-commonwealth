@@ -31,6 +31,20 @@ for binary in freenet fdev; do
   )
 done | tee "$output/downloads.log"
 
+{
+  if ! cargo build --manifest-path "$lab/contract/Cargo.toml" \
+      --target-dir "$scratch/contract-target" \
+      --release --locked --offline --target wasm32-unknown-unknown; then
+    cargo fetch --manifest-path "$lab/contract/Cargo.toml" --locked --target wasm32-unknown-unknown
+    cargo build --manifest-path "$lab/contract/Cargo.toml" \
+      --target-dir "$scratch/contract-target" \
+      --release --locked --offline --target wasm32-unknown-unknown
+  fi
+  cp -- "$scratch/contract-target/wasm32-unknown-unknown/release/commonwealth_hello.wasm" \
+    "$scratch/commonwealth_hello.wasm"
+  sha256sum "$scratch/commonwealth_hello.wasm" > "$output/hello-contract-wasm.sha256"
+} 2>&1 | tee "$output/contract-build.log"
+
 # The binaries, peers and clients run only after the new namespace is created.
 env -i PATH="$PATH" LC_ALL=C TZ=UTC unshare --user --map-root-user --net --mount --fork -- \
   bash "$lab/experiment.sh" "$scratch" "$output" 2>&1 | tee "$output/run.log"
