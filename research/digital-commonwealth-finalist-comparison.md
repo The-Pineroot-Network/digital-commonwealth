@@ -47,7 +47,7 @@ A central question in [next-steps §5](digital-commonwealth-next-steps.md#5-crea
 
 ## 4. Empirical three-finalist truth table and Phase 1–6 benchmark
 
-With all three approved finalists (**Freenet**, **Pear / Hypercore** and **Urbit**) benchmarked across all eleven automatable Round 3–4 tests (`01`–`11`) and all six finalist-portable [Phase 1–6 reference prototypes](../README.md#phase-16-reference-prototypes-three-finalist-portable), their measured engineering trade-offs stand side by side:
+With all three approved finalists (**Freenet**, **Pear / Hypercore** and **Urbit**) benchmarked across all eleven automatable Round 3–4 tests (`01`–`11`) and all six finalist-portable [Phase 1–6 reference prototypes](README.md#phase-16-reference-prototypes-three-finalist-portable), their measured engineering trade-offs stand side by side:
 
 | Measured dimension | Finalist 1 — Freenet `0.2.172` (Track A) | Finalist 2 — Pear `3.8.0` / Hypercore `11.41.2` (Track B) | Finalist 3 — Urbit `Vere 4.6` / `Azimuth` (Track C exception) |
 |---|---|---|---|
