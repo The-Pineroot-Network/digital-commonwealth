@@ -1,6 +1,6 @@
 resource "github_repository" "monorepo" {
   name        = var.github_repository_name
-  description = "Invitation-only, noncommercial peer-to-peer community and builder network with end-to-end encryption, built so no single country, government, company, host or founder can capture or shut it down"
+  description = "Invite-only, noncommercial P2P indie builder network with end-to-end encryption that no government, cloud host or founder can shut down"
   # Keep GitHub Pages disabled so README.md is the repository front page.
   homepage_url = null
   visibility   = "public"
@@ -19,10 +19,10 @@ resource "github_repository" "monorepo" {
 
   topics = [
     "decentralized",
-    "ed25519",
     "end-to-end-encryption",
-    "federated",
+    "holepunch",
     "hypercore",
+    "nixos",
     "peer-to-peer",
   ]
 

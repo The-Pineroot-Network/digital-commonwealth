@@ -1,0 +1,388 @@
+"""Validate repository documentation structure, anti-slop hygiene, capability schema and secret hygiene."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+RETIRED_DIRS = ("research", "lab", "results", "phases", "adr")
+
+REQUIRED_DOCS = (
+    "README.md",
+    "CLAUDE.md",
+    "docs/README.md",
+    "docs/foundation.md",
+    "docs/architecture.md",
+    "docs/specifications.md",
+    "docs/security-and-drills.md",
+    "docs/future-legacy-services.md",
+    "commonwealth/README.md",
+    "deploy/README.md",
+    "terraform/README.md",
+)
+
+EXPECTED_CAPABILITY_IDS = (
+    "identity",
+    "authorization",
+    "storage",
+    "communications",
+    "publishing",
+    "federation",
+    "event",
+    "application_discovery",
+)
+
+BANNED_SLOP_TERMS = (
+    "seamless",
+    "seamlessly",
+    "robust",
+    "comprehensive",
+    "meticulous",
+    "rigorous",
+    "pivotal",
+    "crucial",
+    "vital",
+    "indispensable",
+    "delve",
+    "tapestry",
+    "landscape",
+    "testament",
+    "underscores",
+    "showcases",
+    "leverage",
+    "leveraging",
+    "utilize",
+    "facilitate",
+    "foster",
+    "bolster",
+    "paradigm",
+    "synergy",
+    "holistic",
+    "streamline",
+    "empower",
+    "supercharge",
+    "unlock",
+    "magic",
+    "revolutionize",
+    "game-changing",
+    "cutting-edge",
+    "battle-tested",
+    "production-grade",
+    "rock-solid",
+    "first-class",
+    "high-signal",
+    "out of the box",
+    "clean",
+    "modern",
+    "sleek",
+    "minimal",
+    "premium",
+    "importantly",
+    "notably",
+    "furthermore",
+    "moreover",
+    "additionally",
+    "in summary",
+    "in conclusion",
+)
+
+SLOP_REGEX = re.compile(
+    r"\b(?:" + "|".join(re.escape(term) for term in BANNED_SLOP_TERMS) + r")\b",
+    re.IGNORECASE,
+)
+
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+H1_RE = re.compile(r"^# \S")
+HEADING_2_OR_3_RE = re.compile(r"^#{2,3} \S")
+TAGLINE_RE = re.compile(r"^\*\*[^*\n].*[^*\n]\*\*$")
+REMAINS_OPEN_RE = re.compile(r"\bremain(?:s)? open\b", re.IGNORECASE)
+
+FORBIDDEN_HTML_PATTERNS = (
+    ("active HTML tag", re.compile(r"<(?:script|iframe|object|embed)\b", re.IGNORECASE)),
+    ("external <link> tag", re.compile(r"<link\b[^>]*\bhref\s*=\s*[\"']https?://", re.IGNORECASE)),
+    ("external <img> tag", re.compile(r"<img\b[^>]*\bsrc\s*=\s*[\"']https?://", re.IGNORECASE)),
+)
+
+EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+EXCLAMATION_RE = re.compile(r"(?<!<)!(?!\[)")
+
+SECRET_PATTERNS = (
+    ("private key PEM header", re.compile(r"-----BEGIN[A-Z0-9 ]*PRIVATE KEY-----")),
+    ("Nostr nsec secret key", re.compile(r"\bnsec1[0-9a-z]{58}\b")),
+    (
+        "hardcoded JSON secret literal",
+        re.compile(r'"(?:secretKey|privateKey|nsec)"\s*:\s*"(?:nsec1[0-9a-z]{58}|[0-9a-fA-F]{32,})"'),
+    ),
+)
+
+
+def _list_repo_files(root, markdown_only=False):
+    if (root / ".git").exists():
+        cmd = ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"]
+        if markdown_only:
+            cmd.extend(["--", "*.md"])
+        raw = subprocess.check_output(cmd, cwd=root)
+        paths = []
+        for entry in sorted(set(raw.split(b"\0")) - {b""}):
+            rel = os.fsdecode(entry)
+            candidate = root / rel
+            if candidate.is_file():
+                paths.append(candidate)
+        return paths
+
+    pattern = "*.md" if markdown_only else "*"
+    paths = []
+    for candidate in sorted(root.rglob(pattern)):
+        if not candidate.is_file():
+            continue
+        rel_parts = candidate.relative_to(root).parts
+        if ".git" in rel_parts or "node_modules" in rel_parts:
+            continue
+        paths.append(candidate)
+    return paths
+
+
+def _iter_prose_lines(markdown_text, skip_claude_rules=False):
+    fence = ""
+    skip_section = False
+    for lineno, line in enumerate(markdown_text.splitlines(), start=1):
+        marker = FENCE_RE.match(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            continue
+        if marker:
+            fence = marker[1]
+            continue
+
+        if skip_claude_rules:
+            if line.strip() == "## Anti-slop writing and UI craft rules":
+                skip_section = True
+                continue
+            if skip_section and line.startswith("## "):
+                skip_section = False
+            if skip_section:
+                continue
+
+        stripped_code = INLINE_CODE_RE.sub(lambda match: " " * len(match[0]), line)
+        yield lineno, stripped_code
+
+
+def _check_retired_dirs(root, errors):
+    for dirname in RETIRED_DIRS:
+        if (root / dirname).exists():
+            errors.append(f"Retired directory must not exist: {dirname}/")
+
+
+def _check_required_docs(root, errors):
+    for rel in REQUIRED_DOCS:
+        path = root / rel
+        if not path.is_file():
+            errors.append(f"Missing required documentation file: {rel}")
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{rel}: invalid UTF-8 encoding ({exc})")
+            continue
+
+        if not text.strip():
+            errors.append(f"{rel}: file is empty")
+            continue
+
+        prose_lines = list(_iter_prose_lines(text))
+        if not any(H1_RE.match(line) for _, line in prose_lines):
+            errors.append(f"{rel}: missing H1 title ('# ...') outside fenced code blocks")
+
+        if rel != "CLAUDE.md":
+            non_empty = [line.strip() for line in text.splitlines() if line.strip()]
+            if not non_empty or not TAGLINE_RE.match(non_empty[-1]):
+                errors.append(f"{rel}: must end with a standalone bold tagline ('**...**')")
+
+        if rel in ("README.md", "docs/README.md") and not REMAINS_OPEN_RE.search(text):
+            errors.append(f"{rel}: missing explicit open-scope statement matching 'remain(s) open'")
+
+        if rel == "README.md":
+            saw_quickstart = False
+            for lineno, line in prose_lines:
+                if line.strip() == "### Quickstart":
+                    saw_quickstart = True
+                    continue
+                if saw_quickstart and HEADING_2_OR_3_RE.match(line):
+                    errors.append(f"README.md:{lineno}: unexpected heading after '### Quickstart'")
+                    break
+            if not saw_quickstart:
+                errors.append("README.md: missing '### Quickstart' heading")
+
+
+def _check_markdown_hygiene(root, errors):
+    for path in _list_repo_files(root, markdown_only=True):
+        rel = path.relative_to(root).as_posix()
+        if rel == "TODO.md" or path.name == "TODO.md":
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            errors.append(f"{rel}: invalid UTF-8 encoding ({exc})")
+            continue
+
+        for lineno, line in _iter_prose_lines(
+            text, skip_claude_rules=(rel in ("CLAUDE.md", "AGENTS.md"))
+        ):
+            for label, pattern in FORBIDDEN_HTML_PATTERNS:
+                if pattern.search(line):
+                    errors.append(f"{rel}:{lineno}: forbidden {label}")
+            for match in SLOP_REGEX.finditer(line):
+                errors.append(f"{rel}:{lineno}: banned slop term {match.group(0)!r}")
+            if "—" in line:
+                errors.append(f"{rel}:{lineno}: em-dash ('—') is forbidden")
+            if EMOJI_RE.search(line):
+                errors.append(f"{rel}:{lineno}: emoji is forbidden")
+            if EXCLAMATION_RE.search(line):
+                errors.append(f"{rel}:{lineno}: exclamation mark ('!') is forbidden in prose")
+
+
+def _check_capabilities_schema(root, errors):
+    rel = "specs/capabilities-v0.json"
+    path = root / rel
+    if not path.is_file():
+        errors.append(f"Missing required schema file: {rel}")
+        return
+
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        errors.append(f"{rel}: invalid JSON ({exc})")
+        return
+
+    if not isinstance(data, dict):
+        errors.append(f"{rel}: top-level value must be a JSON object")
+        return
+
+    if data.get("spec_version") != "0.1.0":
+        errors.append(f"{rel}: spec_version must equal '0.1.0'")
+    if data.get("status") != "active":
+        errors.append(f"{rel}: status must equal 'active'")
+    if data.get("runtime") != "pear-hypercore":
+        errors.append(f"{rel}: runtime must equal 'pear-hypercore'")
+
+    bridges = data.get("companion_bridges")
+    if not isinstance(bridges, list) or set(bridges) != {"urbit", "nostr"}:
+        errors.append(f"{rel}: companion_bridges must be ['urbit', 'nostr']")
+
+    if "approved_finalists" in data:
+        errors.append(f"{rel}: 'approved_finalists' must be removed")
+
+    envelope = data.get("envelope", {})
+    req_fields = envelope.get("request_envelope", {}).get("required_fields")
+    resp_fields = envelope.get("response_envelope", {}).get("required_fields")
+    proof_schemes = data.get("cryptographic_proofs", {}).get("schemes")
+    defined_error_codes = data.get("error_codes")
+    defined_scopes = data.get("permission_scopes", {}).get("defined_scopes")
+
+    for name, value in (
+        ("envelope.request_envelope.required_fields", req_fields),
+        ("envelope.response_envelope.required_fields", resp_fields),
+        ("cryptographic_proofs.schemes", proof_schemes),
+        ("error_codes", defined_error_codes),
+        ("permission_scopes.defined_scopes", defined_scopes),
+    ):
+        if not value:
+            errors.append(f"{rel}: {name} must be non-empty")
+
+    if not isinstance(proof_schemes, dict) or not isinstance(defined_error_codes, dict) or not isinstance(defined_scopes, list):
+        return
+
+    scope_set = set(defined_scopes)
+    scheme_set = set(proof_schemes.keys())
+    error_set = set(defined_error_codes.keys())
+
+    capabilities = data.get("capabilities")
+    if not isinstance(capabilities, list):
+        errors.append(f"{rel}: capabilities must be a list")
+        return
+
+    seen_ids = []
+    for cap in capabilities:
+        if not isinstance(cap, dict):
+            errors.append(f"{rel}: capability entry must be an object")
+            continue
+        cap_id = cap.get("id")
+        seen_ids.append(cap_id)
+
+        if "finalist_mapping_notes" in cap:
+            errors.append(f"{rel}: capability {cap_id!r} must not contain 'finalist_mapping_notes'")
+
+        for field in ("name", "foundational_tier", "summary", "permission_scopes", "isolation_and_export_invariants", "operations"):
+            if not cap.get(field):
+                errors.append(f"{rel}: capability {cap_id!r} missing non-empty {field!r}")
+
+        binding = cap.get("runtime_binding")
+        if not isinstance(binding, str) or not binding.strip():
+            errors.append(f"{rel}: capability {cap_id!r} must have non-empty string 'runtime_binding'")
+
+        ops = cap.get("operations")
+        if not isinstance(ops, list):
+            continue
+        for op in ops:
+            op_name = op.get("name", "<unnamed>")
+            for scope in op.get("required_scopes", []):
+                if scope not in scope_set:
+                    errors.append(f"{rel}: {cap_id}.{op_name} references undefined scope {scope!r}")
+            for scheme in op.get("proof_requirements", []):
+                if scheme not in scheme_set:
+                    errors.append(f"{rel}: {cap_id}.{op_name} references undefined proof scheme {scheme!r}")
+            for code in op.get("error_codes", []):
+                if code not in error_set:
+                    errors.append(f"{rel}: {cap_id}.{op_name} references undefined error code {code!r}")
+
+    if len(seen_ids) != len(set(seen_ids)):
+        errors.append(f"{rel}: duplicate capability ids found")
+    if set(seen_ids) != set(EXPECTED_CAPABILITY_IDS):
+        errors.append(f"{rel}: capabilities must match expected 8 ids {list(EXPECTED_CAPABILITY_IDS)}")
+
+
+def _check_secret_hygiene(root, errors):
+    for path in _list_repo_files(root, markdown_only=False):
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith("tests/tools/") or rel == "scripts/run-shard.sh":
+            continue
+        try:
+            text = path.read_bytes().decode("utf-8", errors="ignore")
+        except OSError as exc:
+            errors.append(f"{rel}: unable to read file ({exc})")
+            continue
+
+        for lineno, line in enumerate(text.splitlines(), start=1):
+            for label, pattern in SECRET_PATTERNS:
+                if pattern.search(line):
+                    errors.append(f"{rel}:{lineno}: potential {label}")
+
+
+def check_repo_docs(root):
+    """Validate repository docs, anti-slop rules, capabilities schema and secret hygiene."""
+    root = Path(root).resolve()
+    errors = []
+    _check_retired_dirs(root, errors)
+    _check_required_docs(root, errors)
+    _check_markdown_hygiene(root, errors)
+    _check_capabilities_schema(root, errors)
+    _check_secret_hygiene(root, errors)
+    return errors
+
+
+def main(argv=None):
+    root = Path(argv[0]).resolve() if argv else Path(__file__).resolve().parents[2]
+    errors = check_repo_docs(root)
+    if errors:
+        print("\n".join(errors), file=sys.stderr)
+        return 1
+    print("Repository docs, capabilities schema and secret hygiene checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

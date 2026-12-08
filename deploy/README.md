@@ -2,7 +2,7 @@
 
 Digital Commonwealth operator nodes run the raw-UDP `HyperDHT` and `Hyperswarm` daemon on Linux hosts without containers or cloud vendor bindings. Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
 
-## Gate 0 host networking rules
+## Host networking requirements
 
 1. Open `49737/udp` in your host firewall and router port-forwarding rules.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` instead of `0.0.0.0` or a DNS name.
@@ -44,7 +44,7 @@ nixos-rebuild switch \
   --flake .#commonwealth-operator
 ```
 
-Remote VPS nodes never run `npm` or compile native addons, keeping steady-state operator memory near `~200 MB` RAM.
+Remote VPS nodes never run `npm` or compile native addons. Steady-state operator memory stays near `~200 MB` RAM.
 
 ### Adding the module to an existing NixOS host
 

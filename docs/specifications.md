@@ -1,0 +1,90 @@
+# Protocol and capability specifications
+
+This specification documents the wire formats, cryptographic primitives and eight-capability app boundary implemented in [commonwealth/](../commonwealth/README.md) and [capabilities-v0.json](../specs/capabilities-v0.json). Regular members never edit these fields by hand because the client and `cw` CLI enforce every rule automatically.
+
+## Keys, recovery and invites (`@commonwealth/charter`)
+
+Member identity, social recovery and community admission use separate keys. Losing a device or leaving the community never erases your cryptographic identity or breaks your past signatures.
+
+### Master keys, device subkeys and app personas
+
+- **Root identity:** Each member generates a root Ed25519 signing keypair and an X25519 encryption keypair stored locally on their own hardware.
+- **Rotatable device subkeys:** Day-to-day apps sign with bounded device subkeys rather than the root key so you can retire a lost laptop or phone without replacing your identity.
+- **Unlinkable app personas:** Each installed app receives a persona derived via HKDF-SHA256 from the member secret and app identifier. Two separate apps cannot correlate your public persona keys across rooms or feeds.
+
+### 2-of-3 friend key recovery
+
+- **Shamir share split:** Onboarding encrypts your master secret and splits it into three GF(256) Shamir shares (`shamir-share-1.json` through `shamir-share-3.json`).
+- **Threshold restoration:** Hand one share each to three trusted friends or offline vaults. Any two shares plus your passphrase restore your full identity via `cw recover`, while a single share reveals zero secret bits.
+
+### Zero-PII invites and co-steward governance
+
+- **Single-use invitations:** A steward creates a `cw-invite:v0:` token carrying an Ed25519 steward signature and an expiration TTL. Invite tokens store zero legal names, email addresses or phone numbers.
+- **Threshold charter ledger:** `CharterLedger` requires 2-of-3 co-steward Ed25519 approvals (`charter-threshold-v0`) for membership admissions, bootstrap rotations and charter updates.
+- **Due-process safeguards:** `DueProcessLedger` requires written conduct violations before any removal vote, preserves minority steward dissent and forbids political or ideological kickouts.
+
+## Mesh addressing, private envelopes and cold backups (`@commonwealth/mesh`)
+
+Peer routing and offline storage use numeric addresses and authenticated encryption. No operator or directory server holds plaintext member secrets.
+
+### DNS-free contact bundles
+
+Signed `contact-bundle.json` files list charter verifying keys, operator public keys and numeric `ip:port` endpoints (`49737/udp`). The verifier (`cw contact-verify`) rejects any DNS hostname or URI with `DNS_HOSTNAME_FORBIDDEN` so domain seizures cause zero downtime.
+
+### Private envelopes and blind offline storage
+
+Direct messages and offline `BlindMirrorStore` records use ephemeral X25519 key agreement, HKDF-SHA256 key derivation and ChaCha20-Poly1305 AEAD (`aead-x25519-chacha20poly1305-v0`). Every envelope carries inner and outer Ed25519 signatures so relay operators verify delivery without decrypting payloads.
+
+### Encrypted operator cold backups
+
+Operator `.cwbackup` archives (`cw backup` and `cw restore`) derive encryption keys with `scrypt` (`N=16384`, `r=8`, `p=1`) and seal node state with ChaCha20-Poly1305. Restores verify SHA-256 digests and authentication tags before writing any byte to disk.
+
+```bash
+cd commonwealth
+node cli/cw.js contact-verify --bundle ./stewards/contact-bundle.json
+node cli/cw.js backup --source ./stewards --out ./stewards.cwbackup --passphrase "..."
+node cli/cw.js restore --in ./stewards.cwbackup --target ./stewards-restored --passphrase "..."
+```
+
+## Eight app capabilities (`@commonwealth/sdk`)
+
+App builders integrate through [capabilities-v0.json](../specs/capabilities-v0.json) over plain JSON request and response envelopes canonicalized under `RFC 8785`. Every request carries `protocol_version` (`0.1.0`), `request_id`, `capability`, `operation`, `actor_id`, `scope`, `nonce`, `timestamp_utc` (`300s` replay window), `payload` and a `proof` object.
+
+Four cryptographic proof schemes cover every operation across the SDK:
+
+- **`ed25519-detached-v0`:** Authenticates actor requests and responder attestations over canonical envelope bytes.
+- **`charter-threshold-v0`:** Proves 2-of-3 co-steward signatures bound to a monotonic `charter_epoch` and nonce.
+- **`aead-x25519-chacha20poly1305-v0`:** Seals private payloads with ephemeral X25519, HKDF-SHA256 and ChaCha20-Poly1305.
+- **`sha256-bundle-manifest-v0`:** Verifies `pear://` app bundles independently of the original distributor.
+
+Builders can write apps in JavaScript, Rust, C, Go, Zig, Python or Hoon over local IPC or Bare bindings without coupling to Hypercore internals. Scopes follow `<capability>:<action>[:<resource>]`, start deny-by-default and require explicit member approval. Revoking one scope leaves unrelated grants active.
+
+| Capability | Scopes | What it provides |
+|---|---|---|
+| `identity` | `identity:read`, `identity:verify`, `identity:rotate`, `identity:export` | Verify member keys, rotate device subkeys and export portable identities |
+| `authorization` | `authorization:grant`, `authorization:check`, `authorization:revoke` | Issue, evaluate and revoke scoped app grants and charter admissions |
+| `storage` | `storage:read`, `storage:write`, `storage:export` | Read, write and export client-encrypted Hypercore app compartments |
+| `communications` | `communications:send`, `communications:receive` | Send and receive private messages with explicit confidentiality labels |
+| `publishing` | `publishing:publish`, `publishing:subscribe` | Publish signed public feeds, knowledge archives and static site bundles |
+| `federation` | `federation:peer`, `federation:sync` | Verify numeric `contact-bundle.json` peers and replicate multi-core logs |
+| `event` | `event:emit`, `event:subscribe` | Emit and subscribe to authorized local state and governance events |
+| `application_discovery` | `discovery:list`, `discovery:verify`, `discovery:install` | List, SHA-256 and Ed25519 verify and install `pear://` community apps |
+
+| Error code | Status | When the runtime returns it |
+|---|---|---|
+| `ERR_INVALID_PROOF` | `401` | Signature, threshold quorum or bundle SHA-256 verification failed |
+| `ERR_REPLAY_DETECTED` | `401` | Request nonce was already consumed or timestamp fell outside `300s` |
+| `ERR_SCOPE_DENIED` | `403` | Credential lacks the requested `<capability>:<action>` scope |
+| `ERR_MEMBERSHIP_REVOKED` | `403` | Charter due process revoked membership; standalone identity signatures remain valid |
+| `ERR_DOWNGRADE_BLOCKED` | `426` | Operation attempted plaintext fallback where AEAD encryption is required |
+
+## Service safety rules
+
+Tier 1 member services and Tier 2 companion bridges enforce four safety invariants to block accidental data leaks and tampering:
+
+1. **Private-by-default rooms:** Chat channels default to private, end-to-end encrypted, `non_indexable` and `prohibit_ai_training`. Creating a searchable public knowledge archive requires explicit opt-in at channel creation.
+2. **No silent mail downgrades:** Internal correspondence requires `[INTERNAL-E2EE]` indicators and AEAD encryption. Any attempt to fall back to plaintext fails immediately with `ERR_DOWNGRADE_BLOCKED`.
+3. **Signed code and app bundles:** `GitExchangeService` replicates signed `git bundle` feeds. Community `pear://` apps verify against `sha256-bundle-manifest-v0` before execution.
+4. **Public-only bridge exports:** Optional Nostr export (`BIP-340` Schnorr `NIP-01`) and Urbit `%commonwealth` fact export accept only explicitly public posts. Both bridges refuse member rosters, private room messages and `non_indexable` entries.
+
+**Keep protocol primitives small, explicit and verifiable across any language.**

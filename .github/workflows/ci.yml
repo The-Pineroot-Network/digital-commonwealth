@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - shard: repo-integrity
-            scope: "Markdown links, evidence hygiene, tool unit tests and launch packager validation"
+            scope: "Markdown links, documentation tone and anti-slop hygiene, secret scan and 8-capability JSON schema"
             needs_node: false
             needs_npm: false
             needs_terraform: false
@@ -57,12 +57,6 @@ jobs:
             scope: "Tier 1 services (Channels, Mail, Git/pear) and Tier 2 bridges (Urbit and Nostr BIP-340)"
             needs_node: true
             needs_npm: true
-            needs_terraform: false
-            needs_nix: false
-          - shard: reference-phases
-            scope: "Phases 1-6 Python and OpenSSL portability verification suites (40 tests)"
-            needs_node: false
-            needs_npm: false
             needs_terraform: false
             needs_nix: false
 
