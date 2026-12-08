@@ -1,4 +1,4 @@
-name: Veilid local bootstrap records
+name: Veilid Round 3 local trials
 on:
   workflow_dispatch:
   push:
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  bootstrap:
+  veilid-round3:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
     steps:
@@ -20,15 +20,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y libdbus-1-dev libssl-dev clang
           rustup toolchain install 1.100.0 --profile minimal
-      - name: Run offline record exchanges
+      - name: Run isolated Veilid trials
         env:
           RUSTUP_TOOLCHAIN: 1.100.0
         run: |
           set -o pipefail
-          bash lab/veilid/run.sh 2>&1 | tee "$RUNNER_TEMP/veilid-bootstrap.log"
+          bash lab/veilid/run.sh 2>&1 | tee "$RUNNER_TEMP/veilid-round3.log"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: veilid-bootstrap
-          path: ${{ runner.temp }}/veilid-bootstrap.log
+          name: veilid-round3
+          path: ${{ runner.temp }}/veilid-round3.log
           if-no-files-found: ignore
