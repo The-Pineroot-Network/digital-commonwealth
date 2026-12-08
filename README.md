@@ -32,8 +32,11 @@ Following Round 3 isolated namespace trials across six candidates and primary-so
 
 | Phase | Directory | Deliverable and Verification Status |
 |---|---|---|
+| Phase 1 — Reference Deployment | [phases/phase1-reference-deployment/](phases/phase1-reference-deployment/README.md) | Credential-isolated 5-role topology generator (`freenet`, `pear`, `urbit`), Ed25519 DNS-free contact bundles, `scrypt`+ChaCha20-Poly1305 cold backup/restore and founder-decommissioning preflight |
+| Phase 2 — Membership Infrastructure | [phases/phase2-membership/](phases/phase2-membership/README.md) | 2-of-3 threshold `CharterLedger`, steward rotation, single-use zero-PII invitations, multi-device subkeys, GF(256) Shamir 2-of-3 social key recovery and Freenet/Pear/Urbit jam state serializers |
 | Phase 3 — Public Project Launch | [site/](site/index.html) · [phases/phase3-public-launch/](phases/phase3-public-launch/README.md) | Offline zero-external-asset HTML5 launch portal, machine-readable 8-API specification (`capabilities-v0.json`) and deterministic SHA-256 packager for Freenet, Pear/Bare and Urbit Clay |
 | Phase 4 — Founding Community | [phases/phase4-founding-community/](phases/phase4-founding-community/README.md) | Portable `cw-invite:v0:...` onboarding packets, unlinkable HKDF persona derivation, dissent-protected `DueProcessLedger`, one-page Test 12 member quickstarts and PII-free usability recorder |
+| Phase 6 — Application Ecosystem | [phases/phase6-applications/](phases/phase6-applications/README.md) | Disposable 8-API Builder SDK (`cw_sdk.py`) across all 3 finalist adapters plus `cw_mail` (E2EE anti-downgrade), `cw_channels` (private vs opt-in public archives) and `cw_git_publish` (decentralized `git bundle` exchange) |
 
 Candidate environments belong in `lab/`, common acceptance procedures in `tests/` and reproducible observations in `results/`. [Architecture decisions](adr/README.md) follow experimental validation. Historical scores and proposed eliminations require separate review.
 
