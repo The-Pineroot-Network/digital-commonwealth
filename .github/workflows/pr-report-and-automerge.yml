@@ -1,0 +1,229 @@
+name: PR Test Report and Owner Automerge
+
+on:
+  workflow_run:
+    workflows: ["Commonwealth CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  report-and-automerge:
+    name: Post PR test report and evaluate owner automerge
+    if: ${{ github.event.workflow_run.event == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post shard report to PR and automerge verified owner PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT_PRS_JSON: ${{ toJSON(github.event.workflow_run.pull_requests) }}
+        run: |
+          python3 -B - <<'PY'
+          import datetime
+          import json
+          import os
+          import subprocess
+          import sys
+          import time
+
+          OWNER_LOGIN = "a-schaefers"
+          OWNER_USER_ID = 26800291
+          EXPECTED_REPO = "a-schaefers/digital-commonwealth"
+          COMMENT_MARKER = "<!-- commonwealth-ci-report -->"
+          HOLD_LABELS = {"no-automerge", "do-not-merge", "wip"}
+
+          repo = os.environ["REPO"]
+          run_id = os.environ["RUN_ID"]
+          run_url = os.environ["RUN_URL"]
+          run_conclusion = os.environ["RUN_CONCLUSION"]
+          head_sha = os.environ["HEAD_SHA"]
+          short_sha = head_sha[:7]
+
+          def gh_api(endpoint, method="GET", payload=None, allow_error=False):
+              cmd = ["gh", "api", "-X", method, endpoint]
+              input_bytes = None
+              if payload is not None:
+                  cmd.extend(["--input", "-"])
+                  input_bytes = json.dumps(payload).encode("utf-8")
+              proc = subprocess.run(cmd, input=input_bytes, capture_output=True)
+              if proc.returncode != 0:
+                  if allow_error:
+                      return None, proc.stderr.decode("utf-8", errors="replace").strip()
+                  sys.stderr.write(proc.stderr.decode("utf-8", errors="replace"))
+                  raise RuntimeError(f"gh api {method} {endpoint} failed with {proc.returncode}")
+              out = proc.stdout.decode("utf-8", errors="replace").strip()
+              return (json.loads(out) if out else {}), None
+
+          raw_event_prs = json.loads(os.environ.get("EVENT_PRS_JSON") or "[]")
+          pr_numbers = [p["number"] for p in raw_event_prs if isinstance(p, dict) and p.get("number")]
+          pr = None
+          for candidate_num in pr_numbers:
+              fetched, err = gh_api(f"repos/{repo}/pulls/{candidate_num}", allow_error=True)
+              if fetched and fetched.get("head", {}).get("sha") == head_sha:
+                  pr = fetched
+                  break
+
+          if pr is None:
+              open_prs, _ = gh_api(f"repos/{repo}/pulls?state=open&per_page=100")
+              for item in open_prs or []:
+                  if item.get("head", {}).get("sha") == head_sha:
+                      pr, _ = gh_api(f"repos/{repo}/pulls/{item['number']}")
+                      break
+
+          if pr is None:
+              print(f"No matching pull request found for head SHA {head_sha}; nothing to report.")
+              sys.exit(0)
+
+          pr_number = pr["number"]
+          jobs_resp, _ = gh_api(f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100")
+          jobs = jobs_resp.get("jobs", [])
+
+          def fmt_duration(job):
+              s = job.get("started_at")
+              c = job.get("completed_at")
+              if not s or not c:
+                  return "0s"
+              t0 = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+              t1 = datetime.datetime.fromisoformat(c.replace("Z", "+00:00"))
+              secs = max(0, int((t1 - t0).total_seconds()))
+              return f"{secs}s"
+
+          def failed_step_name(job):
+              for step in job.get("steps", []):
+                  if step.get("conclusion") in {"failure", "timed_out", "cancelled"}:
+                      return step.get("name", "unknown step")
+              return "None"
+
+          shard_jobs = [j for j in jobs if j.get("name", "").startswith("Shard:")]
+          gate_jobs = [j for j in jobs if j.get("name") == "Commonwealth CI Gate"]
+          ordered_jobs = sorted(shard_jobs, key=lambda j: j.get("name", "")) + gate_jobs
+
+          passed_shards = sum(1 for j in shard_jobs if j.get("conclusion") == "success")
+          total_shards = len(shard_jobs)
+          all_jobs_green = (
+              run_conclusion == "success"
+              and total_shards > 0
+              and all(j.get("conclusion") == "success" for j in ordered_jobs)
+          )
+
+          user = pr.get("user") or {}
+          author_login = user.get("login", "unknown")
+          author_id = user.get("id")
+          author_type = user.get("type")
+          head_repo_name = ((pr.get("head") or {}).get("repo") or {}).get("full_name", "")
+          base_ref = (pr.get("base") or {}).get("ref", "")
+          current_pr_sha = (pr.get("head") or {}).get("sha", "")
+          pr_state = pr.get("state", "")
+          is_draft = bool(pr.get("draft", False))
+          labels = {lbl.get("name", "").lower() for lbl in (pr.get("labels") or [])}
+          hold_matches = sorted(labels & HOLD_LABELS)
+
+          is_verified_owner = (
+              author_login == OWNER_LOGIN
+              and author_id == OWNER_USER_ID
+              and author_type == "User"
+          )
+          is_same_repo = (head_repo_name == EXPECTED_REPO)
+
+          def upsert_comment(automerge_status_line):
+              overall_word = "Pass" if all_jobs_green else "Fail"
+              lines = [
+                  COMMENT_MARKER,
+                  f"### Commonwealth CI report: {overall_word} (`{short_sha}`)",
+                  "",
+                  f"- **Shards passed:** `{passed_shards}/{total_shards}` ([workflow run]({run_url}))",
+                  f"- **Automerge:** {automerge_status_line}",
+                  "",
+                  "| Job | Status | Duration | Failed step | Logs |",
+                  "|---|---|---|---|---|",
+              ]
+              for j in ordered_jobs:
+                  c = j.get("conclusion") or j.get("status") or "unknown"
+                  word = "Pass" if c == "success" else c.capitalize()
+                  dur = fmt_duration(j)
+                  fstep = failed_step_name(j)
+                  url = j.get("html_url", run_url)
+                  lines.append(f"| `{j.get('name', 'job')}` | **{word}** | `{dur}` | {fstep} | [View log]({url}) |")
+              body = "\n".join(lines) + "\n"
+
+              comments, _ = gh_api(f"repos/{repo}/issues/{pr_number}/comments?per_page=100")
+              existing_id = None
+              for cm in comments or []:
+                  if COMMENT_MARKER in (cm.get("body") or ""):
+                      existing_id = cm["id"]
+                      break
+              if existing_id:
+                  gh_api(f"repos/{repo}/issues/comments/{existing_id}", method="PATCH", payload={"body": body})
+              else:
+                  gh_api(f"repos/{repo}/issues/{pr_number}/comments", method="POST", payload={"body": body})
+
+          if pr_state != "open":
+              upsert_comment(f"Skipped (pull request is `{pr_state}`).")
+              sys.exit(0)
+
+          if not is_verified_owner or not is_same_repo:
+              upsert_comment(
+                  f"Blocked for security (author `@{author_login}` or source `{head_repo_name or 'fork'}` is not verified owner `@{OWNER_LOGIN}`). Manual owner merge required."
+              )
+              sys.exit(0)
+
+          if not all_jobs_green:
+              upsert_comment("Blocked (one or more CI shards failed).")
+              sys.exit(0)
+
+          if is_draft:
+              upsert_comment("Deferred (pull request is marked as draft).")
+              sys.exit(0)
+
+          if hold_matches:
+              upsert_comment(f"Deferred (hold label present: `{', '.join(hold_matches)}`).")
+              sys.exit(0)
+
+          if base_ref != "main":
+              upsert_comment(f"Skipped (target branch is `{base_ref}`, not `main`).")
+              sys.exit(0)
+
+          if current_pr_sha != head_sha:
+              upsert_comment("Skipped (a newer commit was pushed to this pull request).")
+              sys.exit(0)
+
+          # Post report first so the CI summary is visible even immediately upon merge
+          upsert_comment(f"Approved for verified owner `@{OWNER_LOGIN}`; merging into `main`...")
+
+          merged = False
+          last_err = ""
+          for attempt in range(5):
+              res, err = gh_api(
+                  f"repos/{repo}/pulls/{pr_number}/merge",
+                  method="PUT",
+                  payload={
+                      "merge_method": "squash",
+                      "sha": head_sha,
+                      "commit_title": f"{pr.get('title', 'Merge pull request')} (#{pr_number})",
+                  },
+                  allow_error=True,
+              )
+              if res and res.get("merged"):
+                  merged = True
+                  break
+              last_err = err or json.dumps(res)
+              time.sleep(2)
+
+          if merged:
+              upsert_comment(f"Merged automatically via squash into `main` (verified owner `@{OWNER_LOGIN}`).")
+              print(f"Successfully squash-merged PR #{pr_number} ({head_sha}).")
+          else:
+              upsert_comment(f"Merge attempt did not complete automatically (`{last_err[:140]}`).")
+              print(f"Automerge did not complete: {last_err}", file=sys.stderr)
+              sys.exit(1)
+          PY
