@@ -14,7 +14,8 @@ The documents carry numbers in their titles and cross-references, while their fi
 
 | No. | File | Role | How it changes |
 |---|---|---|---|
-| None | `README.md` | Project brief, `Abstract (TL;DR)`, active stack and roadmap | Keep current whenever code, findings, decisions or stages advance |
+| None | `README.md` | Plain-English front page (`Abstract (TL;DR)` through `Quickstart`) | Keep concise, jargon-free and current as stages advance |
+| None | `docs/README.md` | Technical roadmap, immediate next steps and full document index | Keep current whenever milestones, code or documents change |
 | 01 | `docs/digital-commonwealth-foundation.md` | Philosophy, technical doctrine and defining principles | Keep stable; change only on explicit direction |
 | 02 | `docs/digital-commonwealth-platform-requirements.md` | Requirements, evaluation criteria and acceptance criteria (Section X) | May evolve as practical constraints appear |
 | 03 | `research/digital-commonwealth-round-2-research.md` | Scored candidate assessment, Round 3 tests (Section 18) and worksheet | Historical Round 2 baseline |
@@ -27,6 +28,7 @@ The documents carry numbers in their titles and cross-references, while their fi
 | 10 | `adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md` | Accepted Monorepo, Portable CI and Bootstrap Infrastructure ADR | Accepted record; Section 4 partially superseded by ADR 0003 |
 | 11 | `research/digital-commonwealth-infrastructure-portability-research.md` | Serverless, container, VPS and Kubernetes portability and cost evaluation | Comparative infrastructure study |
 | 12 | `adr/0003-host-network-linux-operators-and-serverless-removal.md` | Accepted Host-Network Linux Operator Packaging and Serverless Removal ADR | Accepted record; supersede with a new ADR if revisited |
+| None | `docs/future-legacy-services.md` | Clearnet front-porch policy, GitHub CI exit plan and deferred SMTP/DNS options | Update as gateway or legacy bridge decisions evolve |
 | None | `research/README.md` | Archived candidate scorecard, track guide and Phase 1–6 index | Historical study summary |
 | None | `research/digital-commonwealth-next-steps.md` | Project stages, checklist, lab layout and backlog | Living plan |
 
@@ -38,8 +40,8 @@ How they depend on each other:
 
 ## Content and governance rules
 
-- **Keep `README.md` and `## Abstract (TL;DR)` current.** Update both whenever code, findings, decisions, service plans or project stages change so the front page never lags behind the repository.
-- **Separate proposals from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit and ADRs 0001 through 0003 are enacted decisions. Hosting providers, legal structures, service rollout dates in Document 09 and lab fixtures remain proposals until approved.
+- **Keep `README.md` plain-English, marketing-clear and bounded at `### Quickstart`.** Write `README.md` for newcomers in plain KISS / ELI5 English (`## Abstract (TL;DR)`, plain-English `## Founding doctrine and project brief`, plain-English `## Architecture and active software stack` and `### Quickstart`, closing with the bold tagline). Never pack cryptographic acronym soup, detailed milestone tables or full file indexes into `README.md`; put technical specifications, roadmaps and complete document maps in `docs/README.md`, `docs/` and `research/`. Update `README.md` and `docs/README.md` together whenever code, findings, decisions or stages advance.
+- **Separate proposals from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit, ADRs 0001 through 0003, the initial three-operator Issue #1 WAN drill topology (`OVHcloud US`, `Hetzner Europe` and an outbound-only Starlink home NixOS server), the three-step post-architecture execution queue and the clearnet front-porch policy in `docs/future-legacy-services.md` (retaining GitHub with portable seven-shard CI via `scripts/run-shard.sh`, and defaulting any future vanity domain plus opt-in external SMTP gateway to Cloudflare Registrar/Free DNS plus Amazon SES with zero member keys or internal mail on cloud providers) are locked-in decisions. Long-term multi-operator hosting diversity, legal structures, service rollout dates in Document 09, permanent member applications and lab fixtures remain open.
 - **Scores are qualitative judgments**, weighted as 03 §3 describes. Free licensing is a separate eligibility gate. Urbit entered the finals as an explicit founder exception without changing its `71/100` score. Reference Reticulum `1.6.2` is excluded on licensing grounds.
 - **Cite primary sources for verified facts.** Release versions and figures in 03 came from an earlier conversation without hands-on verification, and every 03 worksheet cell stays `Untested`. Record verified facts and experimental measurements in Round 3 and later logs with exact commands or source citations.
 - **"Adopt first, compose where necessary, build only where justified"** (02 §IV) governs engineering scope. Keep first-party software small (`@commonwealth/charter`, `@commonwealth/mesh` and `@commonwealth/sdk`) while community services sit above the 8-capability boundary.
