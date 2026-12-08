@@ -1,37 +1,58 @@
-# Deferred legacy internet services and vanity DNS notes
+# Clearnet gateway, CI hosting and deferred legacy services
 
-**Status:** Deferred post-launch backlog notes for optional Tier 3 legacy internet bridges. Core Digital Commonwealth networking, member onboarding, channels, internal `[INTERNAL-E2EE]` mail and package distribution require zero domain names and zero DNS servers. No domain registrar, external email service, exclusive hosting provider, legal structure or permanent member application has been selected; all items below remain open and deferred until after core three-operator network stabilization.
+**Status:** Comparative infrastructure analysis and deferred Tier 3 options. Core Commonwealth peer networking is 100% DNS-free and cloud-independent, while clearnet signposts, CI mirrors and legacy SMTP gateways remain open comparative proposals. No domain registrar, external email provider, exclusive hosting provider, legal structure or permanent member application has been selected.
 
-**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [08 — Reference Deployment Specification](digital-commonwealth-reference-deployment.md) · [09 — Community Services Architecture and Implementation Roadmap](digital-commonwealth-services-roadmap.md)
+**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [08 — Reference Deployment Specification](digital-commonwealth-reference-deployment.md) · [09 — Community Services Architecture and Implementation Roadmap](digital-commonwealth-services-roadmap.md) · [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) · [11 — Infrastructure Portability, Simplicity and Deployment Architecture Research](../research/digital-commonwealth-infrastructure-portability-research.md) · [12 — Host-Network Linux Operator Packaging and Serverless Tier Removal](../adr/0003-host-network-linux-operators-and-serverless-removal.md)
 
-## 1. Strict separation from core peer-to-peer operation
+## 1. Architectural boundary: the clearnet signpost versus the P2P network
 
-The Digital Commonwealth substrate (`HyperDHT`, `Hyperswarm`, `Hypercore`, `cw-invite:v0:` and `ContactBundle`) operates strictly on numeric IPv4 and IPv6 socket endpoints and Ed25519 keys. `ContactBundle` verification rejects DNS hostnames by design (`DNS_HOSTNAME_FORBIDDEN`) so domain seizure, registrar suspension or TLD registry disputes can never disconnect active members or invalidate identities.
+The Digital Commonwealth draws a strict boundary between its disposable clearnet front porch and the sovereign peer-to-peer house inside. Public Git mirrors, free CI runners, vanity domain landing pages and optional legacy SMTP relays sit on the clearnet signpost. Active peer coordination runs inside the encrypted mesh on `HyperDHT`, `Hyperswarm`, `Hypercore`, the `Ed25519` 2-of-3 charter and `cw-invite:v0:` numeric tokens.
 
-Conventional DNS and legacy internet protocols belong only to two optional future conveniences:
+Using free or at-cost commodity platforms (`GitHub`, `Cloudflare Registrar/DNS` and `Amazon SES`) strictly on the clearnet signpost fits [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) (§II–§III: *"Hosting providers are resources, not allegiances"*). That separation holds only when three invariants stay intact:
 
-1. **Human vanity links:** Memorable web URLs pointing newcomers to public repository mirrors or initial `contact-bundle.json` files.
-2. **Legacy external bridges (Tier 3):** Optional outbound or inbound bridges to traditional internet services such as external SMTP email (`MX`, `SPF`, `DKIM` and `DMARC`), which require public DNS records to interoperate with legacy mail providers.
+1. **Zero secrets on clearnet vendors:** No member private keys, charter authorities or internal `[INTERNAL-E2EE]` correspondence ever touch GitHub, Cloudflare or AWS.
+2. **DNS-free active peering:** Active members connect through cached numeric IPv4 and IPv6 `ContactBundle` endpoints. `ContactBundle` verification rejects DNS hostnames (`DNS_HOSTNAME_FORBIDDEN`), so losing a domain or GitHub organization causes zero P2P downtime.
+3. **Sub-15-minute mesh exit:** Repository history and CI scripts replicate inside the P2P mesh via `GitExchangeService` `git bundle` feeds and [scripts/run-shard.sh](../scripts/run-shard.sh) ([10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md)). Operators can leave any clearnet vendor in under 15 minutes.
 
-## 2. Deferred vanity DNS progression (`Njalla` to self-hosted `NSD` and `Unbound`)
+## 2. GitHub presence and free CI versus self-hosted Forgejo and CI runners
 
-If the community later adopts a human vanity domain or enables an opt-in Tier 3 SMTP bridge, DNS administration can progress in two stages without introducing cloud-account coupling:
+Moving off GitHub before a builder community establishes critical mass hurts adoption and strains volunteer infrastructure. Keeping GitHub as a public clearnet mirror and free CI engine avoids those costs while [scripts/run-shard.sh](../scripts/run-shard.sh) keeps CI logic portable.
 
-| Stage | Mechanism | Operational notes and boundaries |
+| Dimension | Keep GitHub mirror and free 7-shard Actions CI | Move early to self-hosted Forgejo and Woodpecker or Hydra CI |
 |---|---|---|
-| Stage 1 (Initial registration) | Privacy-shielded domain lease (such as `njal.la`) | Keeps personal operator names and home addresses out of public WHOIS databases and supports custom glue records, external `NS` delegation and `DS` (DNSSEC) records. Because the registrar and upstream TLD registry remain revocable third parties, the domain must never replace numeric `ContactBundle` bootstrapping. |
-| Stage 2 (Self-hosted authoritative and recursive DNS on NixOS) | NLnet Labs `NSD` (`services.nsd`) and `Unbound` (`services.unbound`) across two independent operator VPS ASNs | Two public operator nodes on separate continents and ASNs (such as a US VPS as `ns1` and a European VPS as `ns2`) satisfy RFC 2182 secondary nameserver diversity at zero extra server cost. Both nodes can compile identical declarative zone files directly from `flake.nix` without mutable `AXFR` zone-transfer plumbing, leaving only glue and `DS` records at the registrar. |
+| Public discovery and code audit | Public code stays visible where indie builders discover, audit and fork repositories | Hides public code from indie hackers who audit and discover projects on GitHub |
+| Compute and VPS RAM cost | `$0/month` unlimited `ubuntu-latest` minutes for public repos (7 parallel VMs per PR) | Burns CPU and `2` to `4 GB` RAM during `nix build` runs on `$5` operator VPS nodes needed for live `HyperDHT` UDP traffic |
+| Untrusted PR execution risk | GitHub isolates untrusted pull-request code inside ephemeral Microsoft-hosted VMs | Forces volunteer operators to sandbox untrusted pull-request code execution on their own servers |
+| Lock-in and exit readiness | Zero lock-in: `scripts/run-shard.sh` holds all CI logic, and `GitExchangeService` replicates signed `git bundle` snapshots onto the home dedicated NixOS server | Immediate independence from GitHub, paired with high day-one sysadmin maintenance |
 
-When enabling `NSD` and `Unbound` on NixOS hosts in the future, operators must enforce two port rules:
+Keep GitHub as the public mirror and primary CI runner while the network grows. Self-hosted `Forgejo` paired with a 15-line webhook runner calling [scripts/run-shard.sh](../scripts/run-shard.sh) stays ready as a cold escape hatch rather than a day-one maintenance chore.
 
-1. **Loopback-only recursive resolution (`Unbound`):** Bind `Unbound` strictly to `127.0.0.1` and `::1` talking directly to DNS root hints with QNAME minimization and DNSSEC validation. Never expose a recursive resolver on `0.0.0.0:53`, which invites UDP DNS amplification abuse and host suspension.
-2. **Public authoritative-only serving (`NSD`):** Bind only `NSD` (authoritative-only, recursion disabled, Response Rate Limiting enabled) to public `53/udp` and `53/tcp`.
+## 3. Clearnet signpost domain, DNS and legacy SMTP gateway analysis
 
-## 3. Deferred opt-in external SMTP gateway boundaries
+### Clarifying AWS Route 53 versus Amazon SES
 
-Internal Commonwealth correspondence already runs end-to-end encrypted over `Hyperswarm` and `BlindMirrorStore` (`MailService` `[INTERNAL-E2EE]`). If community builders later ship a Tier 3 external SMTP gateway ([09 §3](digital-commonwealth-services-roadmap.md)) for exchanging mail with legacy providers such as Gmail or ProtonMail:
+Operators sometimes confuse Route 53 with email delivery. **Amazon Route 53** is strictly a DNS hosting service (`$0.50/month` per hosted zone plus query fees) and does **not** send or receive SMTP email. **Amazon SES (Simple Email Service)** is AWS's SMTP relay (`$0.10 per 1,000` emails) with managed DKIM signing and high IP reputation.
 
-- External mail stays strictly opt-in per member and carries mandatory `[EXTERNAL-UNENCRYPTED-GATEWAY]` warnings before transmission.
-- Internal member-to-member correspondence never routes over SMTP or DNS `MX` lookups and never downgrades silently when DNS fails.
+When a domain already sits on Cloudflare, Cloudflare DNS costs `$0/month`. Paying for Route 53 adds redundant cost and extra configuration. Amazon SES handles SMTP delivery through three DNS records (`TXT` or `CNAME` DKIM and `MX`) placed directly in Cloudflare DNS.
 
-**Build and prove the DNS-free peer network first; add vanity domains and legacy internet bridges only when external interop demands them.**
+### Comparing three clearnet gateway options
+
+| Option | Cost | SMTP inbox deliverability (Gmail and Outlook) | Operator identity privacy | Maintenance burden | Best fit |
+|---|---|---|---|---|---|
+| **Option A: Commodity Clearnet Gateway** (`Cloudflare Registrar + Free DNS` + `Amazon SES`) | `~$10/year` wholesale ICANN domain (`$0` markup), `$0` anycast DNS, `$0.10` per `1,000` SES emails | High: avoids VPS port `25` restrictions and raw-IP spam filtering on Gmail and Microsoft Outlook | Low to medium: public WHOIS is redacted, yet real-world billing identity sits on Cloudflare and AWS | Low: three static DNS records and managed DKIM | Reliable low-cost vanity URL plus external SMTP notifications |
+| **Option B: Privacy-Shielded Clearnet Gateway** (`Njalla` domain + self-hosted `NSD` and `Unbound` on NixOS) | `~€15` to `€30/year` registrar fee plus `$0` extra on `OVHcloud US` and `Hetzner Europe` hosts | Poor on raw VPS IPs without an external relay: new `$5` VPS IPs often hit port `25` blocks or Gmail/Outlook spam folders | High: shields personal operator names from registrar billing and WHOIS records; accepts cryptocurrency | Medium to high: manage zone files, DNSSEC keys, RRL and outbound mail reputation | Operators prioritizing registrar billing anonymity over external SMTP delivery |
+| **Option C: Zero Clearnet Domain** (GitHub `README.md` + `cw-invite:v0:` numeric invites) | `$0/year` | Not applicable (internal `[INTERNAL-E2EE]` `MailService` only) | Maximum clearnet isolation: zero registrar accounts or DNS zones | Zero | Founding cohort validation and daily DNS-free operation |
+
+Option A solves the primary indie email bottleneck. New `$5` VPS IPs on OVH and Hetzner often have port `25` restricted and get silently spam-foldered by Gmail and Microsoft Outlook even with valid `SPF`, `DKIM` and `DMARC`. Amazon SES bypasses raw VPS IP reputation problems and delivers reliably.
+
+Under Option B, once `OVHcloud US` (`ns1`) and `Hetzner Europe` (`ns2`) run, both NixOS hosts satisfy RFC 2182 two-ASN authoritative DNS diversity. [flake.nix](../flake.nix) can compile identical static zone files directly into `services.nsd` on public `53/udp` and `53/tcp` with Response Rate Limiting enabled and zero `AXFR` plumbing. Operators must bind `services.unbound` strictly to `127.0.0.1` and `::1`, talking directly to DNS root hints with QNAME minimization and DNSSEC validation to prevent UDP amplification abuse.
+
+Internal member-to-member correspondence runs end-to-end encrypted over `Hyperswarm` and `BlindMirrorStore` (`MailService` `[INTERNAL-E2EE]`) and never routes over SMTP or DNS `MX` lookups. Any future Tier 3 external SMTP gateway ([09 §3](digital-commonwealth-services-roadmap.md)) stays strictly opt-in per member with mandatory `[EXTERNAL-UNENCRYPTED-GATEWAY]` warnings and zero silent downgrade.
+
+## 4. Recommended phased approach
+
+1. **Stage 1 (Now: founding WAN drill and member client):** Spend `$0` and zero hours on domains or SMTP. Use GitHub and free 7-shard Actions CI ([scripts/run-shard.sh](../scripts/run-shard.sh)), onboard founding peers via `cw-invite:v0:` numeric tokens and run internal `[INTERNAL-E2EE]` `MailService`.
+2. **Stage 2 (Optional clearnet signpost and legacy email bridge):** Add a domain only when a memorable clearnet URL or external `[EXTERNAL-UNENCRYPTED-GATEWAY]` email alerts become useful. Parking the domain on **Cloudflare Registrar + Free DNS** (`~$10/year`, skipping Route 53) paired with **Amazon SES** (`$0.10` per `1,000` emails) gives high inbox deliverability at near-zero cost. Choose **Njalla** instead only if shielding founder billing identity from Cloudflare and AWS matters more than cheap SMTP deliverability.
+3. **Stage 3 (Optional self-hosted `NSD` and `Unbound` later):** Move authoritative DNS onto `OVHcloud US` (`ns1`) and `Hetzner Europe` (`ns2`) via [flake.nix](../flake.nix) `services.nsd` only if third-party DNS query privacy becomes a priority.
+
+**Keep the clearnet signpost disposable; run the peer network without domains, registries or cloud lock-in.**
