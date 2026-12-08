@@ -12,7 +12,7 @@ It rests on classical liberal principles:
 - Freedom of speech, conscience and association.
 - Privacy of correspondence and private property.
 - Open-source software and voluntary cooperation.
-- Limited administrator authority, written due process and equal protection for members who disagree with the founders.
+- Limited steward authority, written due process and equal protection for members who disagree with the founders.
 
 Membership depends on personal trust and conduct instead of political conformity.
 Any member may criticize the founders or propose changes without losing their identity or historical work.
@@ -25,26 +25,29 @@ Every module in the repository enforces five practical pillars.
 ### 1. Civic charter and due process
 
 Members join through single-use invite codes that collect zero personal data.
-A 2-of-3 co-steward ledger governs membership and charter updates.
-Written due-process rules forbid political purges and unilateral kickouts.
+Governance launches with light-handed `1-of-1` founder-steward authority (`threshold: 1`) to prevent day-one committee deadlock or premature co-steward coups.
+As long-term trust matures alongside multi-region infrastructure, `CharterLedger` upgrades to `2-of-3` co-stewards via `ROTATE_STEWARD`.
+Every admission and removal action records signed history on `CharterLedger`, and `DueProcessLedger` forbids political purges or unilateral kickouts.
 
 ### 2. Cryptographic sovereignty
 
 Members generate and hold their own signing and encryption keys on their own devices.
-Backup recovery splits across 2-of-3 trusted friends.
+Backup recovery splits across `2-of-3` trusted friends using Shamir shares.
 Relay servers store only unreadable encrypted envelopes.
 
 ### 3. Infrastructure and data sovereignty
 
-Volunteers run interchangeable `$0` home machines or `$5` Linux VPS hosts across unrelated networks.
-Community data lives in open `Hypercore` logs and `git bundle` files.
-Members and operators protect that data with encrypted off-site snapshots.
+The network launches practically on one `$5` public Linux VPS paired with one `$0` home NixOS server behind Starlink CGNAT (`--outbound-only`), then scales to US and European VPS failover.
+Operator servers are dumb encrypted pipes and blind storage with zero voting power.
+Spinning up 6 or 600 servers never lets anyone outvote a steward, mint invites, kick members, alter the charter or read private mail.
+Community data lives in open `Hypercore` logs, `git bundle` files and encrypted off-site snapshots.
 
 ### 4. Institutional founder-independence
 
-The community assumes any founder key, server disk or domain name can vanish permanently.
-Automated drills wipe the founding node completely.
-Remaining members verify that they can keep chatting, shipping code and inviting newcomers.
+Members keep their personal Ed25519 keys, local `Hypercore` logs, `git bundle` repos and `100%` open-source software separate from steward approval.
+If a founder ever turns corrupt or vanishes permanently, members can run `cw init-stewards --fork-from charter-ledger.json` on any `$5` VPS and swap a `1 KB` `contact-bundle.json`.
+That 10-minute fork preserves everyone's exact identities, active roster, friendships and historical signatures.
+Automated drills also wipe the founding node completely so remaining members verify they can keep chatting, shipping code and inviting newcomers.
 
 ### 5. Network sovereignty and optional anonymity by choice
 

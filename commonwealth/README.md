@@ -6,7 +6,7 @@ This workspace implements the Digital Commonwealth peer-to-peer charter, mesh, e
 
 | Path | Package | What it does |
 |---|---|---|
-| [packages/charter/](packages/charter/index.js) | `@commonwealth/charter` | Ed25519 and X25519 member keys, device subkeys, 2-of-3 Shamir friend recovery, single-use invites and 2-of-3 co-steward ledgers |
+| [packages/charter/](packages/charter/index.js) | `@commonwealth/charter` | Ed25519 and X25519 member keys, device subkeys, 2-of-3 Shamir friend recovery, single-use invites, 1-of-1 founder-steward ledgers (upgradable to 2-of-3 co-stewards) and `--fork-from` community fork support |
 | [packages/mesh/](packages/mesh/index.js) | `@commonwealth/mesh` | Numeric `HyperDHT` bootstraps, `Hyperswarm` replication, blind offline mailboxes, signed contact bundles, `.cwbackup` archives and four survival drills |
 | [packages/sdk/](packages/sdk/index.js) | `@commonwealth/sdk` | Eight sandboxed app capabilities (`identity`, `authorization`, `storage`, `communications`, `publishing`, `federation`, `event` and `applicationDiscovery`) and `pear://` verification |
 | [cli/cw.js](cli/cw.js) and [cli/operator_daemon.js](cli/operator_daemon.js) | `cw` CLI and daemon | Member onboarding, steward voting, backup, recovery, Test 12 recording, survival drills and the raw-UDP operator node daemon |
@@ -19,12 +19,12 @@ The manifest pins `hypercore@11.41.2`, `hyperdht@6.37.0` and `hyperswarm@4.17.2`
 
 ## Test and drill commands
 
-Run the `34/34` multi-node test suite, individual layer suites or survival drills from `commonwealth/`:
+Run the `35/35` multi-node test suite, individual layer suites or survival drills from `commonwealth/`:
 
 ```bash
 cd commonwealth
 
-# Full local multi-node test suite (34/34 tests)
+# Full local multi-node test suite (35/35 tests)
 npm test
 
 # Targeted layer suites
@@ -47,14 +47,14 @@ Use `node cli/cw.js` for member, steward and operator commands, and `node cli/op
 ```bash
 cd commonwealth
 
-# 1. Initialize a 2-of-3 co-steward directory and signed contact bundle
+# 1. Initialize a 1-of-1 founder-steward charter (pass --stewards 3 --threshold 2 for 2-of-3 co-stewards)
 node cli/cw.js init-stewards --dir ./stewards --name "Digital Commonwealth" --bootstrap 127.0.0.1:49737
 
 # 2. Verify a DNS-free signed contact bundle
 node cli/cw.js contact-verify --bundle ./stewards/contact-bundle.json
 
-# 3. Issue a single-use zero-PII invitation packet from an active steward
-node cli/cw.js invite --dir ./stewards --steward steward-a --ttl 86400 --hint founding-cohort
+# 3. Issue a single-use zero-PII invitation
+node cli/cw.js invite --dir ./stewards --ttl 86400 --hint founding-cohort
 
 # 4. Onboard a member device and generate 2-of-3 Shamir recovery shares
 node cli/cw.js onboard --dir ./alice --label alice --invite "cw-invite:v0:..." --passphrase "passphrase" --stewards-dir ./stewards
@@ -72,6 +72,9 @@ node cli/cw.js record-test12 --in ./raw-test12.json --out ./sanitized-test12.jso
 # 8. Run the four survival drills and print operator daemon flags
 node cli/cw.js drills --json
 node cli/operator_daemon.js --help
+
+# 9. Fork a community charter onto a new operator while preserving active member identities
+node cli/cw.js init-stewards --dir ./forked --name "Forked Commonwealth" --bootstrap 203.0.113.50:49737 --fork-from ./stewards/charter-ledger.json
 ```
 
 **Verify every key, message and survival drill in plain JavaScript before inviting a member.**

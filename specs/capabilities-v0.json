@@ -7,7 +7,7 @@
     "nostr"
   ],
   "source_document": "docs/specifications.md",
-  "notice": "Language-agnostic JSON capability contract for Digital Commonwealth applications running on Pear 3.8.0 and Hypercore 11.41.2 with the 2-of-3 Ed25519 charter. Long-term operator hosting diversity, legal structure and permanent member applications remain open.",
+  "notice": "Language-agnostic JSON capability contract for Digital Commonwealth applications running on Pear 3.8.0 and Hypercore 11.41.2 with a 1-of-1 founder-steward or m-of-n co-steward Ed25519 charter. Long-term operator hosting diversity, legal structure and permanent member applications remain open.",
   "envelope": {
     "request_envelope": {
       "required_fields": [
@@ -85,7 +85,7 @@
         "replay_protection": "Bound to nonce + timestamp_utc within operator replay window (default 300s)."
       },
       "charter-threshold-v0": {
-        "purpose": "Prove m-of-n co-steward charter endorsement (for example 2-of-3) for membership admission, revocation or bootstrap rotation.",
+        "purpose": "Prove 1-of-1 founder-steward or m-of-n co-steward charter endorsement (such as 2-of-3) for membership admission, revocation or bootstrap rotation.",
         "algorithms": [
           "Ed25519"
         ],
@@ -363,7 +363,7 @@
         "No application may elevate its own scope without explicit member or charter consent.",
         "Scope revocation must leave unrelated scopes functional."
       ],
-      "runtime_binding": "@commonwealth/sdk evaluates scoped grants against the 2-of-3 co-steward @commonwealth/charter ledger stored in Hypercore.",
+      "runtime_binding": "@commonwealth/sdk evaluates scoped grants against the @commonwealth/charter steward ledger (1-of-1 founder-steward or 2-of-3 co-stewards) stored in Hypercore.",
       "operations": [
         {
           "name": "issue_grant",

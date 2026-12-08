@@ -1,11 +1,14 @@
 # Operator deployment guide
 
-Digital Commonwealth operator nodes run the raw-UDP `HyperDHT` and `Hyperswarm` daemon on Linux hosts without containers or cloud vendor bindings. Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
+Digital Commonwealth operator nodes run the raw-UDP `HyperDHT` and `Hyperswarm` daemon on Linux hosts without containers or cloud vendor bindings.
+Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
+Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home Starlink server with `--outbound-only`).
+As the community grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home Starlink) for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
-1. Open `49737/udp` in your host firewall and router port-forwarding rules.
-2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` instead of `0.0.0.0` or a DNS name.
+1. Open `49737/udp` on public VPS hosts; leave inbound UDP ports closed on `--outbound-only` home Starlink servers.
+2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
 3. Raise `net.core.rmem_max` and `net.core.wmem_max` to `7500000` bytes on Linux hosts that forward peer UDP traffic.
 
 ## Primary path: declarative NixOS
@@ -67,7 +70,9 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 
 ### Outbound-only CGNAT and Starlink home servers
 
-A dedicated home server behind Starlink `100.64.0.0/10` CGNAT or residential NAT cannot accept unsolicited inbound `49737/udp` packets. Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix)) to skip binding a public `BootstrapNode`, keep inbound UDP ports closed and dial outbound over `Hyperswarm` and SSH:
+Starlink `100.64.0.0/10` CGNAT supports no inbound port forwarding, so the home server dials outbound to the VPS static IP just like Tailscale dials a coordination node.
+Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix)) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
+Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as the community grows:
 
 ```nix
 {
@@ -80,7 +85,7 @@ A dedicated home server behind Starlink `100.64.0.0/10` CGNAT or residential NAT
     openFirewall = false;
     peerBootstraps = [
       "198.51.100.10:49737"
-      "203.0.113.20:49737"
+      "203.0.113.20:49737" # Add when expanding to a second region
     ];
     backupPull = {
       enable = true;
@@ -101,7 +106,10 @@ A dedicated home server behind Starlink `100.64.0.0/10` CGNAT or residential NAT
 }
 ```
 
-Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after occasional 1-day power outages. Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks from public bootstraps and the `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
+Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after occasional 1-day power outages.
+Because `--outbound-only` leaves the home server out of `contact-bundle.json`, Starlink IP shifts or home outages never break member connections.
+Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks and `git bundle` feeds, and the `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
+That gives full data survival for a 5-minute rebuild onto any fresh `$5` VPS, while a second regional VPS adds zero-downtime live rendezvous failover and lower cross-region latency.
 
 ## Encrypted home-workstation backup pull
 
@@ -118,7 +126,7 @@ Verify each pulled archive with `cw restore` into a scratch directory before rot
 
 ## Non-NixOS systemd fallback
 
-Co-stewards running Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
+Operators and stewards running Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
 
 ```bash
 sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 bash scripts/bootstrap-operator.sh
@@ -128,7 +136,8 @@ The script creates system user `commonwealth`, installs locked production npm de
 
 ## Inspecting the signed contact bundle
 
-On first start, the daemon generates an `Ed25519` keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`). Verify the bundle before sharing endpoints with members:
+On first start, the daemon generates an `Ed25519` keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`).
+Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or migrate communities with `--fork-from`, then verify the bundle before sharing endpoints with members:
 
 ```bash
 cw contact-verify --bundle /var/lib/commonwealth/contact-bundle.json

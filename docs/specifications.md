@@ -17,10 +17,11 @@ Member identity, social recovery and community admission use separate keys. Losi
 - **Shamir share split:** Onboarding encrypts your master secret and splits it into three GF(256) Shamir shares (`shamir-share-1.json` through `shamir-share-3.json`).
 - **Threshold restoration:** Hand one share each to three trusted friends or offline vaults. Any two shares plus your passphrase restore your full identity via `cw recover`, while a single share reveals zero secret bits.
 
-### Zero-PII invites and co-steward governance
+### Zero-PII invites, steward progression and right to fork
 
 - **Single-use invitations:** A steward creates a `cw-invite:v0:` token carrying an Ed25519 steward signature and an expiration TTL. Invite tokens store zero legal names, email addresses or phone numbers.
-- **Threshold charter ledger:** `CharterLedger` requires 2-of-3 co-steward Ed25519 approvals (`charter-threshold-v0`) for membership admissions, bootstrap rotations and charter updates.
+- **Progressive steward ledger:** `cw init-stewards` defaults to `1-of-1` founder-steward governance (`threshold: 1`) on `CharterLedger` to avoid day-one committee deadlock. As trust matures, `ROTATE_STEWARD` or `cw init-stewards --stewards 3 --threshold 2` upgrades quorum (`charter-threshold-v0`) to `2-of-3` co-stewards.
+- **Ten-minute community fork:** Running `cw init-stewards --fork-from charter-ledger.json` initializes a fresh steward ledger on any `$5` VPS with a new `1 KB` `contact-bundle.json` while preserving the active roster and past signatures.
 - **Due-process safeguards:** `DueProcessLedger` requires written conduct violations before any removal vote, preserves minority steward dissent and forbids political or ideological kickouts.
 
 ## Mesh addressing, private envelopes and cold backups (`@commonwealth/mesh`)
@@ -53,7 +54,7 @@ App builders integrate through [capabilities-v0.json](../specs/capabilities-v0.j
 Four cryptographic proof schemes cover every operation across the SDK:
 
 - **`ed25519-detached-v0`:** Authenticates actor requests and responder attestations over canonical envelope bytes.
-- **`charter-threshold-v0`:** Proves 2-of-3 co-steward signatures bound to a monotonic `charter_epoch` and nonce.
+- **`charter-threshold-v0`:** Proves `1-of-1` founder-steward or `m-of-n` co-steward threshold signatures bound to a monotonic `charter_epoch` and nonce.
 - **`aead-x25519-chacha20poly1305-v0`:** Seals private payloads with ephemeral X25519, HKDF-SHA256 and ChaCha20-Poly1305.
 - **`sha256-bundle-manifest-v0`:** Verifies `pear://` app bundles independently of the original distributor.
 
