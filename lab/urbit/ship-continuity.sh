@@ -31,8 +31,12 @@ pill_sha256=f8b08c53dd6d0aa9c4f7654f0a7bcd11e94089222888a3c99c0a10eedcbb377b
 
 {
   printf 'vere_url=%s\n' "$vere_url"
-  curl --fail --silent --show-error --location --retry 3 --max-time 120 \
-    --output "$scratch/$vere_asset" "$vere_url"
+  if [[ -n "${URBIT_ASSET_CACHE:-}" && -f "$URBIT_ASSET_CACHE/$vere_asset" ]]; then
+    cp -- "$URBIT_ASSET_CACHE/$vere_asset" "$scratch/$vere_asset"
+  else
+    curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+      --output "$scratch/$vere_asset" "$vere_url"
+  fi
   (
     cd -- "$scratch"
     printf '%s  %s\n' "$vere_sha256" "$vere_asset" | sha256sum --check
@@ -41,8 +45,12 @@ pill_sha256=f8b08c53dd6d0aa9c4f7654f0a7bcd11e94089222888a3c99c0a10eedcbb377b
   )
 
   printf 'pill_url=%s\n' "$pill_url"
-  curl --fail --silent --show-error --location --retry 3 --max-time 300 \
-    --output "$scratch/$pill_name" "$pill_url"
+  if [[ -n "${URBIT_ASSET_CACHE:-}" && -f "$URBIT_ASSET_CACHE/$pill_name" ]]; then
+    cp -- "$URBIT_ASSET_CACHE/$pill_name" "$scratch/$pill_name"
+  else
+    curl --fail --silent --show-error --location --retry 3 --max-time 300 \
+      --output "$scratch/$pill_name" "$pill_url"
+  fi
   (
     cd -- "$scratch"
     printf '%s  %s\n' "$pill_sha256" "$pill_name" | sha256sum --check

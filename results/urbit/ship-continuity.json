@@ -1,47 +1,142 @@
 {
-  "timestamp_utc": "2026-12-08T01:14:00Z",
-  "run_token": "20261208T011238Z-154babd8",
+  "timestamp_utc": "2026-12-08T03:10:23Z",
+  "run_token": "20261208T030739Z-6cab6d59",
   "vere_version": "vere-v4.6",
-  "mode": "fake-key loopback (-F) inside unshare --net",
+  "kelvin": "[%zuse 408]",
+  "mode": "fake-key loopback (-F) 3+1 ship topology inside unshare --net",
   "nonfake_comet_offline": {
     "exit_code": 1,
     "duration_s": 5.31,
     "blocked_on": "https://bootstrap.urbit.org/comet-stars.jam"
   },
+  "code_metrics": {
+    "hello_hoon": {
+      "total_lines": 417,
+      "nonempty_lines": 417,
+      "code_lines": 377
+    },
+    "hello_hoon_sha256": "c2d7e638b46db05d5ceed764938f352e564918e94f43ca5f84a29a7dafeccbf0",
+    "desk_bill_sha256": "328e26ecda81904778d2b1f2a02572d8b0af1a9cc8d53d4f3db9d6c23419f629"
+  },
   "timings_s": {
-    "concurrent_initial_boot": 62.49,
-    "pre_move_ames": 0.92,
-    "migrated_restart": 0.38,
-    "post_move_verification": 1.17
+    "concurrent_3ship_boot": 60.44,
+    "zod_install_commonwealth": 0.44,
+    "nec_and_bud_clay_install_from_zod": 3.97,
+    "bud_migrated_restart": 0.34,
+    "wes_post_founder_boot": 55.86,
+    "wes_clay_install_from_nec": 2.6,
+    "wes_hello_state_sync": 0.37,
+    "alpha_revocation_prop": 0.36,
+    "member_revocation_prop": 0.35
+  },
+  "resources": {
+    "peak_rss_mib": {
+      "zod": 793.64,
+      "nec": 811.93,
+      "bud_cold_boot": 810.25,
+      "bud_migrated_restart": 163.83,
+      "wes": 817.0
+    },
+    "pier_footprint_mib": {
+      "zod": {
+        "apparent_mib": 973.84,
+        "disk_mib": 570.08
+      },
+      "nec": {
+        "apparent_mib": 969.84,
+        "disk_mib": 576.82
+      },
+      "bud": {
+        "apparent_mib": 969.84,
+        "disk_mib": 576.79
+      },
+      "wes": {
+        "apparent_mib": 977.97,
+        "disk_mib": 589.36
+      }
+    }
+  },
+  "clay_verification": {
+    "zod_cz": "0v1u.gev9u.rmh2r.tqc43.p4sgg.ukpbh.01i8r.oevr8.s9ds9.m55ni.bq04p",
+    "nec_cz": "0v1u.gev9u.rmh2r.tqc43.p4sgg.ukpbh.01i8r.oevr8.s9ds9.m55ni.bq04p",
+    "bud_cz": "0v1u.gev9u.rmh2r.tqc43.p4sgg.ukpbh.01i8r.oevr8.s9ds9.m55ni.bq04p",
+    "wes_cz": "0v1u.gev9u.rmh2r.tqc43.p4sgg.ukpbh.01i8r.oevr8.s9ds9.m55ni.bq04p",
+    "tamper_modified_cz": "0vc.b0sff.dsken.ichvi.k9b7c.g3rpo.gl7t5.77oqm.20p8f.llch8.57jbv",
+    "wes_hello_sha256": "c2d7e638b46db05d5ceed764938f352e564918e94f43ca5f84a29a7dafeccbf0",
+    "wes_bill_sha256": "328e26ecda81904778d2b1f2a02572d8b0af1a9cc8d53d4f3db9d6c23419f629",
+    "modified_sha256_exit_code": 1,
+    "invalid_hoon_install_rejected": true
+  },
+  "encrypted_correspondence": {
+    "mechanism": "Curve25519 ECDH (ed:crypto) + Ed25519 (crub:crypto) + AES-256-CTR + HMAC-SHA256 over Ames",
+    "envelope_seq": 9,
+    "sender": "~zod",
+    "recipient": "~bud",
+    "intermediary": "~nec",
+    "cipher_hex_len": 408,
+    "intermediary_decrypt_status": "decrypt-failed",
+    "intermediary_disk_plaintext_hits": 0,
+    "recipient_decrypt_status": "decrypt-ok",
+    "wes_decrypt_status": "decrypt-failed"
   },
   "ships": {
     "zod": {
       "operator_dir": "operator-a/zod",
       "ames_port": 31337,
       "lens_port": 12321,
-      "lens_identity": "~zod"
+      "deleted_after_phase_1": true
     },
-    "nec_pre": {
+    "nec": {
       "operator_dir": "operator-b/nec",
       "ames_port": 31338,
-      "lens_port": 12322,
-      "lens_identity": "~nec",
+      "lens_port": 12322
+    },
+    "bud_pre": {
+      "operator_dir": "operator-c/bud",
+      "ames_port": 31339,
+      "lens_port": 12323,
       "boot_event": 34
     },
-    "nec_post": {
-      "operator_dir": "operator-c/nec",
-      "ames_port": 31338,
-      "lens_port": 12322,
-      "boot_event": 89
+    "bud_post": {
+      "operator_dir": "operator-c-migrated/bud",
+      "ames_port": 31339,
+      "lens_port": 12321,
+      "boot_event": 227
+    },
+    "wes": {
+      "operator_dir": "operator-d/wes",
+      "ames_port": 31340,
+      "lens_port": 12323
     }
   },
+  "ledger_final": {
+    "seq": 17,
+    "stewards": [
+      "~nec",
+      "~zod"
+    ],
+    "posts_count": 3,
+    "bud_posts_count": 3,
+    "wes_sync_posts_before_post_founder": 1
+  },
   "checks": {
-    "pre_move_ames_hi": true,
-    "stopped_peer_no_immediate_ack": true,
-    "pier_migrated_between_operator_dirs": true,
-    "state_marker_persisted": true,
+    "concurrent_3ship_boot": true,
+    "clay_install_from_zod": true,
+    "clay_cz_and_sha256_match_across_ships": true,
+    "pre_founder_alpha_accepted": true,
+    "pre_founder_beta_denied": true,
+    "sealed_correspondence_intermediary_blind_and_bud_decrypted": true,
+    "founder_zod_stopped_and_deleted": true,
+    "bud_pier_migrated": true,
     "queued_while_stopped_delivered_on_restart": true,
-    "post_move_nec_to_zod_hi": true,
-    "post_move_zod_to_nec_hi": true
+    "wes_booted_clean_post_founder": true,
+    "wes_clay_install_from_nec_without_zod": true,
+    "tamper_sha256_and_clay_cz_and_compile_rejected": true,
+    "wes_recovered_pre_founder_greeting": true,
+    "alpha_revoked_and_denied_at_nec_and_wes": true,
+    "control_scope_preserved": true,
+    "bud_membership_revoked_and_writes_denied": true,
+    "bud_identity_persisted_via_ames_hi_wes": true,
+    "wes_admitted_and_published_post_founder": true
   }
 }

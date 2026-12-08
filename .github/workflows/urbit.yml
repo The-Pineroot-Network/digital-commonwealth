@@ -23,7 +23,7 @@ jobs:
         run: PATH="$RUNNER_TEMP/urbit-venv/bin:$PATH" lab/urbit/run.sh
   vere-continuity:
     runs-on: ubuntu-22.04
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +43,10 @@ jobs:
             ${{ runner.temp }}/urbit-evidence/ipv6-route.log
             ${{ runner.temp }}/urbit-evidence/nonfake-comet.log
             ${{ runner.temp }}/urbit-evidence/zod.log
-            ${{ runner.temp }}/urbit-evidence/nec-pre.log
-            ${{ runner.temp }}/urbit-evidence/nec-post.log
+            ${{ runner.temp }}/urbit-evidence/nec.log
+            ${{ runner.temp }}/urbit-evidence/bud-pre.log
+            ${{ runner.temp }}/urbit-evidence/bud-post.log
+            ${{ runner.temp }}/urbit-evidence/wes.log
+            ${{ runner.temp }}/urbit-evidence/tamper-check.log
             ${{ runner.temp }}/urbit-evidence/summary.json
           if-no-files-found: ignore
