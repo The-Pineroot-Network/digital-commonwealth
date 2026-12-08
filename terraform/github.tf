@@ -1,6 +1,6 @@
 resource "github_repository" "monorepo" {
   name        = var.github_repository_name
-  description = "Est. 2026: An invite-only, peer-to-peer digital society for hackers, builders and self-hosters. A free network for free people."
+  description = "The Pineroot Network (pineroot.net, Planted 2026): An invite-only P2P digital commonwealth for hackers, builders and self-hosters."
   # Keep GitHub Pages disabled so README.md is the repository front page.
   homepage_url = null
   visibility   = "public"

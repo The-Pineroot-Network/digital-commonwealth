@@ -1,11 +1,11 @@
 # System architecture
 
-The Digital Commonwealth (**The Commonwealth**) is an independent peer-to-peer digital society (`Libertas · Communitas · Scientia`) running directly on Linux hosts and member hardware.
+**The Pineroot Network** (**Pineroot**, `pineroot.net`, `Planted 2026`) is an independent peer-to-peer digital commonwealth (`Libertas · Communitas · Scientia`) running directly on Linux hosts and member hardware.
 Members talk, share private mail and exchange Git repositories without central databases, Docker containers or required DNS names.
 
 ```mermaid
 flowchart TD
-    M["Commonwealth Members (Hackers, Builders and Self-Hosters)"] --> T1["Member Services (Encrypted Channels, you@example.net Mail, P2P Git and pear://)"]
+    M["Pineroot Members (Hackers, Builders and Self-Hosters)"] --> T1["Fellowship Services (Encrypted Channels, you@pineroot.net Mail, P2P Git and pear://)"]
     A["Allied Communities (Urbit Ships and Nostr Readers)"] --> T2["Optional Bridges (Urbit %commonwealth and Nostr Public Feed)"]
     T1 --> SDK["@commonwealth/sdk (8 Plain JSON App Capabilities)"]
     T2 --> SDK
@@ -17,7 +17,7 @@ flowchart TD
 
 ## Core monorepo and Holepunch P2P runtime
 
-Everything needed to recover The Commonwealth from bare metal sits in one Git repository and one `git bundle`.
+Everything needed to recover Pineroot from bare metal sits in one Git repository and one `git bundle`.
 No external cloud database, proprietary SaaS account or container registry holds society state.
 
 The peer runtime builds on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0`, `Hyperswarm 4.17.2` and `Bare 1.40.0`).
@@ -59,13 +59,13 @@ Builders distribute apps directly over `pear://` links without an app-store gate
 
 Tier 1 services provide daily tools for members: `ChannelsService` for encrypted rooms and opt-in public archives, `MailService` for private mail and `GitExchangeService` for P2P `git bundle` sharing.
 Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`).
-Optional external SMTP mail to a member's `you@example.net` Commonwealth address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key.
+External SMTP mail to a member's `you@pineroot.net` Pineroot address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key.
 Sealed messages enter `BlindMirrorStore` tagged `[EXTERNAL-UNENCRYPTED-GATEWAY]` with zero plaintext stored on disk and zero silent downgrade (`ERR_DOWNGRADE_BLOCKED`).
 Tier 2 bridges connect outward optionally without exposing private member data: Urbit links `%commonwealth` ships with two-way Ed25519 proofs, while Nostr exports public announcements only.
 
 ## Phased deployment topology
 
-The Commonwealth launches on two machines (`~$5/month`) and grows to three machines (`~$10/month`) alongside `1-of-1` to `2-of-3` governance.
+Pineroot launches on two machines (`~$5/month`) and grows to three machines (`~$10/month`) alongside `1-of-1` to `2-of-3` governance.
 On day one, one static-IP `$5` Linux VPS (`49737/udp`) handles public UDP rendezvous and `BlindMirrorStore` relays alongside a `$0` home NixOS server (`--outbound-only`).
 Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static IPs or router port forwarding, so the home server dials outbound to the VPS like Tailscale.
 Keeping the home server out of `contact-bundle.json` means home ISP IP changes or 1-day power outages never break member connections.

@@ -1,6 +1,6 @@
 # Commonwealth JavaScript workspace
 
-This workspace implements The Digital Commonwealth peer-to-peer charter, mesh, eight-part app SDK, member services and optional bridges on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`). Read the [society overview](../README.md), [system architecture](../docs/architecture.md), [protocol specifications](../docs/specifications.md) and [JSON capability contract](../specs/capabilities-v0.json) for design details.
+This workspace implements the open digital-commonwealth engine (`@commonwealth/*` and `cw`) powering **The Pineroot Network** (`pineroot.net`) on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`). Read the [Pineroot overview](../README.md), [system architecture](../docs/architecture.md), [protocol specifications](../docs/specifications.md) and [JSON capability contract](../specs/capabilities-v0.json) for design details.
 
 ## Workspace layout
 
@@ -48,7 +48,7 @@ Use `node cli/cw.js` for member, steward and operator commands. Use `node cli/op
 cd commonwealth
 
 # 1. Initialize a 1-of-1 founder-steward charter (pass --stewards 3 --threshold 2 for 2-of-3 co-stewards)
-node cli/cw.js init-stewards --dir ./stewards --name "Digital Commonwealth" --bootstrap 127.0.0.1:49737
+node cli/cw.js init-stewards --dir ./stewards --name "The Pineroot Network" --bootstrap 127.0.0.1:49737
 
 # 2. Verify a DNS-free signed contact bundle
 node cli/cw.js contact-verify --bundle ./stewards/contact-bundle.json
@@ -73,8 +73,8 @@ node cli/cw.js record-test12 --in ./raw-test12.json --out ./sanitized-test12.jso
 node cli/cw.js drills --json
 node cli/operator_daemon.js --help
 
-# 9. Fork a Commonwealth charter onto a new operator while preserving active member identities
-node cli/cw.js init-stewards --dir ./forked --name "Forked Commonwealth" --bootstrap 203.0.113.50:49737 --fork-from ./stewards/charter-ledger.json
+# 9. Fork a charter onto a new operator while preserving active member identities
+node cli/cw.js init-stewards --dir ./forked --name "Forked Pineroot Network" --bootstrap 203.0.113.50:49737 --fork-from ./stewards/charter-ledger.json
 ```
 
 **Verify every key, message and survival drill in plain JavaScript before inviting a member.**

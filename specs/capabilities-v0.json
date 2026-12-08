@@ -7,7 +7,7 @@
     "nostr"
   ],
   "source_document": "docs/specifications.md",
-  "notice": "Language-agnostic JSON capability contract for The Digital Commonwealth running on Pear 3.8.0 and Hypercore 11.41.2 with the 1-of-1 founder-steward or m-of-n co-steward Ed25519 charter. Clearnet domain selection, long-term operator hosting diversity, legal structure and permanent member applications remain open.",
+  "notice": "Language-agnostic JSON capability contract for The Pineroot Network (pineroot.net) and compatible digital-commonwealth applications running on Pear 3.8.0 and Hypercore 11.41.2 with the 1-of-1 founder-steward or m-of-n co-steward Ed25519 charter. Long-term operator hosting diversity, legal structure and permanent member applications remain open.",
   "envelope": {
     "request_envelope": {
       "required_fields": [
