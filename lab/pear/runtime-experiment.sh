@@ -1,10 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
 work=$1
-profile_path=$2
-lab_dir=$3
+lab_dir=$2
 bootstrap=127.0.0.1:49739
 unavailable_bootstrap=127.0.0.1:49740
+
+dump_diagnostics() {
+  local rc=$?
+  trap - EXIT
+  if (( rc != 0 )); then
+    printf 'runtime-experiment.sh failed with exit code %d\n' "$rc" >&2
+    for f in "$work"/*.log "$work"/*.jsonl "$work"/*/.config/pear/pear.log; do
+      if [[ -f $f ]]; then
+        printf '=== %s ===\n' "$f" >&2
+        tail -n 100 -- "$f" >&2 || true
+      fi
+    done
+  fi
+  exit "$rc"
+}
+trap dump_diagnostics EXIT
 
 ip link set lo up
 ip -j link show | jq -e 'map(.ifname) == ["lo"]' > /dev/null
@@ -17,13 +32,8 @@ cd -- "$work"
 pear_cli() {
   local profile=$1
   shift
-  # Expand the positional arguments in the child mount namespace.
-  # shellcheck disable=SC2016
-  unshare --mount bash -euc '
-    mount --bind "$1" "$2"
-    shift 2
-    exec "$@"
-  ' _ "$work/$profile" "$profile_path" "$work/pear" "$@"
+  HOME="$work/$profile" XDG_CONFIG_HOME="$work/$profile/.config" \
+    "$work/pear" "$@"
 }
 
 wait_for_log() {

@@ -3,10 +3,8 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 lab_dir=$(pwd -P)
 [[ $(uname -sm) == 'Linux x86_64' ]]
-work=$(mktemp -d)
+work=$(mktemp -d /tmp/pear-runtime.XXXXXX)
 trap 'rm -rf -- "$work"' EXIT
-profile_path=${HOME:?An existing account profile is required}
-[[ $profile_path == /* && $profile_path != / && -d $profile_path ]]
 
 pear_sha=1c496c52c1802dbcd9436b3d789f508aa36fc55740de0c4cd7f6d9a8f8ba063b
 bare_sha=f1a693c4111f24d61301d4401c2b18ed739b71002b5fe3dde743260ea6269cbf
@@ -41,5 +39,5 @@ JSON
 rm -- "$work/pear.zip" "$work/bare.tgz"
 
 # The PID namespace retires any sidecars or peers still running at exit.
-unshare --user --map-root-user --mount --net --pid --fork --kill-child \
-  timeout 120 bash runtime-experiment.sh "$work" "$profile_path" "$lab_dir"
+unshare --user --map-root-user --mount --propagation private --net --pid --fork --kill-child \
+  timeout 120 bash runtime-experiment.sh "$work" "$lab_dir"
