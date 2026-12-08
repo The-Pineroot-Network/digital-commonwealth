@@ -248,7 +248,8 @@ The original three founding documents (`01`–`03`) are now accompanied by six R
 - [x] Chart the post-ratification [Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) (`09`).
 - [x] Implement Tier 0 `@commonwealth/charter`, `@commonwealth/mesh`, `@commonwealth/sdk` and `cw` CLI in [commonwealth/](../commonwealth/README.md) on locked `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`.
 - [x] Implement Tier 1 founding cohort services ([commonwealth/services/](../commonwealth/services/index.js): Channels & Opt-In Archives, Internal E2EE Mail and Git / `pear://` Exchange) and Tier 2 companion bridges ([commonwealth/bridges/](../commonwealth/bridges/index.js): Urbit `%commonwealth` bridge desk and Nostr BIP-340 NIP-01 public exporter).
-- [ ] Execute the live three-operator multi-ASN WAN + mobile CGNAT survival drill and three-participant consenting Test 12 human usability check ([08](../docs/digital-commonwealth-reference-deployment.md)) prior to inviting the founding cohort.
+- [ ] Execute the live three-operator public WAN + NAT survival drill across two temporary VPS hosts and local host ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [08](../docs/digital-commonwealth-reference-deployment.md)).
+- [ ] *(Backlogged)* Conduct the three-participant consenting Test 12 human usability check when convenient ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2), [08 §6](../docs/digital-commonwealth-reference-deployment.md)).
 
 ---
 
