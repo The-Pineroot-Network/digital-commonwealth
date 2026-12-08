@@ -2,7 +2,7 @@
 
 **Status:** Proposed multi-operator validation and reference deployment specification. No foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
 
-**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [03 — Round 2 Foundational Technology Assessment](../research/digital-commonwealth-round-2-research.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [05 — Round 3 Experimental Research](../research/digital-commonwealth-round-3-research.md) · [Common acceptance specification](../tests/README.md)
+**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [03 — Round 2 Foundational Technology Assessment](../research/digital-commonwealth-round-2-research.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [05 — Round 3 Experimental Research](../research/digital-commonwealth-round-3-research.md) · [06 — Finalist Architecture Comparison](../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) · [Common acceptance specification](../tests/README.md)
 
 ## 1. Purpose and scope
 

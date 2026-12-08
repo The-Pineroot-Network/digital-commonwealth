@@ -226,15 +226,15 @@ Do not start building mail, chat, storage, social networking or Git hosting unti
 
 ## 9. The Next Five Documents
 
-The existing three documents should be followed by:
+The existing three documents are now accompanied by working Round 3–4 research and specification drafts (all preserving open, undecided foundation status until human approval, multi-operator drills and Test 12 usability trials conclude):
 
 | Document | Purpose |
 |---|---|
-| 04 — Threat Model and Architectural Invariants | Define adversaries, acceptable dependencies and absolute requirements. |
-| 05 — Round 3 Experimental Research | Record reproducible tests, failures and implementation findings. |
-| 06 — Finalist Architecture Comparison | Compare the strongest surviving approaches and their maintenance burdens. |
-| 07 — Foundational Architecture Decision Record | Formally select the underlying technology and document compromises. |
-| 08 — Reference Deployment Specification | Describe the actual infrastructure and implementation work. |
+| [04 — Threat Model and Architectural Invariants](../docs/digital-commonwealth-threat-model.md) | Define adversaries, acceptable dependencies and absolute requirements. |
+| [05 — Round 3 Experimental Research](digital-commonwealth-round-3-research.md) | Record reproducible tests, failures and implementation findings. |
+| [06 — Finalist Architecture Comparison](digital-commonwealth-finalist-comparison.md) | Compare the strongest surviving approaches and their maintenance burdens. |
+| [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) | Proposed decision framework and compromises awaiting formal selection. |
+| [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator validation drills, Test 12 usability protocol and deployment profiles. |
 
 ## 10. Immediate Project Backlog
 
@@ -244,9 +244,10 @@ The existing three documents should be followed by:
 - [ ] Approve the proposed candidate eliminations.
 - [x] Create the [common acceptance testing specification](../tests/README.md).
 - [x] Deploy an isolated Freenet test network.
-- [x] Repeat with Pear and Holochain.
+- [x] Repeat with Pear and Holochain (plus isolated Veilid and Nostr comparative trials).
 - [x] Investigate Urbit sponsorship and independent infrastructure.
-- [ ] Compare the surviving candidates.
+- [x] Draft the [proposed surviving-candidate comparison](digital-commonwealth-finalist-comparison.md), [pending decision framework](../adr/0001-foundational-architecture-decision.md) and [multi-operator validation specification](../docs/digital-commonwealth-reference-deployment.md).
+- [ ] Execute multi-operator cross-network drills and consenting Test 12 member usability trials.
 - [ ] Select the foundation before developing permanent applications.
 
 ---

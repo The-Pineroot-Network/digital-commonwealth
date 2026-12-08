@@ -8,17 +8,21 @@ from pathlib import Path
 
 CORE_RESEARCH_DOCS = (
     "README.md",
+    "adr/README.md",
     "docs/digital-commonwealth-platform-requirements.md",
     "research/digital-commonwealth-round-2-research.md",
     "docs/digital-commonwealth-threat-model.md",
     "research/digital-commonwealth-round-3-research.md",
+    "research/digital-commonwealth-finalist-comparison.md",
+    "adr/0001-foundational-architecture-decision.md",
+    "docs/digital-commonwealth-reference-deployment.md",
     "research/digital-commonwealth-next-steps.md",
 )
 
 OPEN_STATUS_RE = re.compile(
     r"\b(?:"
     r"remain(?:s)? open|"
-    r"no (?:foundational )?technology(?: has been)? selected|"
+    r"no (?:foundational )?technology(?:[^.\n]*?)?(?:has been )?selected|"
     r"no finalist or foundation has been selected|"
     r"foundation selection remains open|"
     r"no member-facing application is committed"
