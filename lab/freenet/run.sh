@@ -46,5 +46,5 @@ done | tee "$output/downloads.log"
 } 2>&1 | tee "$output/contract-build.log"
 
 # The binaries, peers and clients run only after the new namespace is created.
-env -i PATH="$PATH" LC_ALL=C TZ=UTC unshare --user --map-root-user --net --mount --fork -- \
+env -i PATH="$PATH" LC_ALL=C TZ=UTC unshare --user --map-root-user --net --mount --pid --fork --kill-child -- \
   bash "$lab/experiment.sh" "$scratch" "$output" 2>&1 | tee "$output/run.log"

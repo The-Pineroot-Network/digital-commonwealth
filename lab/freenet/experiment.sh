@@ -13,7 +13,11 @@ stop_nodes() {
   for pid in "${pids[@]}"; do
     kill "$pid" 2>/dev/null || true
   done
-  wait
+  sleep 0.5
+  for pid in "${pids[@]}"; do
+    kill -9 "$pid" 2>/dev/null || true
+  done
+  wait 2>/dev/null || true
 }
 
 trap stop_nodes EXIT
@@ -490,7 +494,7 @@ python3 "$lab/hello-client.py" verify-identity \
   > "$output/hello-07-identity-persists.log"
 record 'Test 07: Freenet contract rejected post-revocation member op at D while Alice standalone Ed25519 identity signature still verified.'
 
-kill "${pids[hello-d-sub]}" 2>/dev/null || true
+kill -9 "${pids[hello-d-sub]}" 2>/dev/null || true
 wait "${pids[hello-d-sub]}" 2>/dev/null || true
 unset 'pids[hello-d-sub]'
 
