@@ -99,6 +99,6 @@ Project milestones follow the post-ratification execution plan in [09 — Commun
 | [Component License Inventory](research/component-licenses.md) | Gate 2 transitive license audit across candidate runtimes and SDKs |
 | [Next Steps and Development Roadmap](research/digital-commonwealth-next-steps.md) | Project stage progression and post-ratification execution backlog |
 
-Candidate lab fixtures (`lab/`), experimental transcripts (`results/`), finalist-portable Phase 1–6 reference prototypes (`phases/`) and disabled manual-dispatch `.github/workflows/` remain in place for historical reproducibility.
+Active pull-request verification runs across six parallel shards in [.github/workflows/ci.yml](.github/workflows/ci.yml), with shard-by-shard PR reporting and verified owner-only automerge in [.github/workflows/pr-report-and-automerge.yml](.github/workflows/pr-report-and-automerge.yml). Candidate lab fixtures (`lab/`), experimental transcripts (`results/`), finalist-portable Phase 1–6 reference prototypes (`phases/`) and disabled manual-dispatch study workflows remain in place for historical reproducibility.
 
 **Trust the mathematics. Verify the software. Make the infrastructure disposable.**
