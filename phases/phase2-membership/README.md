@@ -1,6 +1,6 @@
 # Phase 2 — Membership Infrastructure
 
-**Status:** Working Phase 2 reference prototype under multi-finalist validation. Three finalists (**Freenet**, **Pear / Hypercore** and **Urbit**) remain under evaluation, and no foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Working Phase 2 reference prototype for the ratified **Pear / Hypercore** + portable Ed25519 2-of-3 co-steward charter foundation (ADR 0001 Accepted, preserving state serializers across **Pear / Hypercore**, **Urbit** and **Freenet**). No hosting provider, legal structure or permanent member application has been selected.
 
 **Companion documents:** [02 — Platform and Launch Requirements](../../docs/digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](../../docs/digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../../adr/0001-foundational-architecture-decision.md) · [Next Steps and Development Roadmap](../../research/digital-commonwealth-next-steps.md)
 

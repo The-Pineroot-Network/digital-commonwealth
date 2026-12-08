@@ -170,7 +170,7 @@ class TestPhase6AcrossFinalists(unittest.TestCase):
                     git_ctx = runtime.get_app_context("alice", GIT_APP_ID)
                     meta = git_ctx.federation.backend_metadata()
                     self.assertEqual(meta["backend"], backend_name)
-                    self.assertEqual(meta["foundation_status"], "PROPOSED_FINALIST_UNSELECTED")
+                    self.assertEqual(meta["foundation_status"], "RATIFIED_PEAR_HYPERCORE_ADR_0001")
                     self.assertEqual(
                         git_ctx.federation.online_operators(),
                         ["operator-a", "operator-b", "operator-c"],

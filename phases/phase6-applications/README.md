@@ -1,6 +1,6 @@
 # Phase 6 — Application Ecosystem (Disposable Reference SDK and Extensions)
 
-**Status:** Disposable Phase 6 extensibility validation across the three approved Round 4 finalists (**Freenet**, **Pear / Hypercore** and **Urbit**). No foundational technology, hosting provider, implementation language, legal structure or permanent member application has been selected.
+**Status:** Disposable Phase 6 extensibility validation across all three Round 4 finalist adapters (**Pear / Hypercore** ratified as primary foundation in ADR 0001, **Urbit** retained as optional companion bridge and **Freenet** preserved for migration portability). No hosting provider, legal structure or permanent member application has been selected.
 
 **Companion documents:** [01 — Philosophical and Technical Foundation](../../docs/digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](../../docs/digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](../../docs/digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../../adr/0001-foundational-architecture-decision.md) · [Next Steps and Development Roadmap](../../research/digital-commonwealth-next-steps.md)
 

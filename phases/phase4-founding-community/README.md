@@ -1,6 +1,6 @@
 # Phase 4 — Founding Community
 
-**Status:** Active Phase 4 reference prototype and Test 12 usability kit. **Three approved finalists — Freenet, Pear / Hypercore and Urbit — remain under head-to-head comparison, and no single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.**
+**Status:** Active Phase 4 reference prototype and Test 12 usability kit for the ratified **Pear / Hypercore** primary foundation and **Urbit** companion bridge (ADR 0001 Accepted, keeping all three finalist profiles testable). **No hosting provider, legal structure or permanent member application has been selected.**
 
 **Companion documents:** [01 — Philosophical and Technical Foundation](../../docs/digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](../../docs/digital-commonwealth-platform-requirements.md) · [08 — Reference Deployment Specification](../../docs/digital-commonwealth-reference-deployment.md) · [Next Steps and Roadmap](../../research/digital-commonwealth-next-steps.md) · [Common acceptance specification](../../tests/README.md)
 

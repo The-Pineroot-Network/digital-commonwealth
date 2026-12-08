@@ -66,10 +66,11 @@ HTML5_VOID_ELEMENTS = frozenset(
 
 EXTERNAL_URL_PREFIXES = ("http://", "https://", "//")
 EXTERNAL_CSS_PATTERN = re.compile(r"@import\b|https?://|url\(\s*['\"]?//", re.IGNORECASE)
-UNSELECTED_FOUNDATION_PATTERN = re.compile(
-    r"no\s+single\s+foundational\s+technology[^.]{0,200}has\s+been\s+selected",
+OPEN_SCOPE_NOTICE_PATTERN = re.compile(
+    r"no\s+hosting\s+provider,\s+legal\s+structure\s+or\s+permanent\s+member\s+application\s+has\s+been\s+selected",
     re.IGNORECASE,
 )
+UNSELECTED_FOUNDATION_PATTERN = OPEN_SCOPE_NOTICE_PATTERN
 
 
 class ValidationError(Exception):
@@ -213,9 +214,9 @@ class _StrictSiteHtmlParser(HTMLParser):
             self.errors.append(f"{self.source_name}: external URL or @import forbidden inside <style>")
 
         text = " ".join("".join(self.text_chunks).split())
-        if not UNSELECTED_FOUNDATION_PATTERN.search(text):
+        if not OPEN_SCOPE_NOTICE_PATTERN.search(text):
             self.errors.append(
-                f"{self.source_name}: missing explicit notice that no single foundational technology has been selected"
+                f"{self.source_name}: missing explicit notice that no hosting provider, legal structure or permanent member application has been selected"
             )
 
         return ParsedHtmlSummary(
@@ -307,10 +308,12 @@ def validate_capabilities_spec(spec_path: Path) -> dict[str, Any]:
     errors: list[str] = []
     if spec.get("spec_version") != "0.1.0-draft":
         errors.append("spec_version must be '0.1.0-draft'")
-    if spec.get("status") != "draft-unselected-foundation":
-        errors.append("status must be 'draft-unselected-foundation'")
-    if spec.get("foundation_selected") is not None:
-        errors.append("foundation_selected must be null until ADR 0001 selection")
+    if spec.get("status") != "ratified-foundation-contract":
+        errors.append("status must be 'ratified-foundation-contract'")
+    if spec.get("foundation_selected") != "pear-hypercore":
+        errors.append("foundation_selected must be 'pear-hypercore' under ADR 0001")
+    if set(spec.get("companion_bridges", [])) != {"urbit", "nostr"}:
+        errors.append("companion_bridges must list urbit and nostr")
     if set(spec.get("approved_finalists", [])) != {"freenet", "pear-hypercore", "urbit"}:
         errors.append("approved_finalists must list freenet, pear-hypercore and urbit")
 
@@ -473,7 +476,7 @@ def _write_bundle_manifest(bundle_dir: Path, finalist_id: str, layout: str) -> d
         "bundle_format_version": "0.1.0-draft",
         "finalist": finalist_id,
         "layout": layout,
-        "foundation_selected": None,
+        "foundation_selected": "pear-hypercore",
         "file_count": len(files_map),
         "bundle_sha256": _sha256_bytes(canonical_files),
         "files": files_map,
@@ -490,7 +493,7 @@ def _build_freenet_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> 
             'name = "digital-commonwealth-launch"',
             'version = "0.1.0-draft"',
             'entrypoint = "index.html"',
-            "foundation_selected = false",
+            'foundation_selected = "pear-hypercore"',
             'archive = "website-archive.tar.xz"',
             'specs_entrypoint = "specs/capabilities-v0.json"',
             "",
@@ -507,7 +510,7 @@ def _build_pear_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dic
     package_json = {
         "name": "digital-commonwealth-launch",
         "version": "0.1.0-draft",
-        "description": "Self-contained Digital Commonwealth Phase 3 public launch portal (foundation selection pending).",
+        "description": "Self-contained Digital Commonwealth Phase 3 public launch portal (ADR 0001 ratified Pear / Hypercore foundation).",
         "license": "CC0-1.0",
         "main": "index.js",
         "pear": {
@@ -520,7 +523,7 @@ def _build_pear_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dic
             }
         },
         "commonwealth": {
-            "foundation_selected": None,
+            "foundation_selected": "pear-hypercore",
             "assets_dir": "assets",
             "entrypoint": "assets/index.html",
             "capabilities_spec": "assets/specs/capabilities-v0.json"
@@ -565,7 +568,7 @@ function startStaticServer (port = 0) {
 if (require.main === module) {
   startStaticServer(Number(process.env.PORT || 8787)).then((server) => {
     const addr = server.address()
-    console.log(JSON.stringify({ status: 'listening', host: '127.0.0.1', port: addr.port, foundation_selected: null }))
+    console.log(JSON.stringify({ status: 'listening', host: '127.0.0.1', port: addr.port, foundation_selected: 'pear-hypercore' }))
   })
 }
 
@@ -611,7 +614,7 @@ def build_all_bundles(
     release_manifest = {
         "phase": "phase3-public-launch",
         "spec_version": spec_report["spec_version"],
-        "foundation_selected": None,
+        "foundation_selected": "pear-hypercore",
         "approved_finalists": ["freenet", "pear-hypercore", "urbit"],
         "site_validation": site_report,
         "capabilities_validation": spec_report,

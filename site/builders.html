@@ -25,12 +25,12 @@
 
   <main id="main-content" class="container">
     <div class="status-banner" role="status">
-      <strong>Pending Selection Notice:</strong> All capability interfaces below are draft, foundation-neutral contracts (<code>0.1.0-draft</code>) targeting the three approved finalists (<strong>Freenet</strong>, <strong>Pear / Hypercore</strong> and <strong>Urbit</strong>). <strong>No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</strong>
+      <strong>ADR 0001 Accepted (Ratified 2026-12-07):</strong> <strong>Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code> (Track B — Compose)</strong> with the portable Ed25519 2-of-3 co-steward charter, Shamir recovery and AEAD correspondence layer is ratified as the primary foundation, paired with the optional <strong>Urbit <code>%commonwealth</code> Clay bridge desk</strong> and optional <strong>Nostr</strong> signed-event public feeds. <strong>No hosting provider, legal structure or permanent member application has been selected.</strong>
     </div>
 
     <h1>Builders &amp; Shared Application Capabilities</h1>
     <p><strong>The organization builds the foundation. The community builds the ecosystem.</strong> Under Document 02 (§II), ordinary members and builders share one network: a member can become a tinkerer, developer or operator without abandoning their identity or creating a new affiliation.</p>
-    <p>The governing policy is <strong>adopt first, compose where necessary, build only where justified</strong>. All permanent member-facing applications (mail, chat, file storage, social publishing and Git hosting) remain deferred until foundation selection completes.</p>
+    <p>The governing policy is <strong>adopt first, compose where necessary, build only where justified</strong>. Under ADR 0001 ratification, <code>@commonwealth/sdk</code> targets <strong>Pear / Bare / Hypercore</strong> as the primary runtime while keeping all permanent member-facing applications (mail, chat, file storage, social publishing and Git hosting) unselected pending Tier 0 charter hardening and Phase 1 WAN validation.</p>
 
     <h2>Eight Shared Application Capabilities (<code>0.1.0-draft</code>)</h2>
     <p>Machine-readable request/response envelopes, detached cryptographic proofs, standardized error codes and permission scopes for all eight capabilities are published in <code>specs/capabilities-v0.json</code> (version <code>0.1.0-draft</code>). These are functional contracts, not a commitment to run eight centralized servers or force developers to consume every interface.</p>
@@ -112,13 +112,13 @@
       <li><strong>Independent deployment:</strong> Any unrelated builder can package and distribute an application manifest alongside its SHA-256 digest and source repository. Inclusion in a directory is never blanket endorsement, and no single authority controls compatibility.</li>
       <li><strong>Least-privilege isolation:</strong> Applications declare exact capability scopes up front. An application granted <code>publishing:publish</code> cannot silently read private envelopes under <code>storage:read</code> or <code>communications:receive</code>.</li>
       <li><strong>Mandatory data portability:</strong> Compatible applications must support member-initiated encrypted export so users can migrate between operators or leave an application without lock-in.</li>
-      <li><strong>Finalist neutrality:</strong> Each contract maps cleanly onto Freenet WASM contracts and delegates, Pear/Hypercore feeds and Bare bundles or Urbit Gall agents and Clay desks. Builders should target the abstract envelope rather than hardcoding a single unselected substrate.</li>
+      <li><strong>Primary runtime &amp; cross-substrate portability:</strong> <code>@commonwealth/sdk</code> targets <strong>Pear / Bare / Hypercore</strong> as the primary runtime while preserving portable Ed25519 contracts, <strong>Urbit <code>%commonwealth</code> Clay bridge</strong> compatibility and Freenet WASM contract portability so no member identity is locked to a single transport.</li>
     </ul>
 
     <h2>Standard Request Envelope</h2>
     <pre>{
   "protocol_version": "0.1.0-draft",
-  "foundation_selected": null,
+  "foundation_selected": "pear-hypercore",
   "request_id": "req-0001",
   "capability": "authorization",
   "operation": "check_grant",
@@ -138,7 +138,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p><strong>Status:</strong> Phase 3 builder contract draft (<code>0.1.0-draft</code>). No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</p>
+      <p><strong>Status:</strong> ADR 0001 Accepted (Ratified 2026-12-07) — Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code> primary foundation with optional Urbit <code>%commonwealth</code> Clay bridge desk and Nostr public feeds. <strong>No hosting provider, legal structure or permanent member application has been selected.</strong></p>
       <p><a href="index.html">Return to Portal Overview</a></p>
     </div>
   </footer>

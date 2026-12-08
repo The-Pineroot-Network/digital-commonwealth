@@ -16,6 +16,7 @@ CORE_RESEARCH_DOCS = (
     "research/digital-commonwealth-finalist-comparison.md",
     "adr/0001-foundational-architecture-decision.md",
     "docs/digital-commonwealth-reference-deployment.md",
+    "docs/digital-commonwealth-services-roadmap.md",
     "research/digital-commonwealth-next-steps.md",
 )
 
@@ -23,6 +24,7 @@ OPEN_STATUS_RE = re.compile(
     r"\b(?:"
     r"remain(?:s)? open|"
     r"no (?:single )?(?:foundational )?technology(?:[^.\n]*?)?(?:has been )?selected|"
+    r"no (?:hosting provider|legal structure|permanent member application)(?:[^.\n]*?)?(?:has been )?selected|"
     r"no finalist or foundation has been selected|"
     r"foundation selection remains open|"
     r"no member-facing application is committed"

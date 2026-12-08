@@ -1,9 +1,9 @@
 # Architecture decision records
 
-**Status:** Research stage. There is no accepted architecture decision, and no foundational technology has been selected.
+**Status:** Foundational architecture ratified (ADR 0001 Accepted 2026-12-07). Hosting providers, legal structure and permanent member service commitments remain open; no hosting provider, legal structure or permanent member application has been selected.
 
 | Record | Title | Status |
 |---|---|---|
-| [07 — ADR 0001](0001-foundational-architecture-decision.md) | Foundational Architecture Decision Record | Proposed — Decision Pending (awaiting elimination sign-off, multi-operator drills and Test 12 usability trials) |
+| [07 — ADR 0001](0001-foundational-architecture-decision.md) | Foundational Architecture Decision Record | **Accepted (Ratified 2026-12-07)** — Pear `3.8.0` / Hypercore `11.41.2` (`Track B — Compose`) + portable Ed25519 2-of-3 co-steward charter + optional Urbit `%commonwealth` Clay companion bridge and Nostr public feeds |
 
-**Decisions follow multi-operator and member validation rather than precede it.**
+**Decisions follow experimental validation and remain accountable to multi-operator survival.**

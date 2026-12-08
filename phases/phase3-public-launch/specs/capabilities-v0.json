@@ -1,7 +1,11 @@
 {
   "spec_version": "0.1.0-draft",
-  "status": "draft-unselected-foundation",
-  "foundation_selected": null,
+  "status": "ratified-foundation-contract",
+  "foundation_selected": "pear-hypercore",
+  "companion_bridges": [
+    "urbit",
+    "nostr"
+  ],
   "approved_finalists": [
     "freenet",
     "pear-hypercore",
@@ -9,7 +13,7 @@
   ],
   "source_document": "docs/digital-commonwealth-platform-requirements.md",
   "source_section": "VI",
-  "notice": "Unselected-foundation functional contract. No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.",
+  "notice": "Ratified-foundation functional contract (ADR 0001: Pear 3.8.0 / Hypercore 11.41.2 + portable Ed25519 2-of-3 charter + optional Urbit %commonwealth bridge). No hosting provider, legal structure or permanent member application has been selected.",
   "envelope": {
     "request_envelope": {
       "required_fields": [
@@ -32,7 +36,7 @@
       ],
       "field_types": {
         "protocol_version": "string (must equal '0.1.0-draft')",
-        "foundation_selected": "null (until ADR 0001 acceptance)",
+        "foundation_selected": "string ('pear-hypercore' primary foundation ratified under ADR 0001, or adapter override)",
         "request_id": "string (UUIDv4 or caller-unique opaque identifier)",
         "capability": "string (one of the 8 capability ids)",
         "operation": "string (operation name defined under capability)",

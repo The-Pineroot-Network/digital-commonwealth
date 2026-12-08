@@ -1,6 +1,6 @@
 # Freenet Member Quickstart (Test 12 Onboarding Sheet)
 
-**Status:** Test 12 consenting usability sheet for the **Freenet** finalist (`0.2.172`). No foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Comparative Test 12 consenting usability sheet for the **Freenet** Track A runner-up (`0.2.172`). No hosting provider, legal structure or permanent member application has been selected.
 
 **Reference:** [Reference Deployment Specification](../../../docs/digital-commonwealth-reference-deployment.md) · [Phase 4 Overview](../README.md)
 

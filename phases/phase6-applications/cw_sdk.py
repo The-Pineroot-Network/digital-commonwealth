@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Digital Commonwealth Phase 6 Reference 8-Capability Builder SDK (cw_sdk).
 
-Disposable proof-of-concept runtime validating 02 §VI-VII across the three
-approved Round 4 finalists (Freenet, Pear / Hypercore and Urbit). No foundational
-technology, hosting provider, implementation language or permanent member
-application has been selected.
+ADR 0001 ratifies Pear / Hypercore as the primary foundation (with an optional
+Urbit %commonwealth companion bridge), while all three finalist adapters remain
+active in this reference SDK for portability and regression testing. No hosting
+provider, legal structure or permanent member application has been selected.
 
 Dependencies: Python 3 standard library and the OpenSSL CLI only.
 """
@@ -30,7 +30,7 @@ import uuid
 
 SDK_VERSION = "0.6.0-poc"
 API_VERSION = "v1"
-FOUNDATION_STATUS = "PROPOSED_FINALIST_UNSELECTED"
+FOUNDATION_STATUS = "RATIFIED_PEAR_HYPERCORE_ADR_0001"
 
 ED25519_SPKI_PREFIX = bytes.fromhex("302a300506032b6570032100")
 X25519_SPKI_PREFIX = bytes.fromhex("302a300506032b656e032100")

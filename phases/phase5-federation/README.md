@@ -1,6 +1,6 @@
 # Phase 5 — Independent Federation
 
-**Status:** Working Phase 5 reference prototype and three-finalist adapter evaluation (**Freenet**, **Pear / Hypercore** and **Urbit**). No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Working Phase 5 reference prototype and three-finalist adapter suite (**Pear / Hypercore** ratified as primary foundation in ADR 0001, **Urbit** retained as optional companion bridge and **Freenet** preserved for portability validation). No hosting provider, legal structure or permanent member application has been selected.
 
 **Companion documents:** [02 — Platform and Launch Requirements](../../docs/digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](../../docs/digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../../adr/0001-foundational-architecture-decision.md) · [08 — Reference Deployment Specification](../../docs/digital-commonwealth-reference-deployment.md) · [Next Steps and Development Roadmap](../../research/digital-commonwealth-next-steps.md)
 

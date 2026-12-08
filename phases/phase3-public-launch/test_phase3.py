@@ -88,11 +88,11 @@ class Phase3PublicLaunchTests(unittest.TestCase):
                 lp.validate_site(tmp_site)
             self.assertIn("unresolved relative path", str(ctx.exception))
 
-            # 6. Missing unselected-foundation statement
+            # 6. Missing open-scope notice
             bad_tag.write_text(
                 orig.replace(
-                    "No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.",
-                    "A single foundational technology has already been finalized.",
+                    "No hosting provider, legal structure or permanent member application has been selected.",
+                    "All permanent member applications have already been finalized.",
                 ),
                 encoding="utf-8",
             )
@@ -127,7 +127,7 @@ class Phase3PublicLaunchTests(unittest.TestCase):
             rel1 = lp.build_all_bundles(SITE_DIR, SPEC_PATH, out1)
             rel2 = lp.build_all_bundles(SITE_DIR, SPEC_PATH, out2)
 
-            self.assertIsNone(rel1["foundation_selected"])
+            self.assertEqual(rel1["foundation_selected"], "pear-hypercore")
             self.assertEqual(rel1["bundles"], rel2["bundles"])
             self.assertEqual(rel1["source_digests"], rel2["source_digests"])
 
@@ -153,7 +153,7 @@ class Phase3PublicLaunchTests(unittest.TestCase):
             pear_dir = out1 / "pear-bare"
             pkg = json.loads((pear_dir / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["pear"]["name"], "digital-commonwealth-launch")
-            self.assertIsNone(pkg["commonwealth"]["foundation_selected"])
+            self.assertEqual(pkg["commonwealth"]["foundation_selected"], "pear-hypercore")
             self.assertTrue((pear_dir / "index.js").is_file())
             self.assertTrue((pear_dir / "assets" / "index.html").is_file())
             self.assertTrue((pear_dir / "assets" / "specs" / "capabilities-v0.json").is_file())

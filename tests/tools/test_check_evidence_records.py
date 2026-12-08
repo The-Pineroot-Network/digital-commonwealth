@@ -70,6 +70,17 @@ class EvidenceRecordTests(unittest.TestCase):
             self.assertIn("Nostr nsec secret key", errors[1])
             self.assertIn("JSON private secret value", errors[2])
 
+    def test_core_docs_accept_ratified_foundation_with_open_scope_notice(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            make_valid_repo(root)
+            adr = root / "adr/0001-foundational-architecture-decision.md"
+            adr.write_text(
+                "# ADR\n\n**Status:** Accepted (Ratified 2026-12-07). No hosting provider, legal structure or permanent member application has been selected.\n\n## Section\n\nBody.\n\n**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(list(check_core_docs(root)), [])
+
     def test_core_docs_require_status_and_closing_tagline(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()

@@ -1,6 +1,6 @@
 # Phase 1 — Reference Deployment Tooling
 
-**Status:** Experimental Phase 1 reference deployment specification and tooling. Three finalist technologies (**Freenet**, **Pear / Hypercore** and **Urbit**) are under head-to-head evaluation; no single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Phase 1 reference deployment specification and tooling supporting all three Round 4 finalists (**Pear / Hypercore** ratified as primary foundation in ADR 0001, **Urbit** retained as optional companion bridge and **Freenet** preserved as Track A runner-up). No hosting provider, legal structure or permanent member application has been selected.
 
 **Companion documents:** [04 — Threat Model and Architectural Invariants](../../docs/digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../../research/digital-commonwealth-finalist-comparison.md) · [08 — Reference Deployment Specification](../../docs/digital-commonwealth-reference-deployment.md) · [Next Steps Roadmap](../../research/digital-commonwealth-next-steps.md) · [Common acceptance specification](../../tests/README.md)
 

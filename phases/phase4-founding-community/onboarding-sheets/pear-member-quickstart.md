@@ -1,6 +1,6 @@
 # Pear / Hypercore Member Quickstart (Test 12 Onboarding Sheet)
 
-**Status:** Test 12 consenting usability sheet for the **Pear / Hypercore** finalist (`Pear 3.8.0` / `Hypercore 11.41.2`). No foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Primary Test 12 consenting usability sheet for the ratified **Pear / Hypercore** foundation (`Pear 3.8.0` / `Hypercore 11.41.2`, ADR 0001 Accepted). No hosting provider, legal structure or permanent member application has been selected.
 
 **Reference:** [Reference Deployment Specification](../../../docs/digital-commonwealth-reference-deployment.md) · [Phase 4 Overview](../README.md)
 

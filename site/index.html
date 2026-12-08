@@ -25,33 +25,33 @@
 
   <main id="main-content" class="container">
     <div class="status-banner" role="status">
-      <strong>Pending Selection Notice:</strong> Three finalists (<strong>Freenet</strong>, <strong>Pear / Hypercore</strong> and <strong>Urbit</strong>) are approved for head-to-head comparison. <strong>No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</strong> Final platform selection awaits multi-operator WAN drills and Test 12 usability trials.
+      <strong>ADR 0001 Accepted (Ratified 2026-12-07):</strong> <strong>Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code> (Track B — Compose)</strong> with the portable Ed25519 2-of-3 co-steward charter, Shamir recovery and AEAD correspondence layer is ratified as the primary foundation, paired with the optional <strong>Urbit <code>%commonwealth</code> Clay bridge desk</strong> and optional <strong>Nostr</strong> signed-event public feeds. <strong>No hosting provider, legal structure or permanent member application has been selected.</strong>
     </div>
 
     <h1>Digital Commonwealth</h1>
     <p>The Digital Commonwealth is an invitation-only, noncommercial, nonpartisan community and builder network engineered so that no corporation, hosting provider, domain registry or founder is indispensable.</p>
 
     <h2>Abstract (TL;DR)</h2>
-    <p>Rather than commit to permanent member applications (mail, chat, publishing, storage and Git hosting) before validating the substrate, the project tests open-source foundations under founder removal and DNS denial and builds finalist-portable reference infrastructure. This self-contained public launch portal distributes identically over Freenet website contracts, Pear/Bare bundles, Urbit Clay desks and static web hosting.</p>
+    <p>Rather than commit to permanent member applications (mail, chat, publishing, storage and Git hosting) before validating the substrate, the project tested open-source foundations under founder removal and DNS denial, ratified Pear / Hypercore under ADR 0001 and built finalist-portable reference infrastructure. This self-contained public launch portal distributes identically over Pear/Bare bundles, Urbit Clay companion desks, Freenet website contracts and static web hosting.</p>
 
-    <h2>Approved Three-Finalist Slate</h2>
-    <p>Following Round 3 isolated namespace trials across six candidates and primary-source license audits, three approved finalists advance head-to-head while all member-facing applications remain deferred:</p>
+    <h2>Ratified Foundation &amp; Three-Finalist Slate</h2>
+    <p>Following Round 3 isolated namespace trials across six candidates, primary-source license audits and the 10-category Battle of the Bands comparison, ADR 0001 ratifies Pear / Hypercore as primary foundation alongside the Urbit companion bridge and Freenet static mirror while all permanent member applications remain open:</p>
 
     <div class="card-grid">
       <article class="card">
-        <span class="badge">Finalist 1 · Track A — Adopt</span>
-        <h3>Freenet 0.2.172</h3>
-        <p>Enforced deterministic membership and write-scope revocations (<code>125</code>–<code>148 ms</code> propagation) plus AEAD state recovery inside a sandboxed Rust WebAssembly contract across two surviving peers with zero auxiliary relay daemons. Uses <code>AGPL-3.0</code> core and <code>LGPL-3.0-only</code> <code>freenet-stdlib</code>.</p>
-      </article>
-      <article class="card">
-        <span class="badge">Finalist 2 · Track B — Compose</span>
+        <span class="badge">Ratified Primary Foundation (ADR 0001 Accepted) · Track B</span>
         <h3>Pear 3.8.0 / Hypercore 11.41.2</h3>
-        <p>Re-seeded verified Bare application installs from surviving replicas under permissive <code>Apache-2.0</code> and <code>MIT</code> licenses. Used <code>300</code> lines of custom JavaScript (plus <code>568</code> lines of Holepunch wiring) for portable identity, AEAD correspondence and 2-of-3 co-steward governance across founder deletion.</p>
+        <p>Re-seeded verified Bare application installs from surviving replicas under permissive <code>Apache-2.0</code> and <code>MIT</code> licenses. Used <code>300</code> lines of custom JavaScript (plus <code>568</code> lines of Holepunch wiring) for portable Ed25519 identity, ChaCha20-Poly1305 AEAD correspondence, Shamir recovery and 2-of-3 co-steward governance across founder deletion.</p>
       </article>
       <article class="card">
-        <span class="badge">Finalist 3 · Track C — Explicit Exception</span>
+        <span class="badge">Ratified Optional Companion Bridge · %commonwealth Clay Desk</span>
         <h3>Urbit (Vere 4.6 / Azimuth)</h3>
-        <p>Advanced by explicit founder decision while keeping its unchanged <code>71/100</code> Round 2 technical score. Evaluates Hoon, Gall and Clay application delivery, offline <code>-F</code> pier portability and self-hosted Azimuth and bootstrap overrides under identical acceptance gates.</p>
+        <p>Retained by ADR 0001 as an optional companion bridge desk (<code>%commonwealth</code> Clay desk and <code>%hello</code> Gall agent) so Urbit ship operators can verify portable Ed25519 signatures and replicate feeds after founder deletion without forcing every member onto an <code>~800</code> MiB pier.</p>
+      </article>
+      <article class="card">
+        <span class="badge">Completed Track A Runner-Up &amp; Static Mirror Target</span>
+        <h3>Freenet 0.2.172</h3>
+        <p>Completed all 11 automatable Round 3 checks with deterministic membership and write-scope revocations (<code>125</code>–<code>148 ms</code> propagation) inside a sandboxed Rust WebAssembly contract across two surviving peers under <code>AGPL-3.0</code> and <code>LGPL-3.0-only</code>; retained as static mirror target and migration insurance.</p>
       </article>
     </div>
 
@@ -74,7 +74,7 @@
           <tr>
             <td><a href="finalists.html">Finalists &amp; Gates</a></td>
             <td>Reviewers and researchers</td>
-            <td>Side-by-side comparison of Freenet, Pear / Hypercore and Urbit, primary eliminations and the four ADR pre-decision gates.</td>
+            <td>Side-by-side comparison of Freenet, Pear / Hypercore and Urbit, primary eliminations and ADR 0001 ratification and launch gates.</td>
           </tr>
           <tr>
             <td><a href="builders.html">Builders &amp; APIs</a></td>
@@ -91,14 +91,50 @@
     </div>
 
     <h2>Current Project Stage &amp; Study Verdict</h2>
-    <p>All eleven automatable acceptance tests across the three finalists, Gate 2 transitive dependency license audits and all six finalist-portable Phase 1–6 reference prototypes are complete. In the 10-category Battle of the Bands comparison (<a href="finalists.html">Finalists &amp; Gates</a>), <strong>Pear 3.8.0 / Hypercore 11.41.2 (Track B — Compose)</strong> with a portable Ed25519 2-of-3 co-steward charter layer emerges as the study's recommended primary foundation for an indie hacker builder community — paired with the validated <strong>Urbit <code>%commonwealth</code> Clay desk</strong> as an optional companion bridge for Urbit peers — awaiting formal founder ratification under Document 07.</p>
+    <p>All eleven automatable acceptance tests across the three finalists, Gate 2 transitive dependency license audits and all six finalist-portable Phase 1–6 reference prototypes are complete. Under <strong>ADR 0001 Accepted (Ratified 2026-12-07)</strong> (<a href="finalists.html">Finalists &amp; Gates</a>), <strong>Pear 3.8.0 / Hypercore 11.41.2 (Track B — Compose)</strong> with the portable Ed25519 2-of-3 co-steward charter, Shamir recovery and AEAD correspondence layer is ratified as the primary foundation, paired with the optional <strong>Urbit <code>%commonwealth</code> Clay bridge desk</strong> and optional <strong>Nostr</strong> signed-event public feeds. <strong>Freenet 0.2.172</strong> remains the completed Track A runner-up and static mirror target while Phase 1 pre-cohort live WAN drills and consenting Test 12 runs advance under Document 08.</p>
+
+    <h2>Community Services Roadmap (Document 09)</h2>
+    <p>Permanent member-facing applications remain unselected until Tier 0 operational validation closes. Document 09 organizes post-ratification engineering into four incremental tiers:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>Scope</th>
+            <th>Core deliverables</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Tier 0</strong></td>
+            <td>Substrate hardening &amp; Phase 1 validation</td>
+            <td>Three-operator live WAN and CGNAT (<code>blind-relay</code>) substrate, audited <code>@commonwealth/charter</code>, primary-target <code>@commonwealth/sdk</code> and consenting Test 12 onboarding runs.</td>
+          </tr>
+          <tr>
+            <td><strong>Tier 1</strong></td>
+            <td>Founding member service candidates</td>
+            <td>Channels and opt-in public archives, internal E2EE federated mail and decentralized Git and <code>pear://</code> package exchange.</td>
+          </tr>
+          <tr>
+            <td><strong>Tier 2</strong></td>
+            <td>Ratified companion bridges</td>
+            <td>Optional Urbit <code>%commonwealth</code> Clay bridge desk synchronization and optional Nostr signed-event public feeds.</td>
+          </tr>
+          <tr>
+            <td><strong>Tier 3</strong></td>
+            <td>Deferred community extensions</td>
+            <td>Long-form publishing, rich media and community-contributed extensions packaged under <code>ApplicationDiscoveryAPI</code> without central gatekeepers.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p class="tagline">Adopt first, compose where necessary, build only where justified.</p>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p><strong>Status:</strong> Phase 3 public launch portal. No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</p>
+      <p><strong>Status:</strong> ADR 0001 Accepted (Ratified 2026-12-07) — Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code> primary foundation with optional Urbit <code>%commonwealth</code> Clay bridge desk and Nostr public feeds. <strong>No hosting provider, legal structure or permanent member application has been selected.</strong></p>
       <p>Self-contained static edition: zero external scripts, zero remote fonts and zero tracking.</p>
     </div>
   </footer>

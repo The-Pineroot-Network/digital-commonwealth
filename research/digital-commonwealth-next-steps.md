@@ -1,18 +1,20 @@
 # Digital Commonwealth — Next Steps and Development Roadmap
 
-**Status:** Active research and Phase 1–6 reference prototyping roadmap. Primary candidate eliminations and a three-finalist slate (Freenet, Pear / Hypercore and Urbit) are approved; no single foundational technology has been selected.
+**Status:** Foundational architecture ratified ([07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) Accepted 2026-12-07: **Pear `3.8.0` / Hypercore `11.41.2`** primary foundation + portable Ed25519 2-of-3 co-steward charter + optional **Urbit `%commonwealth` Clay companion bridge** and **Nostr** public feeds). Hosting providers, legal structure and permanent member service commitments remain open; no hosting provider, legal structure or permanent member application has been selected.
 
 **Companion documents:**
 
 - [01 — Philosophical and Technical Foundation](../docs/digital-commonwealth-foundation.md)
 - [02 — Platform and Launch Requirements](../docs/digital-commonwealth-platform-requirements.md)
 - [03 — Round 2 Foundational Technology Assessment](digital-commonwealth-round-2-research.md)
+- [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md)
+- [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md)
 
-The three documents establish a coherent progression from institutional philosophy to technical requirements to candidate technology assessment.
+The founding documents and Round 3–4 experiments established a progression from institutional philosophy to technical requirements, multi-candidate survival trials and formal architecture ratification.
 
-The Digital Commonwealth is no longer in the conceptual brainstorming stage. It is now entering **foundational architecture selection and experimental validation.**
+The Digital Commonwealth has completed **foundational architecture selection** and is now entering **Tier 0 founding substrate deployment and phased community service validation** ([09](../docs/digital-commonwealth-services-roadmap.md)).
 
-The most important decision is that we are establishing an institution and community, not necessarily inventing a new network, operating system or application ecosystem. That distinction should substantially reduce the amount of software we need to build.
+The most important decision remains that we are establishing an institution and community rather than inventing an original overlay network or operating system from scratch. Composing a ~`300`-line portable Ed25519 charter and AEAD governance layer atop Pear, Bare and Hypercore keeps first-party software small while letting members and Urbit peers collaborate across standard JavaScript, TypeScript and Clay tools.
 
 ## 1. Current Project Position
 
@@ -22,12 +24,12 @@ The most important decision is that we are establishing an institution and commu
 | 02 | Platform requirements | Established |
 | 03 | Technology discovery | Completed |
 | 04 | Comparative assessment | Completed |
-| 05 | Experimental validation | **In progress** |
-| 06 | Architecture selection | Pending |
-| 07 | Reference implementation | Pending |
-| 08 | Founding infrastructure | Pending |
-| 09 | Invitation-only community | Pending |
-| 10 | Community application ecosystem | Pending |
+| 05 | Experimental validation | Completed in isolated namespaces (`01`–`11` across 6 candidates); live WAN check in Tier 0 |
+| 06 | Architecture selection | **Completed (ADR 0001 Ratified 2026-12-07: Pear / Hypercore + Ed25519 charter + Urbit bridge)** |
+| 07 | Reference implementation | **In progress** (Phase 1–6 reference prototypes complete; Bare `@commonwealth/charter` & `@commonwealth/sdk` next) |
+| 08 | Founding infrastructure | **In progress** (Tier 0 3-operator WAN `hyperdht` + `blind-relay` + `pear seed` drill) |
+| 09 | Invitation-only community | Planned (awaits Tier 0 WAN drill and consenting Test 12 check) |
+| 10 | Community application ecosystem | Scoped in [09 — Community Services Roadmap](../docs/digital-commonwealth-services-roadmap.md) (Tiers 1–3) |
 
 The philosophical foundation should remain relatively stable. The technical requirements may evolve as we discover practical constraints, while the research documents should remain living records of architectural decisions.
 
@@ -39,12 +41,12 @@ The existing Round 2 rankings are sufficiently developed to begin experiments ra
 
 | Candidate | Round 2 score | Research status |
 |---|---:|---|
-| Freenet | 80/100 | Approved Finalist (Track A — Adopt) |
-| Pear / Hypercore | 79/100 | Approved Finalist (Track B — Compose) |
+| Freenet | 80/100 | Completed Finalist — Track A Runner-Up & static portal mirror target |
+| Pear / Hypercore | 79/100 | **Ratified Primary Foundation (Track B — Compose, ADR 0001 Accepted)** |
 | Holochain + Moss | 77/100 | Track A reserve (Round 3 validated; held behind Freenet) |
 | Veilid | 73/100 | Complementary privacy-routing candidate (Round 3 validated) |
-| Nostr | 72/100 | Complementary identity and signed-event layer (Round 3 validated) |
-| Urbit | 71/100 | Approved Finalist (Track C — explicit exception; score unchanged) |
+| Nostr | 72/100 | Ratified optional public signed-event interoperability layer (Round 3 validated) |
+| Urbit | 71/100 | **Ratified Optional Companion Bridge (`%commonwealth` Clay desk; explicit exception, score unchanged)** |
 | GNUnet | 63/100 | Eliminated as primary foundation (retained for GNS naming research) |
 | I2P | 62/100 | Eliminated as primary foundation (retained for optional darknet connectivity) |
 | Hyphanet | 58/100 | Eliminated as primary foundation (retained for archival publishing research) |
@@ -69,18 +71,18 @@ Before writing applications, determine which platforms actually survive the even
 
 ### Round 3 validation checklist
 
-- [ ] **DNS independence:** Remove access to conventional DNS and verify native operation.
-- [ ] **Independent bootstrap:** Introduce a completely new node without upstream bootstrap infrastructure.
-- [ ] **Founding node removal:** Remove the original operator and verify continued operation.
-- [ ] **Software distribution:** Install and verify an application without its original distribution infrastructure.
-- [ ] **Identity sovereignty:** Transfer an identity between devices or operators without losing it.
-- [ ] **Cryptographic privacy:** Demonstrate that intermediary operators cannot decrypt private correspondence.
-- [ ] **Independent governance:** Issue and revoke membership independently of the underlying identity.
-- [ ] **Data continuity:** Recover application state after the originating node disappears.
-- [ ] **Scoped authorization:** Grant and revoke narrowly scoped application permissions.
-- [ ] **Software freedom:** Verify licensing across all indispensable components.
-- [ ] **Independent development:** Deploy an application written by an unrelated developer.
-- [ ] **Accessibility:** Demonstrate onboarding without requiring system administration expertise.
+- [x] **DNS independence:** Verified in isolated DNS-denied namespaces across surviving finalists ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Independent bootstrap:** Verified numeric/cryptographic bootstrap without vendor endpoints ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Founding node removal:** Verified survival and fresh post-founder admissions after founder key and store destruction ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Software distribution:** Verified peer-to-peer package re-seeding (`pear install`, `fdev` and Clay `|install`) with 1-byte tamper rejection ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Identity sovereignty:** Verified portable Ed25519 transfer, device subkeys and GF(256) Shamir 2-of-3 recovery ([phases/phase2-membership](../phases/phase2-membership/README.md)).
+- [x] **Cryptographic privacy:** Verified X25519 + ChaCha20-Poly1305 AEAD confidentiality across intermediary nodes ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Independent governance:** Verified 2-of-3 co-steward membership issuance and revocation decoupled from standalone cryptographic identity ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Data continuity:** Verified prior signed state recovery after originating node destruction ([05](digital-commonwealth-round-3-research.md)).
+- [x] **Scoped authorization:** Verified granular capability grants and revocations ([05](digital-commonwealth-round-3-research.md) and [phases/phase6-applications](../phases/phase6-applications/README.md)).
+- [x] **Software freedom:** Verified complete transitive dependency licenses across all three finalists in Gate 2 ([component-licenses.md](component-licenses.md)).
+- [x] **Independent development:** Verified third-party application packaging across the 8-capability SDK boundary ([phases/phase6-applications](../phases/phase6-applications/README.md)).
+- [ ] **Accessibility (Test 12 live human check):** Public onboarding friction analyzed in [06 (§5)](digital-commonwealth-finalist-comparison.md) and one-page onboarding sheets prepared in [phases/phase4-founding-community](../phases/phase4-founding-community/README.md); three-participant consenting usability observation executes in Tier 0 before cohort launch ([08](../docs/digital-commonwealth-reference-deployment.md)).
 
 These adapt the existing acceptance criteria in the Round 2 assessment (Section 18) into an execution checklist. The full original acceptance tests, including independent deployment, should remain part of the experimental specification.
 
@@ -171,70 +173,65 @@ Investigate as a portable identity, signed-event and interoperability layer if c
 
 This order prioritizes eliminating development work rather than maximizing the number of technologies involved.
 
-## 7. The Architecture We Are Working Toward
+## 7. The Ratified Architecture and Service Ecosystem
 
-Regardless of which technology wins, the conceptual architecture looks approximately like this:
+With [07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) ratified, the target architecture stacks community services and companion bridges cleanly above the Pear / Hypercore and portable Ed25519 charter substrate:
 
 ```mermaid
 flowchart TD
-    C[Digital Commonwealth<br/>Charter · Governance · Membership]
-    C --> M[Members<br/>Ordinary users]
-    C --> B[Builders<br/>Independent developers]
+    C["Digital Commonwealth (Charter · 2-of-3 Co-Stewards · Due Process)"]
+    C --> M["Members (Portable Ed25519 Identities)"]
+    C --> B["Builders (Independent JS/TS & Hoon Developers)"]
     M --> A
     B --> A
-    subgraph A[Community application ecosystem — deferred]
-        AP[Mail · Chat · Files · Publishing · Git · Extensions]
+    subgraph A["Phased Community Services & Companion Bridges (Document 09)"]
+        AP["Tier 1: Channels & Opt-In Archives · Internal E2EE Mail · Git & pear:// Exchange"]
+        BR["Tier 2 Bridges: Urbit %commonwealth Clay Desk · Nostr Signed Public Feeds"]
     end
     A --> F
-    subgraph F[Shared foundational platform — selection pending]
-        FP[Cryptographic identity · Authorization<br/>Encrypted communication · Distributed state<br/>Application distribution · Peer discovery]
+    subgraph F["Ratified Primary Foundation — Pear 3.8.0 / Hypercore 11.41.2 (ADR 0001)"]
+        FP["@commonwealth/charter & @commonwealth/sdk (8 Capabilities) · Bare 1.40.0 · Autobase · ChaCha20-Poly1305"]
     end
     F --> N
-    subgraph N[Autonomous network operators]
-        N1[Operator A] --- N2[Operator B]
-        N2 --- N3[Operator C]
+    subgraph N["Autonomous Network Operators (hyperdht + blind-relay + pear seed)"]
+        N1["Operator A"] --- N2["Operator B"]
+        N2 --- N3["Operator C"]
         N3 --- N1
-        N1 --- N4[Operator D]
+        N1 --- N4["Operator D"]
         N2 --- N4
         N3 --- N4
     end
 ```
 
-The community application ecosystem is independently developed and deferred until platform selection. The autonomous network operators may use independent providers, hardware, jurisdictions and administrators.
+The autonomous network operators use independent hosting providers, hardware, jurisdictions and administrators. Because member identities are portable Ed25519 keys, **the commonwealth's membership remains invitation-only even though the underlying transport is permissionless**, and peers on Urbit ships can verify member signatures through the `%commonwealth` companion bridge desk.
 
-One important architectural distinction: **the commonwealth's membership can be invitation-only even if its underlying network is permissionless.**
+## 8. Development and Service Implementation Roadmap
 
-The institution governs participation in its community. It does not necessarily govern the entire communications network or the identities of people who leave it.
-
-That separation could simplify the architecture considerably.
-
-## 8. Proposed Development Roadmap
-
-| Phase | Deliverable | Completion condition |
+| Phase / Tier | Deliverable | Status / Completion condition |
 |---|---|---|
-| Round 3 | Experimental validation | Completed across all six candidates in single-host isolated namespaces ([05](digital-commonwealth-round-3-research.md)) |
-| Round 4 | Finalist comparison | Active across the three approved finalists: Freenet, Pear / Hypercore and Urbit ([06](digital-commonwealth-finalist-comparison.md)) |
-| Round 5 | Architecture decision | Gate 1 approved; multi-operator WAN drills and Test 12 usability trials pending ([07](../adr/0001-foundational-architecture-decision.md)) |
-| Phase 1 | [Reference deployment](../phases/phase1-reference-deployment/README.md) | Finalist-portable topology, DNS-free contact bundles and cold AEAD backup/restore verified in CI; production cutover awaits Round 5 |
-| Phase 2 | [Membership infrastructure](../phases/phase2-membership/README.md) | 2-of-3 charter ledger, Shamir recovery and 3-finalist state adapters verified in CI; production cutover awaits Round 5 |
-| Phase 3 | [Public project launch](../phases/phase3-public-launch/README.md) | Offline launch portal (`site/`), 8-API specs and 3-finalist packager verified in CI; public cutover awaits Round 5 |
-| Phase 4 | [Founding community](../phases/phase4-founding-community/README.md) | `cw-invite` packets, unlinkable personas, dissent-protected due process and Test 12 sheets verified in CI; human cohort awaits Round 5 |
-| Phase 5 | [Independent federation](../phases/phase5-federation/README.md) | Partial-service manifests, selective peering, Byzantine quarantine and founder decommissioning verified in CI; WAN rollout awaits Round 5 |
-| Phase 6 | [Application ecosystem](../phases/phase6-applications/README.md) | Disposable 8-API SDK and `cw_mail`, `cw_channels` and `cw_git_publish` probes verified in CI; permanent apps deferred until Round 5 |
+| Round 3 | Experimental validation | **Completed** across all six candidates in single-host isolated namespaces ([05](digital-commonwealth-round-3-research.md)) |
+| Round 4 | Finalist comparison & Gate 2 audit | **Completed** across Freenet, Pear / Hypercore and Urbit ([06](digital-commonwealth-finalist-comparison.md) and [component-licenses.md](component-licenses.md)) |
+| Round 5 | Architecture decision ([07 — ADR 0001](../adr/0001-foundational-architecture-decision.md)) | **Completed (Ratified 2026-12-07):** Pear / Hypercore + portable Ed25519 charter + optional Urbit `%commonwealth` bridge & Nostr public interop |
+| Phases 1–6 | [Portable reference prototypes](../README.md#phase-16-reference-prototypes-three-finalist-portable) | **Completed & verified in CI** (`40` unit tests across deployment, membership, offline portal, cohort, federation and 8-API SDK) |
+| **Tier 0** | **Core Founding Substrate ([09 §3](../docs/digital-commonwealth-services-roadmap.md))** | **Active next step:** 3-operator live WAN + CGNAT `blind-relay` drill (`Founder A` deletion), Bare `@commonwealth/charter` + `@commonwealth/sdk` and 3-person consenting Test 12 check |
+| **Tier 1** | **Founding Cohort Services ([09 §3](../docs/digital-commonwealth-services-roadmap.md))** | Scoped next: Commonwealth Channels & Opt-In Archives, Internal Federated E2EE Mail and Decentralized Git / `pear://` Builder Exchange |
+| **Tier 2** | **Interoperability Bridges ([09 §3](../docs/digital-commonwealth-services-roadmap.md))** | Scoped next: Urbit `%commonwealth` Clay clubhouse/signature bridge and Nostr NIP-01/NIP-42 public announcement feeds |
+| **Tier 3** | **Community-Built Extensions ([09 §3](../docs/digital-commonwealth-services-roadmap.md))** | Deferred to community demand: opt-in external SMTP gateway, voice/video/Keet interop, `Hyperdrive` vaults and Tor/I2P/Veilid IP-privacy adapters |
 
-Do not start building mail, chat, storage, social networking or Git hosting until the foundational decision is made. This is consistent with the revised Platform and Launch Requirements (Section VII).
+First-party work stays tightly bounded to Tier 0 and minimal Tier 1/2 reference tooling in accordance with [02 §IV–§VII](../docs/digital-commonwealth-platform-requirements.md).
 
-## 9. The Next Five Documents
+## 9. The Core Research and Architecture Documents (`04`–`09`)
 
-The existing three documents are now accompanied by working Round 3–4 research and specification drafts (all preserving open, undecided foundation status until human approval, multi-operator drills and Test 12 usability trials conclude):
+The original three founding documents (`01`–`03`) are now accompanied by six Round 3–5 research, decision and service-architecture documents:
 
 | Document | Purpose |
 |---|---|
-| [04 — Threat Model and Architectural Invariants](../docs/digital-commonwealth-threat-model.md) | Define adversaries, acceptable dependencies and absolute requirements. |
-| [05 — Round 3 Experimental Research](digital-commonwealth-round-3-research.md) | Record reproducible tests, failures and implementation findings. |
-| [06 — Finalist Architecture Comparison](digital-commonwealth-finalist-comparison.md) | Compare the strongest surviving approaches and their maintenance burdens. |
-| [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) | Proposed decision framework and compromises awaiting formal selection. |
-| [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator validation drills, Test 12 usability protocol and deployment profiles. |
+| [04 — Threat Model and Architectural Invariants](../docs/digital-commonwealth-threat-model.md) | Define adversaries, acceptable dependencies and absolute survival requirements. |
+| [05 — Round 3 Experimental Research](digital-commonwealth-round-3-research.md) | Record reproducible isolated multi-node tests, failures and implementation findings. |
+| [06 — Finalist Architecture Comparison](digital-commonwealth-finalist-comparison.md) | Compare the three finalists across lab benchmarks, WAN/CGNAT behavior and 10 decision categories. |
+| [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) | Record the ratified Pear / Hypercore primary foundation, companion bridges and accepted compromises. |
+| [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator WAN validation drills (`Profile B1` primary) and Test 12 usability protocol. |
+| [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) | Chart the post-ratification Bare/Hypercore capability mapping and Tier 0–3 community service rollout. |
 
 ## 10. Immediate Project Backlog
 
@@ -246,21 +243,19 @@ The existing three documents are now accompanied by working Round 3–4 research
 - [x] Deploy an isolated Freenet test network.
 - [x] Repeat with Pear and Holochain (plus isolated Veilid and Nostr comparative trials).
 - [x] Investigate Urbit sponsorship and independent infrastructure.
-- [x] Draft the [three-finalist comparison](digital-commonwealth-finalist-comparison.md), [pending decision framework](../adr/0001-foundational-architecture-decision.md) and [multi-operator validation specification](../docs/digital-commonwealth-reference-deployment.md).
-- [x] Complete full Urbit finalist parity benchmarking and finalist-portable Phase 1–6 reference prototypes.
-- [ ] Execute multi-operator cross-network drills and consenting Test 12 member usability trials.
-- [ ] Select the winning foundation before committing permanent production applications.
+- [x] Complete full three-finalist parity benchmarking, Gate 2 transitive license audit and Phase 1–6 reference prototypes.
+- [x] Select and ratify the winning foundation ([07 — ADR 0001](../adr/0001-foundational-architecture-decision.md): Pear / Hypercore + portable Ed25519 charter + Urbit `%commonwealth` companion bridge) before committing permanent production applications.
+- [x] Chart the post-ratification [Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) (`09`).
+- [ ] Package `@commonwealth/charter` and `@commonwealth/sdk` on Bare `1.40.0` / Hypercore `11.41.2` (Tier 0).
+- [ ] Execute the three-operator live WAN + mobile CGNAT `blind-relay` survival drill and consenting Test 12 usability check ([08](../docs/digital-commonwealth-reference-deployment.md)).
+- [ ] Stand up Tier 1 founding cohort services (Channels & Opt-In Archives, Internal E2EE Mail and Git / `pear://` Exchange) and the Tier 2 Urbit `%commonwealth` bridge desk.
 
 ---
 
-## Overall Assessment and Recommendation
+## Overall Assessment and Next Milestone
 
-The project's greatest opportunity is discovering that most of the foundational software already exists. Its greatest risk is becoming an ambitious decentralized infrastructure development project before it becomes a functioning community.
+The foundational research phase achieved its goal: rather than invent a custom overlay network or lock every member into an `800 MiB` ship, the Digital Commonwealth ratified a permissive, CGNAT-capable JavaScript/Bare peer-to-peer substrate (**Pear / Hypercore**) governed by a ~`300`-line portable Ed25519 2-of-3 co-steward charter that still bridges cleanly to friends on **Urbit** and public feeds on **Nostr**.
 
-Prioritize architectural independence, minimize original development, and select the smallest viable foundation that satisfies the founding doctrine.
+Hosting providers, legal structure and permanent service commitments remain open as execution moves from disposable probes into Tier 0 operational verification.
 
-This roadmap is based on the three existing foundational documents. Round 2 preserved historical release information and scores. [Round 3](digital-commonwealth-round-3-research.md) records the specific versions and properties exercised since then. Candidate eliminations remain subject to approval. The experimental sequence and Commonwealth Hello remain research proposals.
-
-The immediate next milestone is not launching the Digital Commonwealth.
-
-**It is proving that the Digital Commonwealth could survive the disappearance of its founder.**
+**The foundation is ratified; the next milestone is proving live three-operator WAN survival and shipping minimal, sovereign community services.**

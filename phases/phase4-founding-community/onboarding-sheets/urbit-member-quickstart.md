@@ -1,6 +1,6 @@
 # Urbit Member Quickstart (Test 12 Onboarding Sheet)
 
-**Status:** Test 12 consenting usability sheet for the **Urbit** finalist (`Vere 4.6` / `Azimuth`, retained by explicit exception). No foundational technology, hosting provider, implementation language, legal structure or member application has been selected.
+**Status:** Companion Test 12 consenting usability sheet for the optional **Urbit** `%commonwealth` Clay bridge desk (`Vere 4.6` / `Azimuth`, ADR 0001 Accepted). No hosting provider, legal structure or permanent member application has been selected.
 
 **Reference:** [Reference Deployment Specification](../../../docs/digital-commonwealth-reference-deployment.md) · [Phase 4 Overview](../README.md)
 
