@@ -19,6 +19,7 @@ CORE_RESEARCH_DOCS = (
     "docs/digital-commonwealth-reference-deployment.md",
     "docs/digital-commonwealth-services-roadmap.md",
     "research/digital-commonwealth-next-steps.md",
+    "research/digital-commonwealth-infrastructure-portability-research.md",
 )
 
 OPEN_STATUS_RE = re.compile(
