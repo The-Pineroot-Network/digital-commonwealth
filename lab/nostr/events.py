@@ -5,6 +5,7 @@ import secrets
 import shutil
 import socket
 import subprocess
+import sys
 import time
 from contextlib import ExitStack
 from pathlib import Path
@@ -50,11 +51,11 @@ def read_secret(role):
     return (Path.cwd() / role / "secret.key").read_text(encoding="utf-8").strip()
 
 
-def start_relay(stack, role, port):
-    """Start an isolated in-memory nak relay on loopback."""
+def launch_process(stack, role, cmd, port):
+    """Start a background relay process and wait for its loopback TCP port."""
     proc = stack.enter_context(
         subprocess.Popen(
-            command(role, "serve", "--hostname", "127.0.0.1", "--port", str(port), "--negentropy"),
+            cmd,
             env={"PATH": os.environ["PATH"]},
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -70,6 +71,40 @@ def start_relay(stack, role, port):
         except OSError:
             time.sleep(0.05)
     raise TimeoutError(role)
+
+
+def start_relay(stack, role, port):
+    """Start an isolated in-memory nak relay on loopback."""
+    return launch_process(
+        stack,
+        role,
+        command(role, "serve", "--hostname", "127.0.0.1", "--port", str(port), "--negentropy"),
+        port,
+    )
+
+
+def start_auth_relay(stack, role, port, root_pubkey):
+    """Start a SQLite-backed NIP-42 authorizing relay on loopback."""
+    role_dir = Path.cwd() / role
+    role_dir.mkdir(exist_ok=True, mode=0o700)
+    relay_script = Path(__file__).resolve().parent / "auth_relay.py"
+    return launch_process(
+        stack,
+        role,
+        [
+            sys.executable,
+            str(relay_script),
+            "--port",
+            str(port),
+            "--db",
+            str(role_dir / "relay.db"),
+            "--root",
+            root_pubkey,
+            "--nak",
+            "./nak",
+        ],
+        port,
+    )
 
 
 def verify_isolation_controls():
@@ -246,6 +281,8 @@ def experiment(stack):
     assert json.loads(fetched_post_del) == post_del_event
     assert post_del_event["pubkey"] == alice_pub and post_del_event["content"] == post_del_marker
 
+    auth_summary = exercise_authorizing_relays(stack)
+
     return {
         "tool": "nak",
         "version": "v0.22.3",
@@ -309,6 +346,202 @@ def experiment(stack):
                 "write admission on uncustomized survivor C; membership revocation and scoped write "
                 "permissions require custom NIP-42 authentication and relay admission policy."
             ),
+        },
+        "persistent_authorizing_relays": auth_summary,
+    }
+
+
+def new_identity(role):
+    """Generate a keypair in an isolated role profile and return (secret, pubkey)."""
+    sec = run(role, "key", "generate").stdout.strip()
+    pub = run(role, "key", "public", value=sec).stdout.strip()
+    return sec, pub
+
+
+def assert_publish_rejected(role, relay_url, key, content, *tag_args):
+    """Assert that publishing an unauthorized event via NIP-42 fails with a policy rejection."""
+    res = run(
+        role,
+        "event",
+        "--github",
+        "--auth",
+        "-c",
+        content,
+        *tag_args,
+        relay_url,
+        key=key,
+        check=False,
+    )
+    assert "restricted:" in res.stderr, (
+        f"expected policy rejection for {role} at {relay_url}: rc={res.returncode} stdout={res.stdout!r} stderr={res.stderr!r}"
+    )
+    return res
+
+
+def exercise_authorizing_relays(stack):
+    """Verify SQLite cold-restart persistence and NIP-42 charter authorization across relays."""
+    relay_lines = (Path(__file__).resolve().parent / "auth_relay.py").read_text(encoding="utf-8").splitlines()
+    non_empty_lines = sum(1 for line in relay_lines if line.strip())
+
+    founder_sec, founder_pub = new_identity("founder-a-steward")
+    steward_b_sec, steward_b_pub = new_identity("steward-b")
+    alice_sec, alice_pub = new_identity("auth-alice")
+    bob_sec, bob_pub = new_identity("auth-bob")
+    charlie_sec, charlie_pub = new_identity("charlie-clean")
+
+    founder_proc, founder_url = start_relay(stack, "founder-a", 10550)
+    auth_b_proc, auth_b_url = start_auth_relay(stack, "survivor-auth-b", 10551, founder_pub)
+    _, auth_c_url = start_auth_relay(stack, "survivor-auth-c", 10552, founder_pub)
+
+    def sign_and_replicate(role, signer_key, kind, targets, *tag_args):
+        ev_raw = run(
+            role,
+            "event",
+            "--github",
+            "-k",
+            str(kind),
+            "-c",
+            "",
+            *tag_args,
+            key=signer_key,
+        ).stdout
+        for target in targets:
+            auth_flag = ["--auth"] if target != founder_url else []
+            run(f"{role}-repl", "event", *auth_flag, target, value=ev_raw, key=signer_key)
+        return json.loads(ev_raw)
+
+    # 1. Delegate steward B and invite Alice (resource:alpha, resource:control) + Bob (resource:control).
+    steward_grant = sign_and_replicate(
+        "founder-a-steward", founder_sec, 4201,
+        (founder_url, auth_b_url, auth_c_url),
+        "-p", steward_b_pub,
+    )
+    alice_invite = sign_and_replicate(
+        "founder-a-steward", founder_sec, 4202,
+        (founder_url, auth_b_url, auth_c_url),
+        "-p", alice_pub, "-t", "t=resource:alpha", "-t", "t=resource:control",
+    )
+    bob_invite = sign_and_replicate(
+        "founder-a-steward", founder_sec, 4202,
+        (founder_url, auth_b_url, auth_c_url),
+        "-p", bob_pub, "-t", "t=resource:control",
+    )
+
+    # 2. Scoped admission: resource:alpha accepted, resource:beta rejected.
+    alpha_marker = secrets.token_hex(16)
+    alpha_ev = json.loads(
+        run(
+            "auth-alice", "event", "--github", "--auth",
+            "-c", alpha_marker, "-t", "t=resource:alpha", auth_b_url, key=alice_sec,
+        ).stdout
+    )
+    assert_publish_rejected("auth-alice", auth_b_url, alice_sec, secrets.token_hex(8), "-t", "t=resource:beta")
+
+    # 3. Cold restart of survivor-auth-b from SQLite disk store (Test 11).
+    auth_b_proc.terminate()
+    auth_b_proc.wait(timeout=5)
+    assert port_unavailable(10551)
+    assert (Path.cwd() / "survivor-auth-b" / "relay.db").is_file()
+    auth_b_proc, auth_b_url = start_auth_relay(stack, "survivor-auth-b", 10551, founder_pub)
+
+    cold_fetched = run(
+        "cold-restart-reader", "req", "--auth", "-i", alpha_ev["id"], auth_b_url, value="{}", key=bob_sec
+    ).stdout
+    run("cold-restart-reader", "verify", value=cold_fetched)
+    assert json.loads(cold_fetched) == alpha_ev and alpha_ev["content"] == alpha_marker
+
+    # 4. Replicate scope revocation for resource:alpha while preserving resource:control (Test 09).
+    scope_revoke = sign_and_replicate(
+        "founder-a-steward", founder_sec, 4203,
+        (founder_url, auth_b_url, auth_c_url),
+        "-p", alice_pub, "-t", "t=resource:alpha",
+    )
+    assert_publish_rejected("auth-alice", auth_b_url, alice_sec, secrets.token_hex(8), "-t", "t=resource:alpha")
+    assert_publish_rejected("auth-alice", auth_c_url, alice_sec, secrets.token_hex(8), "-t", "t=resource:alpha")
+
+    control_marker = secrets.token_hex(16)
+    control_ev = json.loads(
+        run(
+            "auth-alice", "event", "--github", "--auth",
+            "-c", control_marker, "-t", "t=resource:control", auth_c_url, key=alice_sec,
+        ).stdout
+    )
+
+    # 5. Terminate and remove founder-a (Test 04), revoke Alice's membership (Test 07), admit Charlie (Test 03).
+    founder_proc.terminate()
+    founder_proc.wait(timeout=5)
+    shutil.rmtree(Path.cwd() / "founder-a")
+    assert not (Path.cwd() / "founder-a").exists()
+    assert port_unavailable(10550)
+
+    membership_revoke = sign_and_replicate(
+        "steward-b", steward_b_sec, 4204,
+        (auth_b_url, auth_c_url),
+        "-p", alice_pub,
+    )
+    assert_publish_rejected("auth-alice", auth_c_url, alice_sec, secrets.token_hex(8), "-t", "t=resource:control")
+
+    identity_proof = run("auth-alice", "event", "--github", "-c", secrets.token_hex(16), key=alice_sec).stdout
+    run("revoked-identity-verifier", "verify", value=identity_proof)
+    assert json.loads(identity_proof)["pubkey"] == alice_pub
+
+    charlie_invite = sign_and_replicate(
+        "steward-b", steward_b_sec, 4202,
+        (auth_b_url, auth_c_url),
+        "-p", charlie_pub, "-t", "t=resource:alpha",
+    )
+    charlie_marker = secrets.token_hex(16)
+    charlie_ev = json.loads(
+        run(
+            "charlie-clean", "event", "--github", "--auth",
+            "-c", charlie_marker, "-t", "t=resource:alpha", auth_c_url, key=charlie_sec,
+        ).stdout
+    )
+    charlie_fetched = run(
+        "post-founder-reader", "req", "--auth", "-i", charlie_ev["id"], auth_c_url, value="{}", key=bob_sec
+    ).stdout
+    run("post-founder-reader", "verify", value=charlie_fetched)
+    assert json.loads(charlie_fetched) == charlie_ev and charlie_ev["pubkey"] == charlie_pub
+
+    return {
+        "test_ids": ["03", "04", "07", "08", "09", "11"],
+        "relays": {
+            "founder_a": founder_url,
+            "survivor_auth_b": auth_b_url,
+            "survivor_auth_c": auth_c_url,
+        },
+        "custom_relay_policy": {
+            "path": "lab/nostr/auth_relay.py",
+            "total_lines": len(relay_lines),
+            "non_empty_lines": non_empty_lines,
+            "dependencies": ["python3-stdlib", "sqlite3", "nak-v0.22.3-verify"],
+        },
+        "governance_event_ids": {
+            "steward_grant": steward_grant["id"],
+            "alice_invite": alice_invite["id"],
+            "bob_invite": bob_invite["id"],
+            "scope_revoke": scope_revoke["id"],
+            "membership_revoke": membership_revoke["id"],
+            "charlie_invite": charlie_invite["id"],
+        },
+        "cold_restart_durability": {
+            "event_id": alpha_ev["id"],
+            "restarted_from_sqlite": True,
+            "verified_after_restart": True,
+        },
+        "scoped_permissions": {
+            "alpha_accepted": True,
+            "beta_rejected": True,
+            "revoked_alpha_rejected_on_b_and_c": True,
+            "control_preserved_event_id": control_ev["id"],
+        },
+        "membership_revocation_and_post_founder_enrollment": {
+            "founder_a_removed": True,
+            "revoked_alice_rejected_at_c": True,
+            "alice_standalone_identity_verified": True,
+            "charlie_enrolled_post_founder": True,
+            "charlie_event_id": charlie_ev["id"],
+            "charlie_verified_at_c": True,
         },
     }
 
