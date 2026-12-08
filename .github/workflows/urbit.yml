@@ -1,0 +1,23 @@
+name: Urbit sponsorship
+on:
+  workflow_dispatch:
+  push:
+    paths: ['lab/urbit/**', '.github/workflows/urbit.yml']
+  pull_request:
+    paths: ['lab/urbit/**', '.github/workflows/urbit.yml']
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned lab dependencies
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/urbit-venv"
+          "$RUNNER_TEMP/urbit-venv/bin/pip" install -r lab/urbit/requirements.txt
+      - name: Exercise Layer 1 sponsorship on an in-memory ledger
+        run: PATH="$RUNNER_TEMP/urbit-venv/bin:$PATH" lab/urbit/run.sh

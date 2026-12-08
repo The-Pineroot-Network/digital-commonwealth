@@ -12,6 +12,10 @@ The full fixture uses three separately configured nodes and a clean client. Reco
 
 ## 2. Evidence register
 
-Candidate runs and their scope will be indexed here as results become available. All candidate and test combinations without a cited observation are Untested.
+All candidate and test combinations without a cited observation are Untested.
+
+| Candidate and configuration | Finding | Acceptance scope |
+|---|---|---|
+| [Urbit Layer 1 sponsorship](../results/urbit/sponsorship.md) | A star holder changed sponsor with the new galaxy's approval. The original galaxy took no action and ownership persisted. | Component finding only. Ship deployment, live PKI and network continuity remain Untested. |
 
 **A finding must identify the configuration that produced it.**
