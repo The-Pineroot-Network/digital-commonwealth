@@ -1,0 +1,41 @@
+name: Freenet isolated contract distribution
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'lab/freenet/**'
+      - '.github/workflows/freenet.yml'
+  pull_request:
+    paths:
+      - 'lab/freenet/**'
+      - '.github/workflows/freenet.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  signed-website:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run without external network routes or DNS
+        run: bash lab/freenet/run.sh "$RUNNER_TEMP/freenet-evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: freenet-evidence
+          path: |
+            ${{ runner.temp }}/freenet-evidence/run.log
+            ${{ runner.temp }}/freenet-evidence/downloads.log
+            ${{ runner.temp }}/freenet-evidence/dns.log
+            ${{ runner.temp }}/freenet-evidence/egress.log
+            ${{ runner.temp }}/freenet-evidence/*-signature.log
+            ${{ runner.temp }}/freenet-evidence/*.state
+            ${{ runner.temp }}/freenet-evidence/*.hex
+            ${{ runner.temp }}/freenet-evidence/*.txt
+          if-no-files-found: ignore
