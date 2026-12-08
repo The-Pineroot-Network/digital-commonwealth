@@ -1,9 +1,9 @@
 # Operator deployment guide
 
-The Digital Commonwealth runs operator nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
+**The Pineroot Network** (`pineroot.net`) runs `commonwealth-operator` nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
 Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
 Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home server with `--outbound-only`).
-As The Commonwealth grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home server) for live failover and lower cross-region latency.
+As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home server) for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
@@ -72,7 +72,7 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 
 Home internet and CGNAT connections (cable, fiber, cellular or satellite) need zero router port forwarding or static IP because `--outbound-only` (`outboundOnly = true`) dials outbound to the VPS like Tailscale.
 Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix) for outbound-only home servers) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
-Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as The Commonwealth grows:
+Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as Pineroot grows:
 
 ```nix
 {
@@ -137,7 +137,7 @@ The script creates system user `commonwealth`, installs locked production npm de
 ## Inspecting the signed contact bundle
 
 On first start, the daemon generates an `Ed25519` keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`).
-Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or fork The Commonwealth with `--fork-from`, then verify the bundle before sharing endpoints with members:
+Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or fork Pineroot with `--fork-from`, then verify the bundle before sharing endpoints with members:
 
 ```bash
 cw contact-verify --bundle /var/lib/commonwealth/contact-bundle.json

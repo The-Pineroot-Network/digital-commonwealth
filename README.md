@@ -1,38 +1,38 @@
-# The Digital Commonwealth
+# The Pineroot Network
 
-**`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Est. 2026 · Independent Digital Society*
+**`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
 
-**A free network for free people.** Independent by design. United by choice.
+**Root access to your own identity.** A free network for free people.
 
 ## Abstract (TL;DR)
 
-- **A place to belong ([Charter](docs/foundation.md)):** The Commonwealth is an invite-only, noncommercial, nonpartisan digital society for hackers, Linux users, programmers, self-hosters and tinkerers tired of corporate platforms. Members share their own infrastructure, identity, culture and institutions that no government, company, cloud host or founder can trap or shut down ([Security](docs/security-and-drills.md)).
-- **Your identity, your address, your community ([Architecture](docs/architecture.md) and [Member Email](docs/future-legacy-services.md)):** Members hold their own keys, fellowship rooms, knowledge archives and P2P `git bundle` repos. Every member also gets a Commonwealth address (`you@example.net`) for `git` commits, websites and business cards. Internal mail runs peer-to-peer with end-to-end encryption, while incoming outside mail encrypts in RAM to your `X25519` key with zero plaintext on disk.
-- **How it runs and what comes next ([Specs](docs/specifications.md), [Why This Stack](https://gist.github.com/a-schaefers/bec5ba1ca584ac6e1d40f73421bf6a88) and [Roadmap](docs/README.md)):** The Commonwealth builds on Holepunch (`Pear` and `Hypercore`) under `100%` free software licenses. It launches on one `$5` VPS plus a `$0` home NixOS server (`--outbound-only`) ([flake.nix](flake.nix), [deploy/](deploy/README.md)). Working code passes `35/35` multi-node tests across invites, `1-of-1` to `2-of-3` stewardship, 10-minute member forks (`cw init-stewards --fork-from`) and `2-of-3` friend recovery. Next up are our live WAN drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), the daily client plus `you@example.net` mail bridge and our 3-person onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)). Domain selection, long-term hosting diversity, legal structure and permanent member applications remain open.
+- **What you would tell a friend ([Charter](docs/foundation.md)):** The Pineroot Network is a private network for our crew, built as an invite-only, noncommercial digital commonwealth for hackers, Linux users, programmers, self-hosters and tinkerers. You get encrypted mail and chat on our own servers, you hold your own keys and your address is `you@pineroot.net`. No corporation, government, cloud host or founder can trap you or shut it down ([Security](docs/security-and-drills.md)).
+- **Your identity, your address, your community ([Architecture](docs/architecture.md) and [Gatehouse and Mail](docs/future-legacy-services.md)):** Members hold their own keys, private rooms, knowledge archives and P2P `git bundle` repos. Every member gets a `you@pineroot.net` address for `git` commits, personal websites and business cards. Internal Pineroot mail runs peer-to-peer with end-to-end encryption, while incoming outside mail encrypts in RAM to your `X25519` key with zero plaintext on disk.
+- **How it runs and what comes next ([Specs](docs/specifications.md), [Why This Stack](https://gist.github.com/a-schaefers/bec5ba1ca584ac6e1d40f73421bf6a88) and [Roadmap](docs/README.md)):** Pineroot builds on Holepunch (`Pear` and `Hypercore`) under `100%` free software licenses. It launches on one `$5` Linux VPS plus a `$0` home NixOS server (`--outbound-only`) and scales across US and European hosts ([flake.nix](flake.nix), [deploy/](deploy/README.md)). Working code passes `35/35` multi-node tests across invites, `1-of-1` to `2-of-3` stewardship, 10-minute member forks (`cw init-stewards --fork-from`) and `2-of-3` friend key recovery. Next up are our live WAN drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), the daily client plus `pineroot.net` mail bridge and our 3-person onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)). Long-term hosting diversity, legal structure and permanent member applications remain open.
 
 ## Founding doctrine and project brief
 
-The Commonwealth rests on three commitments: **Sovereignty, Fellowship and Free Software** ([docs/foundation.md](docs/foundation.md)). Protocol details, operator guides and our full roadmap live in [docs/README.md](docs/README.md). Every piece of our infrastructure enforces one of five plain rules:
+Pineroot is a digital commonwealth rooted in three commitments: **Sovereignty, Fellowship and Free Software** ([docs/foundation.md](docs/foundation.md)). Protocol details, operator guides and our full roadmap live in [docs/README.md](docs/README.md). Every piece of our infrastructure enforces one of five plain rules:
 
-| Sovereignty pillar | How The Commonwealth enforces it |
+| Sovereignty pillar | How Pineroot enforces it |
 |---|---|
 | `1. Civic charter and fellowship` | Members join by personal invitation with zero personal data harvested, transparent founder-steward governance (upgradable to `2-of-3` co-stewards) and due-process rules banning political kickouts |
-| `2. Cryptographic sovereignty` | Members hold their own keys on their own hardware, split backup recovery shares across `2-of-3` trusted fellows and store only unreadable ciphertext on relay nodes |
+| `2. Cryptographic sovereignty` | Members hold root access to their own keys on their own hardware, split backup recovery shares across `2-of-3` trusted fellows and store only unreadable ciphertext on relay nodes |
 | `3. Infrastructure and data sovereignty` | Launches on one `$5` VPS plus a `$0` home NixOS server (scaling to US and European VPS failover), storing everything in open `Hypercore` logs, `git bundle` files and encrypted backups |
-| `4. Institutional founder-independence` | Members keep their own keys, local message logs and free software so they can fork The Commonwealth onto any `$5` VPS in 10 minutes (`cw init-stewards --fork-from`) if a founder turns corrupt or vanishes |
+| `4. Institutional founder-independence` | Members keep their own keys, local message logs and free software so they can fork and plant a new digital commonwealth on any `$5` VPS in 10 minutes (`cw init-stewards --fork-from`) if a founder turns corrupt or vanishes |
 | `5. Network sovereignty and privacy` | Nodes punch encrypted UDP tunnels across home routers and CGNAT by numeric public key without port forwarding, with optional Tor, I2P or Veilid privacy routing later |
 
-Three practical rules from [docs/foundation.md](docs/foundation.md) keep The Commonwealth welcoming to everyday members and open to builders:
+Three practical rules from [docs/foundation.md](docs/foundation.md) keep Pineroot steady for life and open to builders:
 
-- **One society, two ways to participate:** Every member joins with a single invite code, claims their identity and address and never touches legal names or phone verification. Builders and tinkerers can extend The Commonwealth in any language (JavaScript, Rust, C, Go, Zig, Python or Hoon) against eight plain JSON contracts ([capabilities-v0.json](specs/capabilities-v0.json)).
-- **Identity separated from membership:** Your personal cryptographic key, your Commonwealth membership, your per-app permissions and server operator rights are four separate things. Leaving, forking the network or revoking an app never erases your identity or breaks your past signatures.
-- **Small foundation, member-built world:** *"Adopt first, compose where necessary, build only where justified."* Core code covers invites, key recovery, encrypted transport and the 8-part app SDK. Members build and share their own tools over peer-to-peer `pear://` and `git bundle` feeds without a corporate gatekeeper.
+- **One society, two ways to participate:** Every member joins with a single invite code, claims their identity and `you@pineroot.net` address and never touches legal names or phone verification. Builders and tinkerers can extend Pineroot in any language (JavaScript, Rust, C, Go, Zig, Python or Hoon) against eight plain JSON contracts ([capabilities-v0.json](specs/capabilities-v0.json)).
+- **Identity separated from membership:** Your personal cryptographic key, your Pineroot membership, your per-app permissions and server operator rights are four separate things. Leaving, forking the network or revoking an app never erases your identity or breaks your past signatures.
+- **Small foundation, member-built world:** *"Adopt first, compose where necessary, build only where justified."* Core `@commonwealth/*` packages cover invites, key recovery, encrypted transport and the 8-part app SDK. Members build and share their own tools over peer-to-peer `pear://` and `git bundle` feeds without a corporate gatekeeper.
 
 ## Architecture and active software stack
 
 ```mermaid
 flowchart TD
-    M["Commonwealth Members (Hackers, Builders and Self-Hosters)"] --> T1["Fellowship Services (Encrypted Rooms, you@example.net Mail, P2P Git and pear://)"]
+    M["Pineroot Members (Hackers, Builders and Self-Hosters)"] --> T1["Fellowship Services (Encrypted Rooms, you@pineroot.net Mail, P2P Git and pear://)"]
     A["Allied Communities (Urbit Ships and Nostr Readers)"] --> T2["Optional Bridges (Urbit %commonwealth Desk and Nostr Public Feed)"]
     T1 --> SDK["@commonwealth/sdk (8 App Capabilities in Plain JSON)"]
     T2 --> SDK
@@ -64,4 +64,4 @@ npm run drills
 node cli/cw.js --help
 ```
 
-**Own your identity. Own your data. Build your world.**
+**Deep roots. Your keys. Rooted in liberty.**

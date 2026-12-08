@@ -1,7 +1,7 @@
 # Security model and survival drills
 
-The Digital Commonwealth assumes individual devices, networks and server hosts will fail or turn hostile.
-Every security control isolates authority so no single operator or founder can read private mail, forge member signatures or shut down The Commonwealth.
+**The Pineroot Network** (`pineroot.net`, `Planted 2026`) assumes individual devices, networks and server hosts will fail or turn hostile.
+Every security control isolates authority so no single operator or founder can read private mail, forge member signatures or shut down Pineroot.
 
 ## Trust boundaries
 
@@ -15,7 +15,7 @@ Every layer in [architecture.md](architecture.md) and [specifications.md](specif
 | Public feeds and `pear://` apps | Signed publisher (`Ed25519` + `SHA-256`) | Alter published archives or slip unsigned app updates past clients |
 | Operator nodes and backups | Each independent host operator (`scrypt` + AEAD) | Read another operator's raw state without its backup passphrase |
 
-Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`), while optional external SMTP mail to a member's `you@example.net` Commonwealth address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key.
+Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`), while external SMTP mail to a member's `you@pineroot.net` Pineroot address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key.
 Sealed messages enter `BlindMirrorStore` tagged `[EXTERNAL-UNENCRYPTED-GATEWAY]` with zero plaintext stored on disk and zero silent downgrade (`ERR_DOWNGRADE_BLOCKED`).
 
 ### Visible network metadata
@@ -35,7 +35,7 @@ As long-term trust matures, governance upgrades to `2-of-3` co-stewards via `ROT
 
 ## Phased operator separation for home internet and CGNAT
 
-The Commonwealth launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):
+Pineroot launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):
 
 | Operator node | Network role | Isolation and recovery setup |
 |---|---|---|
