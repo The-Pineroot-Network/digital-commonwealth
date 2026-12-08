@@ -28,6 +28,12 @@ Following Round 3 isolated namespace trials across six candidates and primary-so
 | [Component License Inventory](research/component-licenses.md) | Primary-source license audit across candidate runtimes and SDKs |
 | [Next Steps and Development Roadmap](research/digital-commonwealth-next-steps.md) | Research sequence and remaining human-gated backlog |
 
+## Phase 1–6 Reference Prototypes (Three-Finalist Portable)
+
+| Phase | Directory | Deliverable and Verification Status |
+|---|---|---|
+| Phase 3 — Public Project Launch | [site/](site/index.html) · [phases/phase3-public-launch/](phases/phase3-public-launch/README.md) | Offline zero-external-asset HTML5 launch portal, machine-readable 8-API specification (`capabilities-v0.json`) and deterministic SHA-256 packager for Freenet, Pear/Bare and Urbit Clay |
+
 Candidate environments belong in `lab/`, common acceptance procedures in `tests/` and reproducible observations in `results/`. [Architecture decisions](adr/README.md) follow experimental validation. Historical scores and proposed eliminations require separate review.
 
 **Adopt first, compose where necessary, build only where justified.**

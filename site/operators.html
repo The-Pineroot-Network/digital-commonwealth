@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Autonomous Operators Guide — Digital Commonwealth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Digital Commonwealth</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="charter.html">Charter &amp; Governance</a></li>
+          <li><a href="finalists.html">Finalists &amp; Gates</a></li>
+          <li><a href="builders.html">Builders &amp; APIs</a></li>
+          <li><a href="operators.html" aria-current="page">Operators</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="status-banner" role="status">
+      <strong>Pending Selection Notice:</strong> Operator validation profiles span all three approved finalists (<strong>Freenet</strong>, <strong>Pear / Hypercore</strong> and <strong>Urbit</strong>). <strong>No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</strong>
+    </div>
+
+    <h1>Autonomous Operators Guide</h1>
+    <p>Under Document 08 (Reference Deployment Specification), full platform validation requires at least three unrelated human operators across independent hosts and autonomous systems plus clean unprivileged member clients. Hosting providers, hardware and orchestration tools remain replaceable resources.</p>
+
+    <h2>Administrative &amp; Credential Separation</h2>
+    <p>No two operator roles may share an operating system account, SSH key, cloud project, API token, billing owner or private signing key. Operators exchange only public keys, numeric socket addresses, signed contact bundles and public state digests.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Administrative boundary</th>
+            <th>Minimum retained artifacts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Founder A</td>
+            <td>Initial bootstrap and genesis steward; permanently destroyed during Drill 1.</td>
+            <td>Genesis charter public key, pinned release digests and sanitized startup log.</td>
+          </tr>
+          <tr>
+            <td>Surviving operator B</td>
+            <td>Unrelated administrator 2 with sole custody of host and keys.</td>
+            <td>Independent bootstrap or gateway endpoint, replicated public state and encrypted backup snapshot.</td>
+          </tr>
+          <tr>
+            <td>Surviving operator C</td>
+            <td>Unrelated administrator 3 with sole custody of host and keys.</td>
+            <td>Independent replica store, co-steward or validation keys and post-founder audit log.</td>
+          </tr>
+          <tr>
+            <td>Clean clients D1 / D2 &amp; E</td>
+            <td>Unprivileged member endpoints with zero operator credentials; client E joins only after Founder A is destroyed.</td>
+            <td>Signed contact bundle naming only surviving operators, invitation credential and identity recovery material.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Secret Hygiene &amp; Out-of-Band Verification</h2>
+    <ul>
+      <li><strong>Verify before boot:</strong> Obtain runtime binaries, bootstrap pills or locked source archives out of band and verify exact SHA-256 digests and upstream licenses against the component license inventory before starting network services.</li>
+      <li><strong>Restrict private keys:</strong> Store private identity keys, steward signing keys and keystore passphrases exclusively in mode <code>0700</code> local directories excluded from version control and CI artifacts.</li>
+      <li><strong>No silent trust:</strong> Operators never require plaintext access to private member correspondence. Intermediate nodes validate signatures and replicate encrypted envelopes without decryption keys.</li>
+    </ul>
+
+    <h2>DNS-Free Bootstrap Contact Bundles</h2>
+    <p>Every deployment must operate without conventional DNS during steady peering, fresh member enrollment and state synchronization. Operators publish a signed plain-text contact bundle containing:</p>
+    <ol>
+      <li>Charter verifying public key(s).</li>
+      <li>Surviving operator transport public keys.</li>
+      <li>Numeric IPv4 or IPv6 socket endpoints (for example, Freenet <code>--gateway &lt;ip:port&gt;,&lt;x25519_hex&gt;</code>, Pear <code>--dht-bootstrap &lt;ip:port&gt;</code> or Urbit direct UDP Ames endpoints with self-hosted Azimuth overrides).</li>
+      <li>The target contract, feed or application identifier.</li>
+    </ol>
+    <p>Validate every bundle inside a resolver-disabled control environment (<code>hosts: files</code> and empty <code>resolv.conf</code>) to confirm zero hidden runtime calls to vendor domains.</p>
+
+    <h2>Encrypted Backups &amp; the Four Mandatory Drills</h2>
+    <p>Every finalist must pass four multi-host operational drills with timestamps, exit codes and sanitized transcripts before ADR 07 selection:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Drill</th>
+            <th>Tests covered</th>
+            <th>What operators must demonstrate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Founder decommissioning</strong></td>
+            <td>Tests 03, 04 and 11</td>
+            <td>Destroy Founder A and its storage volume; have clean client E bootstrap solely via B and C, verify prior state, redeem a post-founder invitation and publish a fresh signed entry.</td>
+          </tr>
+          <tr>
+            <td><strong>2. Device loss and portable identity</strong></td>
+            <td>Test 05</td>
+            <td>Export Alice's portable identity from D1 to D2 on a separate host, wipe D1, sign a fresh challenge on D2 and verify continuity across B and C.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Intermediary inspection and revocation</strong></td>
+            <td>Tests 06, 07 and 09</td>
+            <td>Inspect Operator B's disk stores and logs to confirm AEAD decryption failure, then enforce scoped permission revocation and full membership revocation while Alice's standalone key stays verifiable.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Cold backup and independent distribution</strong></td>
+            <td>Tests 10 and 11</td>
+            <td>Disable the original source mirror, install the runtime bundle from Operator B, confirm a one-byte mutated copy is rejected, terminate B and restore B onto a fresh host from an encrypted backup.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Finalist Operator Footprints</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate profile</th>
+            <th>Services run by Operators B and C</th>
+            <th>Key operational consideration</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Profile A1 — Freenet <code>0.2.172</code></td>
+            <td><code>freenet network --is-gateway --skip-load-from-network --disable-auto-update</code></td>
+            <td>Smallest daemon footprint; clients connect via local <code>127.0.0.1</code> WebSocket API.</td>
+          </tr>
+          <tr>
+            <td>Profile B1 — Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code></td>
+            <td><code>hyperdht --bootstrap</code> nodes, retained <code>pear seed</code> stores and co-steward authority feed replicas</td>
+            <td>Sidecars require restart to rotate bootstrap node lists; 2-of-3 co-steward threshold governs admissions.</td>
+          </tr>
+          <tr>
+            <td>Profile C — Urbit <code>Vere 4.6</code></td>
+            <td>Independently hosted star/galaxy piers booted with verified pill (<code>-B</code>), local Azimuth RPC (<code>-e</code>) and galaxy overrides (<code>-H</code>)</td>
+            <td>Requires self-hosted replacements for <code>bootstrap.urbit.org</code> and <code>roller.urbit.org</code> for DNS-free onboarding.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="tagline">An architecture is ready for selection only when unrelated operators and ordinary members can run it without the founder.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Status:</strong> Phase 3 operator guide. No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</p>
+      <p><a href="index.html">Return to Portal Overview</a></p>
+    </div>
+  </footer>
+</body>
+</html>

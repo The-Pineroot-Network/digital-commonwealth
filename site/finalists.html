@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finalists &amp; Pre-Decision Gates — Digital Commonwealth</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">Digital Commonwealth</a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <ul>
+          <li><a href="index.html">Overview</a></li>
+          <li><a href="charter.html">Charter &amp; Governance</a></li>
+          <li><a href="finalists.html" aria-current="page">Finalists &amp; Gates</a></li>
+          <li><a href="builders.html">Builders &amp; APIs</a></li>
+          <li><a href="operators.html">Operators</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="status-banner" role="status">
+      <strong>Pending Selection Notice:</strong> Three finalists (<strong>Freenet</strong>, <strong>Pear / Hypercore</strong> and <strong>Urbit</strong>) are approved for head-to-head comparison. <strong>No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</strong>
+    </div>
+
+    <h1>Approved Finalists &amp; Pre-Decision Gates</h1>
+    <p>Round 3 subjected six surviving primary and secondary candidates to isolated multi-process Linux namespace trials under founder removal and DNS denial. Primary eliminations are approved while three finalists advance head-to-head toward Document 07 selection.</p>
+
+    <h2>Side-by-Side Comparison of Approved Finalists</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>Finalist 1 — Freenet <code>0.2.172</code> (Track A — Adopt)</th>
+            <th>Finalist 2 — Pear <code>3.8.0</code> / Hypercore <code>11.41.2</code> (Track B — Compose)</th>
+            <th>Finalist 3 — Urbit <code>Vere 4.6</code> / <code>Azimuth</code> (Track C — Explicit Exception)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Round 2 qualitative score</td>
+            <td><code>80/100</code></td>
+            <td><code>79/100</code></td>
+            <td><code>71/100</code> (explicit exception; score unchanged)</td>
+          </tr>
+          <tr>
+            <td>Minimum surviving nodes for continuity</td>
+            <td>1 surviving gateway + 1 peer (<code>2</code> nodes observed serving fresh joins and writes).</td>
+            <td>2 surviving co-steward replicas + 1 HyperDHT bootstrap (<code>2</code>-of-<code>3</code> charter threshold).</td>
+            <td>1 adopting galaxy or star sponsor + reachable Azimuth RPC and comet/star lists.</td>
+          </tr>
+          <tr>
+            <td>Post-founder admission and writes</td>
+            <td>Charter or multi-steward key validated directly inside Rust WASM <code>validate_state</code>.</td>
+            <td>Verified 2-of-3 federated Hypercore steward feeds admitting new members after founder key destruction.</td>
+            <td>Layer 1 or Layer 2 star escape to adopting galaxy; galaxy governance concentration remains.</td>
+          </tr>
+          <tr>
+            <td>Confidentiality and metadata exposure</td>
+            <td>Contract states are publicly readable (<code>GET</code>); client AEAD hides plaintext while exposing contract ID and envelope headers.</td>
+            <td>Noise transport encrypts peer links; AEAD hides correspondence on replicas while exposing feed keys and block sizes.</td>
+            <td>Ames encrypts ship-to-ship UDP packets; routing sponsors observe ship identities and packet timing.</td>
+          </tr>
+          <tr>
+            <td>Scoped permissions and revocation</td>
+            <td>Custom WASM contract logic (<code>125</code> ms propagation observed for write scopes; reads unauthenticated).</td>
+            <td>Custom authority-log reduction (<code>145</code> lines in lab fixture) enforced by participating operators.</td>
+            <td>Application-specific Hoon and Gall agent permissions.</td>
+          </tr>
+          <tr>
+            <td>Software distribution (Test 10)</td>
+            <td>Native signed web and WASM contracts served directly over Freenet peers (runtime binary externally provisioned).</td>
+            <td>Native <code>pear stage</code>, <code>pear seed</code> and <code>pear install</code> re-seeding Bare payloads after publisher removal (<code>pear</code> binary externally provisioned).</td>
+            <td>Native Clay desk software distribution once a ship has booted onto the network.</td>
+          </tr>
+          <tr>
+            <td>Builder language and ergonomics</td>
+            <td>Rust (<code>wasm32-unknown-unknown</code>) for contracts and delegates; standard HTML, JS and TS for browser UIs.</td>
+            <td>Conventional JavaScript or TypeScript on Bare or Node.js without mandatory WASM toolchains.</td>
+            <td>Hoon, Nock and Arvo (steepest specialist learning curve).</td>
+          </tr>
+          <tr>
+            <td>Licensing obligations</td>
+            <td>Core and <code>fdev</code> under <code>AGPL-3.0</code>; contract SDK <code>freenet-stdlib</code> under <code>LGPL-3.0-only</code>.</td>
+            <td>Permissive <code>Apache-2.0</code> (<code>pear</code>, <code>bare</code>) and <code>MIT</code> (<code>hypercore</code>, <code>hyperswarm</code>, <code>hyperdht</code>) across the stack.</td>
+            <td>Permissive <code>MIT</code> (<code>azimuth</code>, <code>vere</code>), coupled to Ethereum L1/L2 state for live identities.</td>
+          </tr>
+          <tr>
+            <td>Principal unresolved risk</td>
+            <td>Unproven Sybil resistance, dormant-contract eviction durability and lack of cross-device delegate sync.</td>
+            <td>Founding team owns security audit and maintenance of the ~<code>300</code>-line identity, AEAD and co-steward governance layer.</td>
+            <td>Structural reliance on Azimuth PKI, 256-galaxy hierarchy and custom RPC/DNS overrides for offline survival.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Reserve and complementary technologies:</strong> <strong>Holochain <code>0.7.2</code> + Moss</strong> (<code>77/100</code>, <code>CAL-1.0</code>) completed all 11 automatable lab checks and remains held as the Track A reserve behind Freenet. <strong>Veilid <code>0.5.8</code></strong> (<code>73/100</code>, <code>MPL-2.0</code>) and <strong>Nostr</strong> (<code>nak 0.22.3</code>, <code>72/100</code>, The Unlicense) remain available as complementary privacy-routing and signed-event interoperability layers rather than sole foundations.</p>
+
+    <h2>Approved Primary Eliminations</h2>
+    <p>In accordance with Gate 1 (approved 2026-12-07), the following candidates are removed from sole-foundation consideration:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Round 2 technical score</th>
+            <th>Disposition</th>
+            <th>Primary basis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>GNUnet</td>
+            <td><code>63/100</code></td>
+            <td>Eliminated as primary foundation</td>
+            <td>Retained solely for optional GNU Name System (GNS) naming research.</td>
+          </tr>
+          <tr>
+            <td>I2P</td>
+            <td><code>62/100</code></td>
+            <td>Eliminated as primary foundation</td>
+            <td>Transport anonymity network rather than an application identity/state substrate; retained for optional darknet connectivity.</td>
+          </tr>
+          <tr>
+            <td>Hyphanet</td>
+            <td><code>58/100</code></td>
+            <td>Eliminated as primary foundation</td>
+            <td>Retained solely for optional archival publishing research.</td>
+          </tr>
+          <tr>
+            <td>Reticulum <code>1.6.2</code> (reference)</td>
+            <td><code>63/100</code></td>
+            <td>Excluded on licensing grounds</td>
+            <td>Primary-source audit confirmed non-free field-of-use restrictions in the reference license. MIT-licensed <code>Reticulum-rs</code> and <code>reticulum-go</code> remain eligible for physical-transport research.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>ADR 07 Pre-Decision Gates</h2>
+    <p>Document 07 (Foundational Architecture Decision Record) remains <strong>Proposed — Decision Pending</strong> until verified links close all four gates:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Gate</th>
+            <th>Status</th>
+            <th>Completion condition</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Gate 1 — Candidate elimination and finalist approval</strong></td>
+            <td>Completed (2026-12-07)</td>
+            <td>GNUnet, I2P and Hyphanet removed from primary contention, reference Reticulum <code>1.6.2</code> excluded on licensing and Freenet, Pear / Hypercore and Urbit advanced as the three approved finalists.</td>
+          </tr>
+          <tr>
+            <td><strong>Gate 2 — Transitive license audit closure</strong></td>
+            <td>Open</td>
+            <td>Complete dependency-tree verification for the chosen finalist's runtime, SDK and packaging path in the component license inventory.</td>
+          </tr>
+          <tr>
+            <td><strong>Gate 3 — Multi-operator cross-network survival drills</strong></td>
+            <td>Open</td>
+            <td>Complete all four multi-host drills across three unrelated human administrators and separate autonomous systems per Document 08.</td>
+          </tr>
+          <tr>
+            <td><strong>Gate 4 — Consenting nontechnical usability trials (Test 12)</strong></td>
+            <td>Open</td>
+            <td>Complete anonymized onboarding observations with at least three consenting nontechnical participants under the zero-assistance baseline.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="tagline">Compare what unrelated operators must keep running when the founder is gone.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>Status:</strong> Active three-finalist evaluation. No single foundational technology, hosting provider, implementation language, legal structure or member application has been selected.</p>
+      <p><a href="index.html">Return to Portal Overview</a></p>
+    </div>
+  </footer>
+</body>
+</html>
