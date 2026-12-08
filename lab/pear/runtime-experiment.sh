@@ -79,10 +79,10 @@ wait_for_log bootstrap.log 'Fully started Hyperswarm DHT bootstrap node'
 jq -nc --arg address "$bootstrap" '{step:"bootstrap", address:$address}'
 
 pear_cli publisher --dht-bootstrap "$bootstrap" touch --json > touch.jsonl
-link=$(jq -er 'select(.tag == "final" and .data.success).data.link' touch.jsonl)
+link=$(jq -esr '[.[] | select(.tag == "final" and .data.success).data.link] | .[0]' touch.jsonl)
 pear_cli publisher stage "$link" "$work/source" --json > stage.jsonl
 jq -es 'any(.tag == "final" and .data.success)' stage.jsonl > /dev/null
-version_link=$(jq -er 'select(.tag == "addendum").data.verlink' stage.jsonl)
+version_link=$(jq -esr '[.[] | select(.tag == "addendum").data.verlink] | .[0]' stage.jsonl)
 rm -r -- "$work/source"
 jq -nc --arg link "$link" --arg versionLink "$version_link" \
   '{step:"staged", link:$link, versionLink:$versionLink, sourceRemoved:true}'
@@ -92,7 +92,7 @@ wait_for_log publisher-seed.jsonl '"tag":"announced"'
 printf '%s\n' '{"step":"publisher-announced"}'
 
 pear_cli blocked --dht-bootstrap "$unavailable_bootstrap" versions --json > blocked-versions.jsonl
-jq -ec 'select(.tag == "runtimes") | {step:"pear-runtime", versions:.data}' blocked-versions.jsonl
+jq -esc '[.[] | select(.tag == "runtimes") | {step:"pear-runtime", versions:.data}] | .[0]' blocked-versions.jsonl
 if pear_cli blocked install "$link" --dht-bootstrap "$bootstrap" \
   --to "$work/blocked-output" --timeout 2 --json > blocked-install.jsonl; then
   printf 'The bootstrap control unexpectedly succeeded\n' >&2
@@ -100,9 +100,9 @@ if pear_cli blocked install "$link" --dht-bootstrap "$bootstrap" \
 fi
 [[ -z $(find blocked-output -mindepth 1 -print -quit) ]]
 grep -F 'DHT bootstrap set' blocked/.config/pear/pear.log | grep -Fq 'port: 49740'
-jq -ec --arg active "$unavailable_bootstrap" --arg requested "$bootstrap" '
-  select(.tag == "error" and .data.code == "ERR_NETWORK_TIMEOUT")
-  | {step:"warm-sidecar-control", activeBootstrap:$active, requestedBootstrap:$requested, error:.data.code}
+jq -esc --arg active "$unavailable_bootstrap" --arg requested "$bootstrap" '
+  [.[] | select(.tag == "error" and .data.code == "ERR_NETWORK_TIMEOUT")
+  | {step:"warm-sidecar-control", activeBootstrap:$active, requestedBootstrap:$requested, error:.data.code}] | .[0]
 ' blocked-install.jsonl
 
 check_install replica "$work/installed-replica" "$work/install-replica.jsonl"
