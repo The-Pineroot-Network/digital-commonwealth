@@ -18,7 +18,7 @@ Record the people, keys, software and services involved in each claim. Three pro
 | Invitations and scoped grants | A charter-authorized issuer admits members. Each independent service enforces applicable revocations. | An admitted member succeeds, a revoked member is denied and an unrelated permission still works. Record stale authorization windows. |
 | Private payload | Sender and intended recipient are endpoints. A relay, replica, backup operator or administrator of an intermediate service is outside that boundary. | Identify where encryption and decryption occur, who holds each key and which routing, size and timing metadata remain visible. |
 | Public state and software | Authors authorize updates. Replicas and distributors can disappear or return stale bytes. | A fresh reader verifies provenance and content using independently available trust material. Record freshness assumptions. |
-| Operator configuration and institutional continuity | Operators retain separate administrative credentials and can restore service without the founder. | Inventory bootstraps, registries, mirrors, signing authorities, recovery custodians and any indispensable administrator. |
+| Operator configuration and institutional continuity | Operators retain separate administrative credentials and can restore service without the founder. | Inventory bootstraps, registries, mirrors, signing authorities, recovery custodians and any single-point-of-failure administrator. |
 
 ## 3. Events and limits
 
@@ -32,7 +32,7 @@ The initial trials assume uncompromised member endpoints, functioning local conn
 
 A dependency can be acceptable if an unrelated operator can obtain the necessary software, keys and configuration, replace it and demonstrate both continued service and fresh onboarding. List the operational cost, recovery steps and any actor whose consent is still needed. Separate optional conveniences from mandatory services, including those contacted only on first run.
 
-Evaluate free licensing across the indispensable runtime, clients, tooling and distribution path as a separate eligibility gate. Record component, version, exact license text and any unresolved terms. The technical score remains independent. Apply the same technical criteria to Urbit as to the other candidates.
+Evaluate free licensing across the required runtime, clients, tooling and distribution path as a separate eligibility gate. Record component, version, exact license text and any unresolved terms. The technical score remains independent. Apply the same technical criteria to Urbit as to the other candidates.
 
 Report each observed gap, the smallest existing integration that might close it and the burden of maintaining that integration. An unverified essential property stays open. A higher aggregate score cannot settle an essential failure. Finalist comparison and an architecture decision require separate records.
 

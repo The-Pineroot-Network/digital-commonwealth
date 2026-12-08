@@ -4,6 +4,6 @@
 
 | Record | Title | Status |
 |---|---|---|
-| [07 — ADR 0001](0001-foundational-architecture-decision.md) | Foundational Architecture Decision Record | **Accepted (Ratified 2026-12-07)** — Pear `3.8.0` / Hypercore `11.41.2` (`Track B — Compose`) + portable Ed25519 2-of-3 co-steward charter + optional Urbit `%commonwealth` Clay companion bridge and Nostr public feeds |
+| [07 — ADR 0001](0001-foundational-architecture-decision.md) | Foundational Architecture Decision Record | **Accepted (Ratified 2026-12-07):** Pear `3.8.0` and Hypercore `11.41.2`, Track B (Compose), with portable Ed25519 2-of-3 co-steward charter, optional Urbit `%commonwealth` Clay companion bridge and Nostr public feeds |
 
 **Decisions follow experimental validation and remain accountable to multi-operator survival.**

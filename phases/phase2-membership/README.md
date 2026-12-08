@@ -1,4 +1,4 @@
-# Phase 2 — Membership Infrastructure
+# Phase 2: Membership infrastructure
 
 **Status:** Working Phase 2 reference prototype for the ratified **Pear / Hypercore** + portable Ed25519 2-of-3 co-steward charter foundation (ADR 0001 Accepted, preserving state serializers across **Pear / Hypercore**, **Urbit** and **Freenet**). No hosting provider, legal structure or permanent member application has been selected.
 
@@ -6,7 +6,7 @@
 
 ## 1. Purpose and scope
 
-Phase 2 implements the portable cryptographic membership, threshold steward governance, multi-device delegation, compromised-device rotation, custodian-free recovery and scoped authorization primitives required by [02 §III](../../docs/digital-commonwealth-platform-requirements.md#identity-and-membership) and [04](../../docs/digital-commonwealth-threat-model.md). All modules rely exclusively on the Python 3 standard library and the OpenSSL CLI with zero third-party packages.
+Phase 2 implements portable membership, threshold steward governance, multi-device delegation, compromised-device key rotation, custodian-free recovery and scoped authorization primitives for [02 §III](../../docs/digital-commonwealth-platform-requirements.md#identity-and-membership) and [04](../../docs/digital-commonwealth-threat-model.md). All modules use only the Python 3 standard library and the OpenSSL CLI with zero third-party packages.
 
 The prototype lives in [membership.py](membership.py) and its automated verification suite lives in [test_phase2.py](test_phase2.py).
 
@@ -22,7 +22,7 @@ The prototype lives in [membership.py](membership.py) and its automated verifica
 
 ## 3. Three-finalist state hosting comparison
 
-`export_finalist_adapter` and `import_finalist_adapter` serialize and round-trip verify identical `CharterLedger` snapshots across all three approved Round 4 finalists without selecting a winner.
+`export_finalist_adapter` and `import_finalist_adapter` serialize and round-trip verify identical `CharterLedger` snapshots across Pear / Hypercore (ratified primary), Urbit (companion bridge) and Freenet (Track A runner-up).
 
 | Dimension | Freenet (Track A) | Pear / Hypercore (Track B) | Urbit (Track C explicit exception) |
 |---|---|---|---|
@@ -30,7 +30,7 @@ The prototype lives in [membership.py](membership.py) and its automated verifica
 | **Adapter format identifier** | `freenet.wasm.ledger_state.v1` | `pear.hypercore.steward_batch.v1` | `urbit.hoon.commonwealth_poke_jam.v1` |
 | **Measured wire payload (`membership.py demo`)** | `6522` bytes over `4962` canonical bytes (`+1560` bytes, `1.3144x`) | `7378` bytes over `4962` canonical bytes (`+2416` bytes, `1.4869x`) | `4994` bytes jammed noun over `4962` canonical bytes (`+32` bytes, `1.0064x`) |
 | **Tamper and continuity check** | SHA-256 `state_digest` plus contract-level `M`-of-`N` Ed25519 verification | Hash-linked `prev_block_hash`, `block_hash`, `head_hash` chain and `state_digest` verification | `cue_noun` structural tag check (`%commonwealth`, `%phase2-delta`) and `state_digest` verification |
-| **Open foundation status** | Finalist under evaluation; not selected | Finalist under evaluation; not selected | Finalist under evaluation; not selected |
+| **ADR 0001 status** | Track A runner-up (regression adapter) | Ratified primary foundation | Optional companion bridge (explicit exception) |
 
 ## 4. Running tests and CLI commands
 

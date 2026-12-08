@@ -1,4 +1,4 @@
-# Phase 4 — Founding Community
+# Phase 4: Founding community
 
 **Status:** Active Phase 4 reference prototype and Test 12 usability kit for the ratified **Pear / Hypercore** primary foundation and **Urbit** companion bridge (ADR 0001 Accepted, keeping all three finalist profiles testable). **No hosting provider, legal structure or permanent member application has been selected.**
 
@@ -6,7 +6,7 @@
 
 ## 1. Purpose and scope
 
-Phase 4 prepares the invitation-only founding cohort workflow defined in [Next Steps §8](../../research/digital-commonwealth-next-steps.md#8-proposed-development-roadmap), [Document 01 §I](../../docs/digital-commonwealth-foundation.md#i-philosophical-foundation) and [Document 02 §II–§III, §IX](../../docs/digital-commonwealth-platform-requirements.md#ii-one-network-two-experiences). Because foundation selection remains open across the three approved finalists (**Freenet**, **Pear / Hypercore** and **Urbit**), every component in this directory is finalist-portable and relies exclusively on the Python 3 standard library and the OpenSSL command-line tool.
+Phase 4 prepares the invitation-only founding cohort workflow defined in [Next Steps §8](../../research/digital-commonwealth-next-steps.md#8-development-and-service-implementation-roadmap), [Document 01 §I](../../docs/digital-commonwealth-foundation.md#i-philosophical-foundation) and [Document 02 §II–§III, §IX](../../docs/digital-commonwealth-platform-requirements.md#ii-one-network-two-experiences). ADR 0001 ratified **Pear / Hypercore** as the primary foundation. Every component in this directory retains all three finalist profiles (**Freenet**, **Pear / Hypercore** and **Urbit**) for comparative regression testing using only the Python 3 standard library and the OpenSSL CLI.
 
 | Artifact | Purpose | Governing requirement |
 |---|---|---|
@@ -20,7 +20,7 @@ Phase 4 prepares the invitation-only founding cohort workflow defined in [Next S
 
 ### Portable onboarding packets (`OnboardingPacket`)
 
-`OnboardingPacket` packages a signed contact bundle (charter public key, issuer key and numeric surviving operator endpoints), a single-use invitation token and a finalist selector (`freenet`, `pear` or `urbit`) into a compact Base64URL/JSON string prefixed with `cw-invite:v0:` and protected by a trailing integrity checksum. Malformed codes, checksum mismatches, tampered signatures, untrusted issuers, expired invitations and replayed single-use tokens raise `OnboardingError` with plain-English nontechnical recovery hints.
+`OnboardingPacket` encodes a signed contact bundle, a single-use invitation token and a finalist selector (`freenet`, `pear` or `urbit`) as a Base64URL/JSON string prefixed with `cw-invite:v0:` and checked by a trailing checksum. The contact bundle holds the charter public key, issuer key and numeric surviving operator endpoints. Malformed codes, checksum mismatches, tampered signatures, untrusted issuers, expired invitations and replayed single-use tokens raise `OnboardingError` with plain-English nontechnical recovery hints.
 
 ### Unlinkable cryptographic personas (`derive_persona`)
 
@@ -36,7 +36,7 @@ Following [Document 02 §III](../../docs/digital-commonwealth-platform-requireme
 
 ### Test 12 usability recorder (`UsabilityRecord`)
 
-`UsabilityRecord` validates consenting participant records under [Document 08 §6](../../docs/digital-commonwealth-reference-deployment.md#6-consenting-member-usability-protocol-test-12). It requires `consent_obtained=True`, rejects forbidden PII keys and string patterns (email addresses, IPv4/IPv6 addresses and user home directory paths), computes `elapsed_seconds` and `unassisted_completion`, and enforces the rule that observer intervention may occur only after a block exceeds `300` seconds with the blocking prompt recorded.
+`UsabilityRecord` validates consenting participant records under [Document 08 §6](../../docs/digital-commonwealth-reference-deployment.md#6-consenting-member-usability-protocol-test-12). It requires `consent_obtained=True`, rejects forbidden PII keys and string patterns (email addresses, IPv4/IPv6 addresses and user home directory paths) and computes `elapsed_seconds` plus `unassisted_completion`. Observers may intervene only after a block exceeds `300` seconds and must record the blocking prompt.
 
 ## 3. Nontechnical onboarding comparison across finalists
 

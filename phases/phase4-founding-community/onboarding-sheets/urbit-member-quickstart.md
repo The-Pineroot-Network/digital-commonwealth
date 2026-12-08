@@ -1,4 +1,4 @@
-# Urbit Member Quickstart (Test 12 Onboarding Sheet)
+# Urbit member quickstart (Test 12 onboarding sheet)
 
 **Status:** Companion Test 12 consenting usability sheet for the optional **Urbit** `%commonwealth` Clay bridge desk (`Vere 4.6` / `Azimuth`, ADR 0001 Accepted). No hosting provider, legal structure or permanent member application has been selected.
 
@@ -8,11 +8,11 @@
 
 - This one-page sheet.
 - A single-use invitation code beginning with `cw-invite:v0:` provided by your sponsor.
-- A prepared clean client session with the verified ship pier or web login code for this trial.
+- A fresh client session with the verified ship pier or web login code for this trial.
 
 ## Onboarding steps
 
-1. **Open your ship interface.** Start the verified pier session on your clean device and open the local web address shown by the session card in your browser. Sign in with the one-time access code provided for your empty profile.
+1. **Open your ship interface.** Start the verified pier session on your fresh device and open the local web address shown by the session card in your browser. Sign in with the one-time access code provided for your empty profile.
 2. **Redeem your invitation code.** Open the Digital Commonwealth onboarding screen and paste the complete `cw-invite:v0:...` invitation line without line breaks. The client validates the checksum, verifies the steward signature and records the sponsor and surviving peer addresses.
 3. **Secure your ship and keyfile backup.** Download or copy your keyfile and recovery phrase to a safe offline location. Keeping your own pier backup lets you move to another host or adopt a new sponsor if needed.
 4. **Verify your identity and send the greeting.** Confirm that your ship name and member badge read **Verified**, then post your public test greeting containing the session identifier.

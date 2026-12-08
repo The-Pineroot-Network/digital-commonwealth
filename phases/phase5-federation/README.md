@@ -1,4 +1,4 @@
-# Phase 5 — Independent Federation
+# Phase 5: Independent federation
 
 **Status:** Working Phase 5 reference prototype and three-finalist adapter suite (**Pear / Hypercore** ratified as primary foundation in ADR 0001, **Urbit** retained as optional companion bridge and **Freenet** preserved for portability validation). No hosting provider, legal structure or permanent member application has been selected.
 
@@ -33,7 +33,7 @@ Single-host Python simulations verify cryptographic signatures, sequence monoton
 
 ## 3. Three-finalist federation comparison
 
-No single foundation has won final selection among the three approved Round 4 finalists (**Freenet**, **Pear / Hypercore** and **Urbit**). [federation.py](federation.py) maps identical Phase 5 federation mechanics onto each finalist adapter:
+ADR 0001 ratified **Pear / Hypercore** as the primary foundation, retained **Urbit** as an optional companion bridge and preserved **Freenet** as the Track A runner-up. [federation.py](federation.py) maps identical Phase 5 federation mechanics onto each finalist adapter:
 
 | Dimension | Freenet (`0.2.172` · Track A) | Pear (`3.8.0`) / Hypercore (`11.41.2` · Track B) | Urbit (`Vere 4.6` / `Azimuth` · Track C) |
 |---|---|---|---|
@@ -58,6 +58,6 @@ python3 -B -m unittest discover -s phases/phase5-federation -p 'test_*.py'
 python3 -B tests/tools/check_markdown_links.py phases/phase5-federation/README.md
 ```
 
-In local single-host execution of [federation.py](federation.py) (`OpenSSL 4.1.0`, `Python 3.14.10`), all three finalist adapters completed the full five-stage lifecycle (`63` Ed25519 signatures created, `148` verified, `2` AEAD envelopes sealed and opened, `operator-x` and decommissioned `operator-a` quarantined and post-founder `operator-e` onboarding verified) in `483`–`561 ms` per adapter. These timings measure local OpenSSL CLI subprocess operations in a single-host fixture rather than cross-WAN protocol latency.
+In local single-host execution of [federation.py](federation.py) (`OpenSSL 4.1.0`, `Python 3.14.10`), each finalist adapter finished the five-stage lifecycle in `483`–`561 ms`. Each run created `63` Ed25519 signatures, verified `148`, sealed and opened `2` AEAD envelopes, quarantined `operator-x` plus decommissioned `operator-a` and verified `operator-e` onboarding. These timings measure local OpenSSL CLI subprocess operations in a single-host fixture, not cross-WAN protocol latency.
 
 **Independent operators must be able to refuse, quarantine and outlive any peer including the founder.**

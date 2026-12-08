@@ -1,47 +1,65 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file guides agents working in this repository.
 
 ## What this repository is
 
-A small set of founding documents for the **Digital Commonwealth**: an invitation-only, noncommercial, nonpartisan community whose platform is meant to be decentralized, federated and encrypted. This public research repository holds founding documents, validation procedures and disposable candidate experiments.
+This repository holds the founding documents, candidate experiments and core JavaScript workspace (`commonwealth/`) for the **Digital Commonwealth**: an invitation-only, noncommercial, nonpartisan community and builder network built on decentralized, federated and end-to-end encrypted software.
 
-The project has completed foundational architecture selection and is moving into founding infrastructure validation and community service design. **On 2026-12-07, ADR 0001 ratified Pear `3.8.0` / Hypercore `11.41.2` (`Track B — Compose`) with a portable Ed25519 2-of-3 co-steward charter, Shamir recovery and ChaCha20-Poly1305 AEAD correspondence layer as the primary foundation, paired with an optional Urbit `%commonwealth` Clay companion bridge desk and optional Nostr signed-event public feeds. No hosting provider, legal structure or permanent member application has been selected.** Every living document states what is ratified and what remains open, and edits must keep that distinction true.
+Foundational platform selection is complete. **On 2026-12-07, ADR 0001 ratified Pear `3.8.0` and Hypercore `11.41.2` (`Track B`, Compose) with a portable Ed25519 2-of-3 co-steward charter, Shamir social key recovery and ChaCha20-Poly1305 correspondence encryption as the primary foundation, paired with an optional Urbit `%commonwealth` Clay bridge desk and optional Nostr public feeds. No hosting provider, legal structure or permanent member application has been selected.** Every living document states what is ratified and what remains open. Edits must keep that distinction accurate.
 
 ## The document set
 
-The documents are numbered in their own cross-references, though the filenames carry no numbers:
+The documents carry numbers in their titles and cross-references, while their filenames carry no numbers:
 
 | No. | File | Role | How it changes |
 |---|---|---|---|
-| — | `README.md` | Project overview, `Abstract (TL;DR)` and document index | Keep continuously up to date; must never fall behind research or project progress |
-| 01 | `docs/digital-commonwealth-foundation.md` | Philosophy, technical doctrine and defining principles | Meant to stay stable; change only on explicit direction |
-| 02 | `docs/digital-commonwealth-platform-requirements.md` | Requirements, evaluation criteria and research acceptance criteria (Section X) | May evolve as practical constraints appear |
-| 03 | `research/digital-commonwealth-round-2-research.md` | Scored assessment of candidate platforms, Round 3 acceptance tests (Section 18) and evaluation worksheet | Historical Round 2 baseline |
+| None | `README.md` | Project brief, `Abstract (TL;DR)`, active stack and roadmap | Keep current whenever code, findings, decisions or stages advance |
+| 01 | `docs/digital-commonwealth-foundation.md` | Philosophy, technical doctrine and defining principles | Keep stable; change only on explicit direction |
+| 02 | `docs/digital-commonwealth-platform-requirements.md` | Requirements, evaluation criteria and acceptance criteria (Section X) | May evolve as practical constraints appear |
+| 03 | `research/digital-commonwealth-round-2-research.md` | Scored candidate assessment, Round 3 tests (Section 18) and worksheet | Historical Round 2 baseline |
 | 04 | `docs/digital-commonwealth-threat-model.md` | Threat model, trust boundaries and survival invariants | Living specification |
-| 05 | `research/digital-commonwealth-round-3-research.md` | Hands-on experimental evidence register and 12-test matrix | Living research record |
-| 06 | `research/digital-commonwealth-finalist-comparison.md` | Surviving-candidate comparison, WAN/CGNAT analysis and Battle of the Bands | Historical and comparative decision record |
-| 07 | `adr/0001-foundational-architecture-decision.md` | Accepted Foundational Architecture Decision Record (Pear / Hypercore + portable Ed25519 + Urbit bridge) | Accepted record; supersede via a new ADR if revisited |
-| 08 | `docs/digital-commonwealth-reference-deployment.md` | Multi-operator validation drills, Test 12 usability protocol and deployment profiles | Living validation specification |
-| 09 | `docs/digital-commonwealth-services-roadmap.md` | Post-ratification community services architecture and phased implementation roadmap | Living service plan |
-| — | `research/digital-commonwealth-next-steps.md` | Roadmap: project stages, research tracks, validation checklist, lab and backlog | Living plan |
+| 05 | `research/digital-commonwealth-round-3-research.md` | Isolated experimental evidence register and 12-test matrix | Living research record |
+| 06 | `research/digital-commonwealth-finalist-comparison.md` | Finalist comparison, WAN/CGNAT analysis and category winners | Comparative decision record |
+| 07 | `adr/0001-foundational-architecture-decision.md` | Accepted Foundational Architecture Decision Record | Accepted record; supersede with a new ADR if revisited |
+| 08 | `docs/digital-commonwealth-reference-deployment.md` | Multi-operator validation drills, Test 12 protocol and profiles | Living validation specification |
+| 09 | `docs/digital-commonwealth-services-roadmap.md` | Post-ratification community services architecture and rollout plan | Living service plan |
+| None | `research/README.md` | Archived candidate scorecard, track guide and Phase 1–6 index | Historical study summary |
+| None | `research/digital-commonwealth-next-steps.md` | Project stages, checklist, lab layout and backlog | Living plan |
 
 How they depend on each other:
-- 02 is a companion to 01, and 03 builds on both. A companion document does not modify the documents before it; 03 says this explicitly.
-- The next-steps checklist (Section 3) adapts the 12 acceptance tests in 03 §18. If one changes, check the other.
-- The candidate scores and shortlist appear in 03 (§3, §19) and are repeated in next-steps §2. Keep them consistent.
-- Next-steps §9 tracks documents **04–09**: Threat Model and Architectural Invariants, Round 3 Experimental Research, Finalist Architecture Comparison, Foundational Architecture Decision Record, Reference Deployment Specification and Community Services Architecture and Implementation Roadmap. New documents should follow that numbering and open with a status line and companion-document links as the existing ones do.
+- 02 is a companion to 01, and 03 builds on both. A companion document does not modify earlier documents.
+- The next-steps checklist (Section 3) adapts the 12 acceptance tests in 03 §18. Keep them aligned.
+- Candidate scores appear in 03 (§3, §19) and next-steps §2. Keep them consistent.
+- Next-steps §9 tracks documents **04–09**. New numbered documents open with a `**Status:**` line and `**Companion documents:**` links, and close with a short bold tagline.
 
-## Rules for editing the documents
+## Content and governance rules
 
-- **Keep `README.md` and its `Abstract (TL;DR)` current.** Update `README.md` and the `## Abstract (TL;DR)` section whenever experimental findings, candidate statuses, architecture decisions, service roadmaps, documents or project stages advance so the front-page summary never falls behind.
-- **Keep proposals apart from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit and the ADR 0001 foundational platform selection (Pear / Hypercore + portable Ed25519 charter + optional Urbit `%commonwealth` companion bridge and Nostr public feeds) are approved decisions. Specific hosting providers, legal entities, service rollout schedules in Document 09 and the "Commonwealth Hello" lab fixtures remain proposals unless the user explicitly approves them.
-- **Scores are provisional qualitative judgments**, weighted as 03 §3 describes; free licensing is a separate eligibility gate. Urbit is kept as an explicit exception for professional reasons, which must never add to its technical score (`71/100`). Reticulum is excluded for licensing, though it has a technical score.
-- **Treat evidence as unverified.** Release versions, dates and network measurements in 03 are carried over from an earlier conversation and have not been rechecked; Round 2 included no hands-on tests and every historical worksheet cell reads `Untested`. Record hands-on evidence separately in Round 3 and subsequent validation logs. When you verify a fact against a primary source, say so and cite that source.
-- **"Adopt first, compose where necessary, build only where justified"** (02 §IV) is the governing policy. With the foundation ratified in ADR 0001, first-party software remains minimal (core charter, identity recovery and shared 8-capability SDK) while community services follow the phased architecture in Document 09.
-- **Match the house style:** formal and measured, plain declarative sentences, and lists without the serial comma ("speech, conscience and association"). Use tables for comparisons, and close a document with a short bold tagline. Docs 01–02 number their sections with Roman numerals; 03 and next-steps use Arabic numerals.
-- Links between documents are relative Markdown links. Keep them working if a file is renamed.
+- **Keep `README.md` and `## Abstract (TL;DR)` current.** Update both whenever code, findings, decisions, service plans or project stages change so the front page never lags behind the repository.
+- **Separate proposals from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit and the ADR 0001 foundation selection are enacted decisions. Hosting providers, legal structures, service rollout dates in Document 09 and lab fixtures remain proposals until approved.
+- **Scores are qualitative judgments**, weighted as 03 §3 describes. Free licensing is a separate eligibility gate. Urbit entered the finals as an explicit founder exception without changing its `71/100` score. Reference Reticulum `1.6.2` is excluded on licensing grounds.
+- **Cite primary sources for verified facts.** Release versions and figures in 03 came from an earlier conversation without hands-on verification, and every 03 worksheet cell stays `Untested`. Record verified facts and experimental measurements in Round 3 and later logs with exact commands or source citations.
+- **"Adopt first, compose where necessary, build only where justified"** (02 §IV) governs engineering scope. Keep first-party software small (`@commonwealth/charter`, `@commonwealth/mesh` and `@commonwealth/sdk`) while community services sit above the 8-capability boundary.
+- **Use relative Markdown links** between repository files and verify they resolve with `python3 -B tests/tools/check_markdown_links.py`.
 
-## Research repository
+## Anti-slop writing and UI craft rules
 
-The layout follows next-steps §4. Put experimental deployments in `lab/<candidate>/`, common procedures in `tests/`, evidence in `results/` and historical study CI/CD definitions in `.github/workflows/` (kept for archival reproducibility with automatic triggers disabled post-ratification). Use at least three independently configured nodes and a clean client for the full acceptance exercise. Lab tools do not select production infrastructure or languages.
+All prose and HTML in this repository must read like direct human engineering writing. Copy and visual rules below incorporate guidance adapted from [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky (`@heydamir`, CC BY 4.0).
+
+1. **Plain, active sentences:** Name the concrete actor and use a direct finite verb. Average 12 to 25 words per sentence. Split sentences past 35 words into two sentences, and keep paragraphs to 2 to 4 sentences.
+2. **No double negatives or murky abstractions:** Write `"The community can run without any single country, government, corporation, host, domain registry, administrator or founder"` instead of `"no ... is ever indispensable"`. Write `"required runtime"` instead of `"indispensable runtime"`.
+3. **No em-dashes (`—`) in prose:** Do not use ` — ` to splice clauses, parenthetical remarks, definitions or punchlines. Use a period, comma, colon or parentheses. Reserve `—` strictly for numbered document titles (`01 — ...`) where cross-references require them.
+4. **Lists without the serial comma:** Write `"speech, conscience and association"`, never `"speech, conscience, and association"`.
+5. **Sentence case and clean punctuation:** Use sentence case in section headings (`## Founding doctrine and project brief`) and spell out `and` instead of `&` in headings. Do not put exclamation marks (`!`) in prose or UI copy. Do not put trailing periods on headings, short labels, buttons or table headers.
+6. **No emoji:** Never put emoji (`✅`, `⚠️`, `❌`, `🏆`, `✨`, `🚀`, `👋`) in Markdown prose, headings, badges, tables or UI labels. Use plain words (`Yes`, `Caveat`, `No`).
+7. **No AI throat-clearing or tail clauses:**
+   - Do not open sentences with negative parallelisms (`"Not X, not Y, just Z"`, `"It is not merely X; it is Y"`, `"Rather than X, we Y"`). State what the system does first.
+   - Do not append participial tail clauses (`", ensuring..."`, `", culminating in..."`, `", highlighting..."`, `", underscoring..."`, `", enabling..."`).
+   - Do not dodge `"is"` or `"uses"` with `"serves as"`, `"stands as"` or `"acts as"`.
+8. **Banned slop vocabulary:** Never use `seamless`, `seamlessly`, `robust`, `comprehensive`, `meticulous`, `rigorous`, `pivotal`, `crucial`, `vital`, `indispensable`, `delve`, `tapestry`, `landscape`, `testament`, `underscores`, `showcases`, `leverage`, `leveraging`, `utilize`, `facilitate`, `foster`, `bolster`, `paradigm`, `synergy`, `holistic`, `streamline`, `empower`, `supercharge`, `unlock`, `magic`, `revolutionize`, `game-changing`, `cutting-edge`, `battle-tested`, `production-grade`, `rock-solid`, `first-class`, `high-signal`, `out of the box`, `clean`, `modern`, `sleek`, `minimal` (state exact line or dependency counts instead), `premium`, `importantly`, `notably`, `furthermore`, `moreover`, `additionally`, `in summary` or `in conclusion`.
+9. **Specificity ("template check"):** If a heading, summary or claim would still fit after swapping in another project's name, rewrite it with this project's actual nouns, cryptographic primitives and measured figures. Never invent unverified claims or placeholder numbers.
+10. **UI and portal restraint (`site/` and apps):** Use one quiet neutral surface ramp, three text roles (`primary`, `secondary`, `muted`), `4.5:1` contrast, one restrained accent, a `4px` spacing grid, font weights `400` to `600` (never `800`–`900`), sentence-case labels without wide uppercase tracking, `tabular-nums` for figures and zero hue gradients, glows, decorative blobs or looping animations.
+
+## Repository layout
+
+Active Pear and Hypercore code lives in `commonwealth/`. Historical candidate trials live in `lab/<candidate>/`, shared acceptance procedures in `tests/`, experimental transcripts in `results/`, disposable three-finalist reference prototypes in `phases/`, static portal HTML in `site/` and disabled manual-dispatch study workflows in `.github/workflows/`.
