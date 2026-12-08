@@ -1,0 +1,329 @@
+name: Terraform
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - ".github/workflows/terraform.yml"
+      - "scripts/tf_plan_summary.py"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Apply after plan (still waits for approval)"
+        type: boolean
+        default: false
+      allow_destroy:
+        description: "Permit a plan that deletes or replaces resources"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('terraform-pr-{0}', github.ref) || 'terraform' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TF_VERSION: 1.16.1
+  TF_IN_AUTOMATION: "1"
+  TF_INPUT: "0"
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      creds: ${{ steps.creds.outputs.present }}
+      changes: ${{ steps.plan.outputs.changes }}
+      fingerprint: ${{ steps.summary.outputs.fingerprint }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Formatting
+        run: terraform -chdir=terraform fmt -check -recursive -diff
+
+      - name: Check credentials
+        id: creds
+        env:
+          CF: ${{ github.event_name != 'pull_request' && secrets.CLOUDFLARE_ROOT_TOKEN || '' }}
+          GH: ${{ github.event_name != 'pull_request' && secrets.GH_ROOT_TOKEN || '' }}
+        run: |
+          if [ -n "$CF" ] && [ -n "$GH" ]; then
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Missing remote credentials or pull_request context; validating offline, no remote plan."
+          fi
+
+      - name: Validate (offline)
+        if: steps.creds.outputs.present == 'no'
+        run: terraform -chdir=terraform init -backend=false -input=false >/dev/null && terraform -chdir=terraform validate
+
+      - name: Configure R2 state backend credentials
+        if: steps.creds.outputs.present == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ROOT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            acct=$(curl -fsS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; assert len(r)>=1, "no Cloudflare account visible to token"; print(r[0]["id"])')
+          else
+            acct="$CLOUDFLARE_ACCOUNT_ID"
+          fi
+
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.cloudflare.com/client/v4/accounts/$acct/r2/buckets/pineroot-tfstate" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          if [ "$status" = "404" ]; then
+            curl -fsS -X POST "https://api.cloudflare.com/client/v4/accounts/$acct/r2/buckets" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"pineroot-tfstate"}' >/dev/null
+          fi
+
+          key=$(curl -fsS "https://api.cloudflare.com/client/v4/accounts/$acct/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["id"])' 2>/dev/null || true)
+          if [ -z "$key" ]; then
+            key=$(curl -fsS "https://api.cloudflare.com/client/v4/user/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["id"])')
+          fi
+          secret=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | awk '{print $1}')
+
+          echo "::add-mask::$acct"
+          echo "::add-mask::$key"
+          echo "::add-mask::$secret"
+
+          {
+            echo "AWS_ACCESS_KEY_ID=$key"
+            echo "AWS_SECRET_ACCESS_KEY=$secret"
+            echo "AWS_ENDPOINT_URL_S3=https://$acct.r2.cloudflarestorage.com"
+          } >> "$GITHUB_ENV"
+
+      - name: Init and validate
+        if: steps.creds.outputs.present == 'yes'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ROOT_TOKEN }}
+        run: terraform -chdir=terraform init -input=false -lockfile=readonly >/dev/null && terraform -chdir=terraform validate
+
+      - name: Plan (kept off public log)
+        id: plan
+        if: steps.creds.outputs.present == 'yes'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ROOT_TOKEN }}
+        run: |
+          set +e
+          terraform -chdir=terraform plan -input=false -lock-timeout=5m -detailed-exitcode -no-color -out=tfplan > /tmp/plan.txt 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            echo "changes=no" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
+            echo "changes=yes" >> "$GITHUB_OUTPUT"
+          else
+            grep -E '^(│[[:space:]]*)?Error:' /tmp/plan.txt || echo "Terraform plan failed (exit $rc)."
+            exit 1
+          fi
+          terraform -chdir=terraform show -json tfplan > /tmp/plan.json
+
+      - name: Summarize plan
+        id: summary
+        if: steps.creds.outputs.present == 'yes'
+        env:
+          ALLOW_DESTROY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_destroy || false }}
+        run: |
+          mkdir -p /tmp/summary
+          allow_flag=""
+          if [ "$ALLOW_DESTROY" = "true" ]; then
+            allow_flag="--allow-destroy"
+          fi
+          fp=$(python3 scripts/tf_plan_summary.py /tmp/plan.json --fingerprint | base64 -w0)
+          echo "fingerprint=$fp" >> "$GITHUB_OUTPUT"
+          set +e
+          python3 scripts/tf_plan_summary.py /tmp/plan.json --markdown --fail-on-destroy $allow_flag > /tmp/summary/plan.md
+          rc=$?
+          set -e
+          cat /tmp/summary/plan.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+      - name: Upload plan summary
+        if: steps.creds.outputs.present == 'yes'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: tf-plan-summary
+          path: /tmp/summary/plan.md
+          retention-days: 14
+
+  ask:
+    name: ask
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ needs.plan.outputs.creds == 'yes' && needs.plan.outputs.changes == 'yes' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.apply)) }}
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    outputs:
+      issue: ${{ steps.ask.outputs.issue }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Notify reviewer for deployment approval
+        id: ask
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: bash scripts/ci_ask_review.sh
+
+  apply:
+    name: apply
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ needs.plan.outputs.creds == 'yes' && needs.plan.outputs.changes == 'yes' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.apply)) }}
+    environment:
+      name: terraform-production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Configure R2 state backend credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_ROOT_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            acct=$(curl -fsS https://api.cloudflare.com/client/v4/accounts -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; assert len(r)>=1, "no Cloudflare account visible to token"; print(r[0]["id"])')
+          else
+            acct="$CLOUDFLARE_ACCOUNT_ID"
+          fi
+
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.cloudflare.com/client/v4/accounts/$acct/r2/buckets/pineroot-tfstate" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN")
+          if [ "$status" = "404" ]; then
+            curl -fsS -X POST "https://api.cloudflare.com/client/v4/accounts/$acct/r2/buckets" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"pineroot-tfstate"}' >/dev/null
+          fi
+
+          key=$(curl -fsS "https://api.cloudflare.com/client/v4/accounts/$acct/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["id"])' 2>/dev/null || true)
+          if [ -z "$key" ]; then
+            key=$(curl -fsS "https://api.cloudflare.com/client/v4/user/tokens/verify" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["id"])')
+          fi
+          secret=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | sha256sum | awk '{print $1}')
+
+          echo "::add-mask::$acct"
+          echo "::add-mask::$key"
+          echo "::add-mask::$secret"
+
+          {
+            echo "AWS_ACCESS_KEY_ID=$key"
+            echo "AWS_SECRET_ACCESS_KEY=$secret"
+            echo "AWS_ENDPOINT_URL_S3=https://$acct.r2.cloudflarestorage.com"
+          } >> "$GITHUB_ENV"
+
+      - name: Init
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ROOT_TOKEN }}
+        run: terraform -chdir=terraform init -input=false -lockfile=readonly >/dev/null
+
+      - name: Re-plan and verify fingerprint
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ROOT_TOKEN }}
+          EXPECTED_FINGERPRINT: ${{ needs.plan.outputs.fingerprint }}
+          ALLOW_DESTROY: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_destroy || false }}
+        run: |
+          set +e
+          terraform -chdir=terraform plan -input=false -lock-timeout=5m -detailed-exitcode -no-color -out=tfplan > /tmp/plan.txt 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+            grep -E '^(│[[:space:]]*)?Error:' /tmp/plan.txt || echo "Terraform re-plan failed (exit $rc)."
+            exit 1
+          fi
+          terraform -chdir=terraform show -json tfplan > /tmp/plan.json
+
+          allow_flag=""
+          if [ "$ALLOW_DESTROY" = "true" ]; then
+            allow_flag="--allow-destroy"
+          fi
+          python3 scripts/tf_plan_summary.py /tmp/plan.json --markdown --fail-on-destroy $allow_flag >/dev/null
+          actual_fp=$(python3 scripts/tf_plan_summary.py /tmp/plan.json --fingerprint | base64 -w0)
+          if [ "$actual_fp" != "$EXPECTED_FINGERPRINT" ]; then
+            echo "Plan fingerprint changed between plan and apply; refusing apply." >&2
+            exit 1
+          fi
+
+      - name: Apply (kept off public log)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ROOT_TOKEN }}
+        run: |
+          set +e
+          terraform -chdir=terraform apply -input=false -lock-timeout=5m -no-color tfplan > /tmp/apply.txt 2>&1
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            grep -E '^(│[[:space:]]*)?Error:' /tmp/apply.txt || echo "Terraform apply failed (exit $rc)."
+            exit "$rc"
+          fi
+          {
+            echo "### Terraform outputs"
+            echo ""
+            echo '```json'
+            terraform -chdir=terraform output -json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  settle:
+    name: settle
+    needs: [ask, apply]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: always() && needs.ask.outputs.issue != ''
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Close review issue with outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          ISSUE: ${{ needs.ask.outputs.issue }}
+          RESULT: ${{ needs.apply.result }}
+        run: bash scripts/ci_ask_review.sh close
