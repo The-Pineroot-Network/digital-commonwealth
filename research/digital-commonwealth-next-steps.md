@@ -247,7 +247,7 @@ The existing three documents are now accompanied by working Round 3–4 research
 - [x] Repeat with Pear and Holochain (plus isolated Veilid and Nostr comparative trials).
 - [x] Investigate Urbit sponsorship and independent infrastructure.
 - [x] Draft the [three-finalist comparison](digital-commonwealth-finalist-comparison.md), [pending decision framework](../adr/0001-foundational-architecture-decision.md) and [multi-operator validation specification](../docs/digital-commonwealth-reference-deployment.md).
-- [ ] Complete full Urbit finalist parity benchmarking and finalist-portable Phase 1–6 reference prototypes.
+- [x] Complete full Urbit finalist parity benchmarking and finalist-portable Phase 1–6 reference prototypes.
 - [ ] Execute multi-operator cross-network drills and consenting Test 12 member usability trials.
 - [ ] Select the winning foundation before committing permanent production applications.
 

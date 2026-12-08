@@ -71,13 +71,19 @@
             <td>Scoped permissions and revocation</td>
             <td>Custom WASM contract logic (<code>125</code> ms propagation observed for write scopes; reads unauthenticated).</td>
             <td>Custom authority-log reduction (<code>145</code> lines in lab fixture) enforced by participating operators.</td>
-            <td>Application-specific Hoon and Gall agent permissions.</td>
+            <td>Hoon <code>%hello</code> Gall agent enforced scopes and revocations (<code>350</code>–<code>360</code> ms propagation in <code>377</code> non-comment Hoon lines).</td>
           </tr>
           <tr>
             <td>Software distribution (Test 10)</td>
             <td>Native signed web and WASM contracts served directly over Freenet peers (runtime binary externally provisioned).</td>
             <td>Native <code>pear stage</code>, <code>pear seed</code> and <code>pear install</code> re-seeding Bare payloads after publisher removal (<code>pear</code> binary externally provisioned).</td>
-            <td>Native Clay desk software distribution once a ship has booted onto the network.</td>
+            <td>Native Clay <code>|install</code> replicated <code>%commonwealth</code> desk from survivor in <code>2.60</code> s matching <code>%cz</code> Merkle root after founder deletion (<code>vere</code> and pill externally provisioned).</td>
+          </tr>
+          <tr>
+            <td>Measured node footprint</td>
+            <td>Lightweight Rust daemon; ~<code>1.06</code> MB contract database and <code>2.9</code> KB ledger state.</td>
+            <td>~<code>50.3</code> MB Bare runtime binary with kilobyte-scale append-only Hypercore stores.</td>
+            <td>~<code>794</code>–<code>817</code> MiB cold-boot peak RSS (<code>163.8</code> MiB warm restart) and <code>570</code>–<code>589</code> MiB allocated disk per ship pier.</td>
           </tr>
           <tr>
             <td>Builder language and ergonomics</td>
