@@ -1,0 +1,10 @@
+{
+  "name": "@commonwealth/charter",
+  "version": "0.1.0",
+  "description": "Portable Ed25519 identity, 2-of-3 co-steward charter governance, Shamir social recovery, zero-PII invites and ChaCha20-Poly1305 E2EE correspondence for the Digital Commonwealth.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/charter.test.js"
+  }
+}

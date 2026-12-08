@@ -1,0 +1,29 @@
+{
+  "name": "digital-commonwealth-platform",
+  "version": "0.1.0",
+  "description": "Ratified Pear / Bare / Hypercore founding substrate, 8-capability SDK, Tier 1 community services and Tier 2 Urbit / Nostr bridges (ADR 0001).",
+  "license": "MIT",
+  "private": true,
+  "pear": {
+    "name": "digital-commonwealth",
+    "type": "terminal"
+  },
+  "bin": {
+    "cw": "./cli/cw.js"
+  },
+  "scripts": {
+    "test": "node --test packages/*/test/*.test.js cli/test/*.test.js services/test/*.test.js bridges/test/*.test.js",
+    "test:charter": "node --test packages/charter/test/*.test.js",
+    "test:mesh": "node --test packages/mesh/test/*.test.js",
+    "test:sdk": "node --test packages/sdk/test/*.test.js",
+    "test:cli": "node --test cli/test/*.test.js",
+    "test:services": "node --test services/test/*.test.js",
+    "test:bridges": "node --test bridges/test/*.test.js",
+    "drills": "node cli/cw.js drills"
+  },
+  "dependencies": {
+    "hypercore": "11.41.2",
+    "hyperdht": "6.37.0",
+    "hyperswarm": "4.17.2"
+  }
+}

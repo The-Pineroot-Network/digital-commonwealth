@@ -1,0 +1,9 @@
+{
+  "name": "@commonwealth/mesh",
+  "version": "0.1.0",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
