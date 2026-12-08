@@ -33,6 +33,7 @@ Following Round 3 isolated namespace trials across six candidates and primary-so
 | Phase | Directory | Deliverable and Verification Status |
 |---|---|---|
 | Phase 3 — Public Project Launch | [site/](site/index.html) · [phases/phase3-public-launch/](phases/phase3-public-launch/README.md) | Offline zero-external-asset HTML5 launch portal, machine-readable 8-API specification (`capabilities-v0.json`) and deterministic SHA-256 packager for Freenet, Pear/Bare and Urbit Clay |
+| Phase 4 — Founding Community | [phases/phase4-founding-community/](phases/phase4-founding-community/README.md) | Portable `cw-invite:v0:...` onboarding packets, unlinkable HKDF persona derivation, dissent-protected `DueProcessLedger`, one-page Test 12 member quickstarts and PII-free usability recorder |
 
 Candidate environments belong in `lab/`, common acceptance procedures in `tests/` and reproducible observations in `results/`. [Architecture decisions](adr/README.md) follow experimental validation. Historical scores and proposed eliminations require separate review.
 
