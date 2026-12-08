@@ -35,7 +35,7 @@ As long-term trust matures, governance upgrades to `2-of-3` co-stewards via `ROT
 
 ## Phased operator separation for home internet and CGNAT
 
-Pineroot launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):
+Pineroot launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):
 
 | Operator node | Network role | Isolation and recovery setup |
 |---|---|---|
@@ -81,7 +81,7 @@ node cli/cw.js drills --json
 ## Three-person onboarding usability check
 
 Software survival fails if regular friends cannot join on their own.
-The consenting onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)) tests whether three nontechnical newcomers can complete onboarding without live help.
+The consenting onboarding check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)) tests whether three nontechnical newcomers can complete onboarding without live help.
 Each participant receives only a one-page sheet and a `cw-invite:v0:` code, installs the client and sends a private message.
 Then `cw record-test12` checks `consentObtained === true` and strips all personal names, emails, IPs and timestamps.
 

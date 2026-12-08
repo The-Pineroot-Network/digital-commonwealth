@@ -38,7 +38,7 @@ jobs:
 
           OWNER_LOGIN = "a-schaefers"
           OWNER_USER_ID = 26800291
-          EXPECTED_REPO = "a-schaefers/digital-commonwealth"
+          EXPECTED_REPO = "The-Pineroot-Network/digital-commonwealth"
           COMMENT_MARKER = "<!-- commonwealth-ci-report -->"
           HOLD_LABELS = {"no-automerge", "do-not-merge", "wip"}
 

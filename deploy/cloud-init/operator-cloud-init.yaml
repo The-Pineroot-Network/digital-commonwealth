@@ -13,7 +13,7 @@ runcmd:
       apt-get install -y nodejs
     fi
     if [ ! -d /opt/digital-commonwealth/.git ]; then
-      git clone --depth 1 https://github.com/a-schaefers/digital-commonwealth.git /opt/digital-commonwealth
+      git clone --depth 1 https://github.com/The-Pineroot-Network/digital-commonwealth.git /opt/digital-commonwealth
     fi
     mkdir -p /etc/commonwealth
     if [ ! -f /etc/commonwealth/operator.env ]; then

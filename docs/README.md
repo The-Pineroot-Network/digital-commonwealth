@@ -42,7 +42,7 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily clie
 
 ### Recommended next steps
 
-1. **Live WAN and home-ISP launch drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):**
+1. **Live WAN and home-ISP launch drill ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):**
    Stand up `1` public `$5` NixOS VPS plus the `$0` home `--outbound-only` NixOS server (on ordinary cable, fiber, cellular or satellite CGNAT) for complete data survival.
    Verify live `Hypercore` mirroring, `git bundle` sync and encrypted SSH `.cwbackup` pulls, then expand to `OVHcloud US` + `Hetzner Europe` + home server for cross-region live failover and lower latency.
 
@@ -50,7 +50,7 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily clie
    Ship the daily terminal or `127.0.0.1` client over `@commonwealth/sdk` alongside the 1-page static `pineroot.net` gatehouse.
    Wire the zero-plaintext-at-rest `X25519` inbound and Amazon SES outbound mail bridge ([future-legacy-services.md](future-legacy-services.md)).
 
-3. **Three-person onboarding usability check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)):**
+3. **Three-person onboarding usability check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)):**
    Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12`.
 
 ## Open questions and historical archive

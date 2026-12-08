@@ -1,7 +1,7 @@
 variable "github_owner" {
   type        = string
   description = "GitHub user or organization that owns the repository."
-  default     = "a-schaefers"
+  default     = "The-Pineroot-Network"
 }
 
 variable "github_repository_name" {
