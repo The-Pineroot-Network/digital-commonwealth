@@ -1,6 +1,6 @@
 # Commonwealth JavaScript workspace
 
-This workspace implements the Digital Commonwealth peer-to-peer charter, mesh, eight-part app SDK, member services and optional bridges on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`). Read the [project overview](../README.md), [system architecture](../docs/architecture.md), [protocol specifications](../docs/specifications.md) and [JSON capability contract](../specs/capabilities-v0.json) for design details.
+This workspace implements The Digital Commonwealth peer-to-peer charter, mesh, eight-part app SDK, member services and optional bridges on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`). Read the [society overview](../README.md), [system architecture](../docs/architecture.md), [protocol specifications](../docs/specifications.md) and [JSON capability contract](../specs/capabilities-v0.json) for design details.
 
 ## Workspace layout
 
@@ -42,7 +42,7 @@ npm run drills
 
 ## CLI usage
 
-Use `node cli/cw.js` for member, steward and operator commands, and `node cli/operator_daemon.js` for the raw-UDP node daemon:
+Use `node cli/cw.js` for member, steward and operator commands. Use `node cli/operator_daemon.js` for the raw-UDP node daemon:
 
 ```bash
 cd commonwealth
@@ -73,7 +73,7 @@ node cli/cw.js record-test12 --in ./raw-test12.json --out ./sanitized-test12.jso
 node cli/cw.js drills --json
 node cli/operator_daemon.js --help
 
-# 9. Fork a community charter onto a new operator while preserving active member identities
+# 9. Fork a Commonwealth charter onto a new operator while preserving active member identities
 node cli/cw.js init-stewards --dir ./forked --name "Forked Commonwealth" --bootstrap 203.0.113.50:49737 --fork-from ./stewards/charter-ledger.json
 ```
 

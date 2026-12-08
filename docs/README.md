@@ -1,21 +1,21 @@
 # Documentation and roadmap
 
-This index maps every document, specification and operator guide in the repository.
-Start with the [Front Page](../README.md) for a quick overview before reading the charter, architecture and runbooks below.
+This index maps every document, specification and operator guide for **The Digital Commonwealth** (called **The Commonwealth** in prose).
+Start with the [Front Page](../README.md) for a two-minute overview before reading the charter, architecture and runbooks below.
 
 ## Document map
 
 | Document | Focus |
 |---|---|
-| [Front Page](../README.md) | Newcomer overview, five pillars, stack summary and quickstart |
-| [Charter and Principles](foundation.md) | Classical liberal principles, five pillars, founder-steward governance and 10-minute right to fork |
+| [Front Page](../README.md) | Society pitch, motto, five pillars, stack summary and quickstart |
+| [Charter and Principles](foundation.md) | Classical liberal fellowship, five pillars, `1-of-1` to `2-of-3` stewardship and 10-minute right to fork |
 | [System Architecture](architecture.md) | Four-layer P2P stack, phased 2-to-3 node topology, services, bridges and NixOS packaging |
 | [Protocol Specifications](specifications.md) | Keys, invites, `1-of-1` to `2-of-3` steward ledger, `--fork-from`, `contact-bundle.json` and 8 capabilities |
-| [Security and Drills](security-and-drills.md) | Zero server-count voting, phased Starlink and VPS topology, four survival drills and onboarding check |
-| [Clearnet Signpost Policy](future-legacy-services.md) | Disposable clearnet signpost, GitHub 6-shard CI mirror and deferred Cloudflare DNS plus Amazon SES bridge |
+| [Security and Drills](security-and-drills.md) | Zero server-count voting, phased VPS and home-ISP topology, four survival drills and onboarding check |
+| [Gatehouse and Member Email](future-legacy-services.md) | Static clearnet gatehouse, `you@example.net` zero-plaintext mail bridge and GitHub 6-shard CI mirror |
 | [Capability Schema](../specs/capabilities-v0.json) | Language-agnostic 8-capability JSON schema for app builders |
 | [JavaScript Workspace](../commonwealth/README.md) | JavaScript workspace layout, test commands and `cw` CLI usage |
-| [Operator Deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, Starlink CGNAT and plain `systemd` operator setup |
+| [Operator Deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, outbound home-ISP CGNAT and plain `systemd` operator setup |
 | [Terraform Guardrails](../terraform/README.md) | GitHub `main` branch rulesets and secret-scanning guardrails |
 
 ### Suggested reading paths
@@ -26,39 +26,36 @@ Start with the [Front Page](../README.md) for a quick overview before reading th
 
 ## Current status and active roadmap
 
-Core software and operator packaging are built and verified locally.
-The remaining steps test live WAN and Starlink resilience, ship a daily client and verify onboarding with real volunteers.
+The Commonwealth's core software and operator packaging are built and verified locally.
+The next milestones verify live WAN and home-ISP resilience, ship the daily client and gatehouse bridge and confirm onboarding with real volunteers.
 
 | Milestone | Status | Details |
 |---|---|---|
 | Tier 0 core (`@commonwealth/charter`, `@commonwealth/mesh`, `@commonwealth/sdk`, `cw`) | Complete | Passes `27/27` local tests covering keys, invites, `1-of-1` and `2-of-3` stewards, `--fork-from`, relays, backups and UDP daemon |
 | Tier 1 member services (`ChannelsService`, `MailService`, `GitExchangeService`) | Complete | Passes `4/4` multi-node tests for encrypted rooms, `[INTERNAL-E2EE]` mail and `git bundle` sharing |
 | Tier 2 optional bridges (`Urbit`, `Nostr`) | Complete | Passes `4/4` tests (`35/35` total across `commonwealth/`) for `%commonwealth` ship links and public posts |
-| Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, Starlink outbound profile and plain `systemd` installer |
+| Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, outbound home-ISP profile and plain `systemd` installer |
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
-| Live WAN and Starlink drill | Next | Launch 1 public `$5` NixOS VPS plus home Starlink `--outbound-only` server, then expand to 3-node failover |
-| Interactive daily member client | Queued | Terminal client or local `127.0.0.1` UI built over `@commonwealth/sdk` |
-| 3-person onboarding check and clearnet signpost | Deferred | Runs after daily DNS-free peering works smoothly between founding members |
+| Live WAN and home-ISP drill | Next | Launch 1 public `$5` NixOS VPS plus `$0` home `--outbound-only` server, then expand to 3-node failover |
+| Daily member client, gatehouse and `you@example.net` mail bridge | Queued | Daily terminal or `127.0.0.1` client, static gatehouse and zero-plaintext mail bridge |
+| Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
-### Next steps
+### Recommended next steps
 
-1. **Live WAN and Starlink drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):**
-   Launch on one public `$5` NixOS VPS (`49737/udp`) paired with the `$0` home dedicated NixOS server behind Starlink CGNAT (`--outbound-only`).
-   Verify live `Hypercore` mirroring, `git bundle` sync and encrypted SSH `.cwbackup` pulls between those two nodes.
-   Expand to the three-node multi-region setup (`OVHcloud US` + `Hetzner Europe` + home Starlink server) as the community grows and run all four survival drills.
+1. **Live WAN and home-ISP launch drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):**
+   Stand up `1` public `$5` NixOS VPS plus the `$0` home `--outbound-only` NixOS server (on ordinary cable, fiber, cellular or satellite CGNAT) for complete data survival.
+   Verify live `Hypercore` mirroring, `git bundle` sync and encrypted SSH `.cwbackup` pulls, then expand to `OVHcloud US` + `Hetzner Europe` + home server for cross-region live failover and lower latency.
 
-2. **Interactive daily member client:**
-   Ship a daily terminal client or local `127.0.0.1` UI over `@commonwealth/sdk`.
-   Use it for encrypted rooms, private `[INTERNAL-E2EE]` mail and `git bundle` code sharing.
+2. **Daily member client, static gatehouse and `you@example.net` mail bridge:**
+   Ship the daily terminal or `127.0.0.1` client over `@commonwealth/sdk` alongside the 1-page static clearnet gatehouse.
+   Wire the zero-plaintext-at-rest `X25519` inbound and Amazon SES outbound mail bridge ([future-legacy-services.md](future-legacy-services.md)).
 
-3. **Onboarding usability check and deferred signpost:**
-   Run the 3-person consenting onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)) when ready.
-   Keep optional clearnet domains and external SMTP bridges ([future-legacy-services.md](future-legacy-services.md)) deferred until daily DNS-free peering runs smoothly.
+3. **Three-person onboarding usability check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)):**
+   Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12`.
 
 ## Open questions and historical archive
 
-Long-term multi-operator hosting diversity, legal structure and permanent member applications remain open.
-No single host, legal entity or permanent application flow is selected yet.
+Clearnet domain selection, long-term multi-operator hosting diversity, legal structure and permanent member applications remain open.
 Historical pre-cutover platform research and prototype trials are archived at Git tag `archive/founding-research-v0` and summarized in [Why We Picked This Stack](https://gist.github.com/a-schaefers/bec5ba1ca584ac6e1d40f73421bf6a88).
 
 ### Local documentation checks
@@ -67,7 +64,7 @@ Verify Markdown links and repository integrity before opening a pull request:
 
 ```bash
 python3 -B tests/tools/check_markdown_links.py
-./scripts/run-shard.sh repo-integrity
+python3 -B tests/tools/check_repo_docs.py
 ```
 
 **Trust the mathematics. Verify the software. Make the infrastructure disposable.**
