@@ -1,0 +1,10 @@
+{
+  "name": "@commonwealth/sdk",
+  "version": "0.2.0",
+  "description": "Tier 0.3 8-capability sandboxed builder SDK for the Digital Commonwealth atop @commonwealth/charter and @commonwealth/mesh.",
+  "main": "index.js",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
