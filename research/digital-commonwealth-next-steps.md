@@ -221,9 +221,9 @@ The autonomous network operators use independent hosting providers, hardware, ju
 
 First-party work stays tightly bounded to Tier 0 and small Tier 1 and Tier 2 reference tooling in accordance with [02 §IV–§VII](../docs/digital-commonwealth-platform-requirements.md).
 
-## 9. The core research and architecture documents (`04`–`10`)
+## 9. The core research and architecture documents (`04`–`11`)
 
-The original three founding documents (`01`–`03`) are now accompanied by seven Round 3–5 research, decision and service-architecture documents:
+The original three founding documents (`01`–`03`) are now accompanied by eight Round 3–5 research, decision and service-architecture documents:
 
 | Document | Purpose |
 |---|---|
@@ -234,6 +234,7 @@ The original three founding documents (`01`–`03`) are now accompanied by seven
 | [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator WAN validation drills (`Profile B1` primary) and Test 12 usability protocol. |
 | [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) | Chart the post-ratification Bare/Hypercore capability mapping and Tier 0–3 community service rollout. |
 | [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) | Ratify the core recovery monorepo boundary, `README.md` front page, portable `scripts/run-shard.sh` CI runner and replaceable GitHub plus Cloudflare bootstrap layer. |
+| [11 — Infrastructure Portability, Simplicity and Deployment Architecture Research](digital-commonwealth-infrastructure-portability-research.md) | Compare serverless, Kubernetes, PaaS and host-network Linux/OCI deployments across protocol need, simplicity, pivot speed, cost and resilience. |
 
 ## 10. Immediate project backlog
 

@@ -25,6 +25,7 @@ The documents carry numbers in their titles and cross-references, while their fi
 | 08 | `docs/digital-commonwealth-reference-deployment.md` | Multi-operator validation drills, Test 12 protocol and profiles | Living validation specification |
 | 09 | `docs/digital-commonwealth-services-roadmap.md` | Post-ratification community services architecture and rollout plan | Living service plan |
 | 10 | `adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md` | Accepted Monorepo, Portable CI and Bootstrap Infrastructure ADR | Accepted record; supersede with a new ADR if revisited |
+| 11 | `research/digital-commonwealth-infrastructure-portability-research.md` | Serverless, container, VPS and Kubernetes portability and cost evaluation | Comparative infrastructure study |
 | None | `research/README.md` | Archived candidate scorecard, track guide and Phase 1–6 index | Historical study summary |
 | None | `research/digital-commonwealth-next-steps.md` | Project stages, checklist, lab layout and backlog | Living plan |
 
@@ -32,7 +33,7 @@ How they depend on each other:
 - 02 is a companion to 01, and 03 builds on both. A companion document does not modify earlier documents.
 - The next-steps checklist (Section 3) adapts the 12 acceptance tests in 03 §18. Keep them aligned.
 - Candidate scores appear in 03 (§3, §19) and next-steps §2. Keep them consistent.
-- Next-steps §9 tracks documents **04–10**. New numbered documents open with a `**Status:**` line and `**Companion documents:**` links, and close with a short bold tagline.
+- Next-steps §9 tracks documents **04–11**. New numbered documents open with a `**Status:**` line and `**Companion documents:**` links, and close with a short bold tagline.
 
 ## Content and governance rules
 
