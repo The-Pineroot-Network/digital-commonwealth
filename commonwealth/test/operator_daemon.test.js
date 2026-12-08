@@ -8,6 +8,7 @@ const { tmpdir } = require('node:os')
 const { join, resolve } = require('node:path')
 
 const { verifyContactBundle } = require('../packages/mesh')
+const Hypercore = require('hypercore')
 
 const DAEMON_PATH = resolve(__dirname, '../cli/operator_daemon.js')
 
@@ -106,6 +107,54 @@ async function pollUntil(fn, timeoutMs = 12000, intervalMs = 100) {
     await new Promise((r) => setTimeout(r, intervalMs))
   }
   return false
+}
+
+async function extractStartedAtTimestamps(dirPath, found = new Set()) {
+  let entries
+  try {
+    entries = await readdir(dirPath, { withFileTypes: true })
+  } catch (err) {
+    if (err && err.code === 'ENOENT') return found
+    throw err
+  }
+  for (const entry of entries) {
+    const fullPath = join(dirPath, entry.name)
+    if (entry.isDirectory()) {
+      await extractStartedAtTimestamps(fullPath, found)
+    } else if (entry.isFile()) {
+      const content = await readFile(fullPath, 'utf8')
+      const matches = content.matchAll(/"startedAt":"([^"]+)"/g)
+      for (const match of matches) {
+        found.add(match[1])
+      }
+    }
+  }
+  return found
+}
+
+function runDaemonExpectFailure(args, envOverrides = {}) {
+  return new Promise((resolveExit, rejectExit) => {
+    const child = spawn(process.execPath, [DAEMON_PATH, ...args], {
+      env: { ...process.env, ...envOverrides },
+      stdio: ['ignore', 'pipe', 'pipe']
+    })
+
+    let stderr = ''
+    child.stderr.setEncoding('utf8')
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk
+    })
+
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL')
+      rejectExit(new Error(`Timed out waiting for expected failure exit. stderr: ${stderr}`))
+    }, 10000)
+
+    child.once('exit', (code, signal) => {
+      clearTimeout(timer)
+      resolveExit({ code, signal, stderr })
+    })
+  })
 }
 
 test('operator_daemon starts, verifies bundle/permissions, peers over UDP, exits cleanly and reloads identity', async () => {
@@ -209,6 +258,193 @@ test('operator_daemon starts, verifies bundle/permissions, peers over UDP, exits
     if (proc2) await proc2.stop().catch(() => {})
     if (proc1) await proc1.stop().catch(() => {})
     if (proc1Restart) await proc1Restart.stop().catch(() => {})
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('3-node topology: 2 public bootstraps + 1 outbound-only CGNAT node survives 1-day power outage and catches up missed Hypercore blocks', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cw-3node-outage-test-'))
+  const dirA = join(root, 'op-a')
+  const dirB = join(root, 'op-b')
+  const dirC = join(root, 'op-c')
+  const dirInvalid = join(root, 'op-invalid')
+
+  let procA = null
+  let procB = null
+  let procC = null
+
+  try {
+    procA = spawnDaemon([
+      '--operator-id',
+      'op-a',
+      '--commonwealth-id',
+      'cw-3node-test',
+      '--data-dir',
+      dirA,
+      '--bind-host',
+      '127.0.0.1',
+      '--udp-port',
+      '0'
+    ])
+    const readyA = await procA.readyPromise
+    assert.equal(readyA.outboundOnly, false)
+    assert.match(readyA.bindEndpoint, /^127\.0\.0\.1:\d+$/)
+    const opAPort = readyA.bindEndpoint.split(':')[1]
+
+    procB = spawnDaemon([
+      '--operator-id',
+      'op-b',
+      '--commonwealth-id',
+      'cw-3node-test',
+      '--data-dir',
+      dirB,
+      '--bind-host',
+      '127.0.0.1',
+      '--udp-port',
+      '0',
+      '--peers',
+      readyA.bindEndpoint
+    ])
+    const readyB = await procB.readyPromise
+    assert.equal(readyB.outboundOnly, false)
+    assert.match(readyB.bindEndpoint, /^127\.0\.0\.1:\d+$/)
+
+    const invalidResult = await runDaemonExpectFailure(['--outbound-only', '--data-dir', dirInvalid])
+    assert.notEqual(invalidResult.code, 0)
+    assert.match(invalidResult.stderr, /outbound-only/i)
+
+    const peerList = `${readyA.bindEndpoint},${readyB.bindEndpoint}`
+    const mirrorList = `${readyA.heartbeatFeedKeyHex},${readyB.heartbeatFeedKeyHex}`
+
+    procC = spawnDaemon([
+      '--operator-id',
+      'op-c',
+      '--commonwealth-id',
+      'cw-3node-test',
+      '--data-dir',
+      dirC,
+      '--outbound-only',
+      '--peers',
+      peerList,
+      '--mirror-feeds',
+      mirrorList
+    ])
+    const readyC = await procC.readyPromise
+    assert.equal(readyC.event, 'operator_ready')
+    assert.equal(readyC.operatorId, 'op-c')
+    assert.equal(readyC.outboundOnly, true)
+    assert.equal(readyC.bindEndpoint, null)
+    assert.equal(readyC.advertisedEndpoint, null)
+
+    const bundleCRaw = await readFile(readyC.contactBundlePath, 'utf8')
+    const bundleCJson = JSON.parse(bundleCRaw)
+    const verifiedC = verifyContactBundle(bundleCJson, readyC.operatorPubHex)
+    assert.equal(verifiedC.valid, true)
+    assert.deepEqual(verifiedC.bootstrapEndpoints, [readyA.bindEndpoint, readyB.bindEndpoint])
+
+    const mirrorDirA = join(dirC, 'mesh', 'mirrors', readyA.heartbeatFeedKeyHex)
+    const mirrorDirB = join(dirC, 'mesh', 'mirrors', readyB.heartbeatFeedKeyHex)
+
+    const initialReplicatedA = await pollUntil(() =>
+      directoryContainsBytes(mirrorDirA, Buffer.from(readyA.operatorPubHex, 'utf8'))
+    )
+    assert.equal(initialReplicatedA, true, 'expected op-c to mirror initial op-a heartbeat')
+
+    const initialReplicatedB = await pollUntil(() =>
+      directoryContainsBytes(mirrorDirB, Buffer.from(readyB.operatorPubHex, 'utf8'))
+    )
+    assert.equal(initialReplicatedB, true, 'expected op-c to mirror initial op-b heartbeat')
+
+    // Simulate power outage on op-c while op-a and op-b maintain 2-of-3 quorum.
+    const exitCOutage = await procC.stop()
+    procC = null
+    assert.equal(exitCOutage.code, 0)
+
+    const beforeTimestamps = await extractStartedAtTimestamps(mirrorDirA)
+    assert.equal(beforeTimestamps.size, 1)
+
+    // Ensure distinct startedAt timestamp before op-a appends block 2 while op-c is offline.
+    await new Promise((r) => setTimeout(r, 25))
+    const exitARestart = await procA.stop()
+    procA = null
+    assert.equal(exitARestart.code, 0)
+
+    procA = spawnDaemon([
+      '--operator-id',
+      'op-a',
+      '--commonwealth-id',
+      'cw-3node-test',
+      '--data-dir',
+      dirA,
+      '--bind-host',
+      '127.0.0.1',
+      '--udp-port',
+      opAPort,
+      '--peers',
+      readyB.bindEndpoint
+    ])
+    const readyA2 = await procA.readyPromise
+    assert.equal(readyA2.bindEndpoint, readyA.bindEndpoint)
+    assert.equal(readyA2.heartbeatFeedKeyHex, readyA.heartbeatFeedKeyHex)
+
+    // Restore power to op-c against the same data-dir.
+    procC = spawnDaemon([
+      '--operator-id',
+      'op-c',
+      '--commonwealth-id',
+      'cw-3node-test',
+      '--data-dir',
+      dirC,
+      '--outbound-only',
+      '--peers',
+      peerList,
+      '--mirror-feeds',
+      mirrorList
+    ])
+    const readyC2 = await procC.readyPromise
+    assert.equal(readyC2.outboundOnly, true)
+    assert.equal(readyC2.operatorPubHex, readyC.operatorPubHex)
+
+    const caughtUp = await pollUntil(async () => {
+      const timestamps = await extractStartedAtTimestamps(mirrorDirA)
+      return timestamps.size >= 2
+    }, 15000)
+    assert.equal(caughtUp, true, 'expected op-c to fast-forward missed Hypercore block from op-a after outage')
+
+    const exitC = await procC.stop()
+    procC = null
+    assert.equal(exitC.code, 0)
+
+    const exitB = await procB.stop()
+    procB = null
+    assert.equal(exitB.code, 0)
+
+    const exitA = await procA.stop()
+    procA = null
+    assert.equal(exitA.code, 0)
+
+    // Verify exact Hypercore replica state on disk after clean shutdown.
+    const replicaCore = new Hypercore(
+      Hypercore.defaultStorage(mirrorDirA, { allowBackup: true }),
+      Buffer.from(readyA.heartbeatFeedKeyHex, 'hex'),
+      { valueEncoding: 'binary' }
+    )
+    try {
+      await replicaCore.ready()
+      assert.equal(replicaCore.length, 2)
+      assert.equal(replicaCore.contiguousLength, 2)
+      const block0 = JSON.parse((await replicaCore.get(0)).toString('utf8'))
+      const block1 = JSON.parse((await replicaCore.get(1)).toString('utf8'))
+      assert.equal(block0.operatorId, 'op-a')
+      assert.equal(block1.operatorId, 'op-a')
+      assert.notEqual(block0.startedAt, block1.startedAt)
+    } finally {
+      await replicaCore.close()
+    }
+  } finally {
+    if (procC) await procC.stop().catch(() => {})
+    if (procB) await procB.stop().catch(() => {})
+    if (procA) await procA.stop().catch(() => {})
     await rm(root, { recursive: true, force: true })
   }
 })

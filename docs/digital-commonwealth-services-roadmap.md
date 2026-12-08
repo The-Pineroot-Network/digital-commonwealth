@@ -110,7 +110,7 @@ Tier 2 extends reach to allied communities and public readers while preserving t
 
 Tier 3 gathers capabilities from [02 §VII–§VIII](digital-commonwealth-platform-requirements.md) that are intentionally deferred past initial cohort launch and expected to emerge primarily through community builders or independent operator initiatives:
 
-- **Opt-in external SMTP email gateway:** Dual-boundary extension adding external addressing with mandatory `[EXTERNAL-UNENCRYPTED-GATEWAY]` warnings, explicit per-message user consent and zero silent downgrade of internal federated recipients.
+- **Opt-in external SMTP email gateway and vanity DNS:** Dual-boundary extension adding external addressing with mandatory `[EXTERNAL-UNENCRYPTED-GATEWAY]` warnings, explicit per-message user consent, zero silent downgrade of internal federated recipients and deferred legacy DNS bridges ([Deferred Legacy Internet Services](future-legacy-services.md)).
 - **Real-time voice, video and screen sharing:** Native `Hyperswarm` / `libudx` media streams or Keet room interoperability layered onto Tier 1 channels once mobile CGNAT `blind-relay` capacity is measured under load.
 - **Encrypted `Hyperdrive` file vaults and long-form publishing:** Large encrypted personal and shared storage vaults, federated member websites, blogs, social feeds and follower graphs.
 - **Community extensions:** Traditional forums, collaborative office suites, general-purpose password managers, calendars, contacts, traditional search, AI assistants, games and media services. Under [02 §VII](digital-commonwealth-platform-requirements.md), the founding organization need not operate these extensions itself.

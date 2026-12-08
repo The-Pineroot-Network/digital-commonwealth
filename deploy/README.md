@@ -65,6 +65,44 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 }
 ```
 
+### Outbound-only CGNAT and Starlink home servers
+
+A dedicated home server behind Starlink `100.64.0.0/10` CGNAT or residential NAT cannot accept unsolicited inbound `49737/udp` packets. Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix)) to skip binding a public `BootstrapNode`, keep inbound UDP ports closed and dial outbound over `Hyperswarm` and SSH:
+
+```nix
+{
+  imports = [ commonwealth.nixosModules.commonwealth-operator ];
+
+  services.commonwealth-operator = {
+    enable = true;
+    operatorId = "operator-c";
+    outboundOnly = true;
+    openFirewall = false;
+    peerBootstraps = [
+      "198.51.100.10:49737"
+      "203.0.113.20:49737"
+    ];
+    backupPull = {
+      enable = true;
+      persistent = true;
+      passphraseFile = "/run/agenix/cw-backup-pw";
+      targets = [
+        {
+          name = "operator-a";
+          host = "root@198.51.100.10";
+        }
+        {
+          name = "operator-b";
+          host = "root@203.0.113.20";
+        }
+      ];
+    };
+  };
+}
+```
+
+Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after occasional 1-day power outages. Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks from public bootstraps and the `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
+
 ## Encrypted home-workstation backup pull
 
 Run `cw backup` from a home NixOS workstation over SSH on a `systemd.timer` to pull `scrypt` and `ChaCha20-Poly1305` snapshots from remote operator nodes:
