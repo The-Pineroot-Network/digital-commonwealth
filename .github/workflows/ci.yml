@@ -28,36 +28,43 @@ jobs:
             needs_node: false
             needs_npm: false
             needs_terraform: false
-          - shard: infra-and-edge
-            scope: "Terraform HCL fmt/offline validate (zero secrets on PR) and Cloudflare D1/R2 edge discovery worker tests"
+            needs_nix: false
+          - shard: infra-and-operator
+            scope: "NixOS flake build/eval, Terraform GitHub guardrails, systemd fallback and live UDP operator daemon tests"
             needs_node: true
-            needs_npm: false
+            needs_npm: true
             needs_terraform: true
+            needs_nix: true
           - shard: charter-and-cli
             scope: "Tier 0.2 @commonwealth/charter (RFC 8032/8439, Shamir, 2-of-3 ledger) and cw CLI"
             needs_node: true
             needs_npm: true
             needs_terraform: false
+            needs_nix: false
           - shard: mesh-and-drills
             scope: "Tier 0.1 @commonwealth/mesh (HyperDHT, Hyperswarm, BlindMirrorStore and 4 survival drills)"
             needs_node: true
             needs_npm: true
             needs_terraform: false
+            needs_nix: false
           - shard: sdk
             scope: "Tier 0.3 @commonwealth/sdk (8 sandboxed capabilities and multi-node replication)"
             needs_node: true
             needs_npm: true
             needs_terraform: false
+            needs_nix: false
           - shard: services-and-bridges
             scope: "Tier 1 services (Channels, Mail, Git/pear) and Tier 2 bridges (Urbit and Nostr BIP-340)"
             needs_node: true
             needs_npm: true
             needs_terraform: false
+            needs_nix: false
           - shard: reference-phases
             scope: "Phases 1-6 Python and OpenSSL portability verification suites (40 tests)"
             needs_node: false
             needs_npm: false
             needs_terraform: false
+            needs_nix: false
 
     steps:
       - name: Check out repository
@@ -90,6 +97,10 @@ jobs:
         with:
           terraform_version: 1.16.1
           terraform_wrapper: false
+
+      - name: Set up Nix
+        if: ${{ matrix.needs_nix }}
+        uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
       - name: Execute shard (${{ matrix.shard }})
         shell: bash

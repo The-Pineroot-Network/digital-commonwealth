@@ -16,6 +16,7 @@ CORE_RESEARCH_DOCS = (
     "research/digital-commonwealth-finalist-comparison.md",
     "adr/0001-foundational-architecture-decision.md",
     "adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md",
+    "adr/0003-host-network-linux-operators-and-serverless-removal.md",
     "docs/digital-commonwealth-reference-deployment.md",
     "docs/digital-commonwealth-services-roadmap.md",
     "research/digital-commonwealth-next-steps.md",

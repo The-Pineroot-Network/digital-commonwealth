@@ -2,7 +2,7 @@
 
 **Status:** Proposed post-ratification community services architecture and phased implementation roadmap on the ratified **Pear 3.8.0 / Hypercore 11.41.2** foundation (ADR 0001 Accepted). Hosting providers, legal structure and permanent member service commitments remain open; no hosting provider, legal structure or permanent member application has been selected.
 
-**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) · [08 — Reference Deployment Specification](digital-commonwealth-reference-deployment.md) · [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md)
+**Companion documents:** [01 — Philosophical and Technical Foundation](digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](digital-commonwealth-threat-model.md) · [06 — Finalist Architecture Comparison](../research/digital-commonwealth-finalist-comparison.md) · [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) · [08 — Reference Deployment Specification](digital-commonwealth-reference-deployment.md) · [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) · [12 — Host-Network Linux Operator Packaging and Serverless Tier Removal](../adr/0003-host-network-linux-operators-and-serverless-removal.md)
 
 ## 1. Post-ratification architectural baseline
 
@@ -130,13 +130,13 @@ Implementation proceeds through five sequential milestones. Each milestone requi
 
 Governance and scope boundaries distinguish settled architectural choices from open operational, legal and service-launch decisions that still require explicit approval:
 
-| Category | Ratified architectural decisions (`ADR 0001` and `ADR 0002`) | Open decisions requiring separate approval |
+| Category | Ratified architectural decisions (`ADR 0001`, `ADR 0002` and `ADR 0003`) | Open decisions requiring separate approval |
 |---|---|---|
 | **Foundational runtime and transport** | **Pear `3.8.0` / Hypercore `11.41.2` (`Bare 1.40.0`)** with `libudx`, `HyperDHT` and zero-knowledge Noise `blind-relay` | Specific hosting providers, bare-metal or VPS hardware vendors and autonomous operator onboarding agreements |
 | **Charter, identity and crypto primitives** | Portable Ed25519 master identity, device subkeys, GF(256) Shamir 2-of-3 recovery, `DueProcessLedger` and X25519 + ChaCha20-Poly1305 AEAD | External third-party cryptographic audit vendor selection, legal entity formation, jurisdiction and governance bylaws |
 | **Companion interoperability** | Optional **Urbit `%commonwealth` Clay desk** and optional **Nostr** signed-event public export | Permanent bridge relay hosting policies and community-specific peering charters |
 | **Community services and SLAs** | 8-capability SDK boundary (`02 §VI`) and non-gatekept `pear://` app discovery | Individual Tier 1–3 application launch approvals, permanent first-party service commitments, retention quotas and operator SLAs |
-| **Repository, CI and replaceable bootstrap infrastructure (`ADR 0002`)** | Core recovery monorepo, Markdown-first `README.md` front page, portable `scripts/run-shard.sh` seven-shard CI runner and replaceable free/`$5`-tier GitHub plus Cloudflare D1, R2 and Workers `terraform/` IaC holding zero plaintext secrets | Multi-ASN community operator onboarding, long-term hosting diversity, legal entity formation and permanent member application approvals |
+| **Repository, CI and operator packaging (`ADR 0002` and `ADR 0003`)** | Core recovery monorepo, Markdown-first `README.md`, seven-shard `scripts/run-shard.sh` CI, `terraform/github.tf` repository guardrails, declarative NixOS operator packaging (`flake.nix` and `nix/`) and zero-Docker `systemd` fallback (`deploy/`) | Multi-ASN community operator onboarding, long-term hosting diversity, legal entity formation and permanent member application approvals |
 
 ## 5. Open decisions and non-commitment boundary
 

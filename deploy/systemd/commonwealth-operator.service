@@ -1,0 +1,30 @@
+[Unit]
+Description=Digital Commonwealth raw-UDP operator daemon
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=commonwealth
+Group=commonwealth
+WorkingDirectory=/opt/digital-commonwealth/commonwealth
+StateDirectory=commonwealth
+StateDirectoryMode=0700
+Environment=NODE_ENV=production
+Environment=CW_DATA_DIR=/var/lib/commonwealth
+EnvironmentFile=-/etc/commonwealth/operator.env
+ExecStart=/usr/bin/node /opt/digital-commonwealth/commonwealth/cli/operator_daemon.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target
