@@ -16,6 +16,7 @@ All candidate and test combinations without a cited observation are Untested.
 
 | Candidate and configuration | Finding | Acceptance scope |
 |---|---|---|
+| [Pear / Hypercore replication](../results/pear/README.md) | Two separately retained read-only replicas each served all three verified blocks to a fresh client after loss of the writer and first bootstrap. | 01, 02, 03, 04 and 11 Partial for the candidate. Full Pear runtime and write continuity are open. |
 | [Urbit Layer 1 sponsorship](../results/urbit/sponsorship.md) | A star holder changed sponsor with the new galaxy's approval. The original galaxy took no action and ownership persisted. | Component finding only. Ship deployment, live PKI and network continuity remain Untested. |
 
 **A finding must identify the configuration that produced it.**
