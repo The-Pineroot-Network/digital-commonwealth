@@ -244,7 +244,7 @@ The existing three documents should be followed by:
 - [ ] Approve the proposed candidate eliminations.
 - [x] Create the [common acceptance testing specification](../tests/README.md).
 - [x] Deploy an isolated Freenet test network.
-- [ ] Repeat with Pear and Holochain.
+- [x] Repeat with Pear and Holochain.
 - [x] Investigate Urbit sponsorship and independent infrastructure.
 - [ ] Compare the surviving candidates.
 - [ ] Select the foundation before developing permanent applications.

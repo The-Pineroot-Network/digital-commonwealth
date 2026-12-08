@@ -2,52 +2,76 @@
   "conductor": "holochain 0.7.2",
   "cli": "holochain_cli 0.7.2",
   "bootstrap_and_relay": "kitsune2_bootstrap_srv 0.5.4",
-  "dna_hash": "uhC0kivsRLmOrykQmavOl6okIfeQJkeKax8rE0rp2JZhfr9tTGdmp",
+  "dna_hash": "uhC0kCAfj5cUjmvrUYgF8bq_ShLKzxg7K4lSShPnZfiHA9KK5gvxL",
+  "run_id": "commonwealth-hello-1796692437-caef5f7e",
+  "isolation_control": {
+    "network_interfaces": [
+      "lo"
+    ],
+    "has_default_route": false,
+    "dns_example_net_exit_code": 13,
+    "dns_denied": true
+  },
   "phases": {
     "initial_network": {
-      "seconds": 19.3,
+      "seconds": 15.3,
       "nodes": {
         "node-a": {
           "discovered_agents": 3,
           "integrated_genesis_authors": 3,
-          "integrated_operations": 21
+          "integrated_operations": 34
         },
         "node-b": {
           "discovered_agents": 3,
           "integrated_genesis_authors": 3,
-          "integrated_operations": 21
+          "integrated_operations": 34
         },
         "node-c": {
           "discovered_agents": 3,
           "integrated_genesis_authors": 3,
-          "integrated_operations": 21
+          "integrated_operations": 34
         }
       }
     },
-    "after_fresh_join": {
-      "seconds": 114.9,
+    "after_founder_removal_and_fresh_join": {
+      "seconds": 68.1,
       "nodes": {
-        "node-a": {
-          "discovered_agents": 4,
-          "integrated_genesis_authors": 4,
-          "integrated_operations": 28
-        },
         "node-b": {
           "discovered_agents": 4,
           "integrated_genesis_authors": 4,
-          "integrated_operations": 28
+          "integrated_operations": 67
         },
         "node-c": {
           "discovered_agents": 4,
           "integrated_genesis_authors": 4,
-          "integrated_operations": 28
+          "integrated_operations": 65
         },
         "fresh-node": {
           "discovered_agents": 4,
           "integrated_genesis_authors": 4,
-          "integrated_operations": 28
+          "integrated_operations": 65
         }
       }
     }
+  },
+  "data_continuity": {
+    "founder_agent_stopped_and_deleted": true,
+    "founder_greeting_hash": "uhCkkwSBcdDepPfzwtqv7W4AxoRmZ2oNrxrOhAw8g4HFLmBLrX8PU",
+    "founder_author_verified_on_survivors": true,
+    "founder_author_verified_on_fresh_node": true,
+    "fresh_node_anchor_greetings_observed": 2,
+    "post_founder_greeting_hash": "uhCkkjgxEr3VKtgbRB8ikAsDUQ9GfSU-QvokguHf3hjj_QrgnPKSH",
+    "post_founder_author_verified_on_fresh_node_and_node_c": true,
+    "founder_agent_key_prefix": "uhCAkcsOjRpX"
+  },
+  "scoped_capabilities": {
+    "alpha_grant_action_hash": "uhCkkEOpkBfEFNsGnjHoSsXTI4NqunFw85AqVa1Lbh_bI8rqnRGNz",
+    "control_grant_action_hash": "uhCkkYqtvcXg30w1prJUIxpQq6Qt_U2xSP3iFQwxnFVOtDsWErc8o",
+    "authorized_alpha_call": "succeeded",
+    "authorized_alpha_entry_hash": "uhCkk3dj6gnUdmbgJ0RP7pjhEAc3KruVyNy8-JRIhAw8O5fZa29Rv",
+    "out_of_scope_beta_call": "zome_call_unauthorized",
+    "control_read_before_revocation": "succeeded",
+    "revoked_alpha_retry": "zome_call_unauthorized",
+    "control_read_after_revocation": "succeeded"
   }
 }

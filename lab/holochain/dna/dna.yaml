@@ -1,5 +1,13 @@
 manifest_version: '0'
-name: commonwealth-network-probe
+name: commonwealth-hello
 integrity:
   network_seed: digital-commonwealth-local-lab
-  zomes: []
+  zomes:
+    - name: commonwealth_hello_integrity
+      path: ../zomes/target/wasm32-unknown-unknown/release/commonwealth_hello_integrity.wasm
+coordinator:
+  zomes:
+    - name: commonwealth_hello
+      path: ../zomes/target/wasm32-unknown-unknown/release/commonwealth_hello.wasm
+      dependencies:
+        - name: commonwealth_hello_integrity
