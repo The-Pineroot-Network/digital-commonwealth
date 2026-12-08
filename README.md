@@ -72,8 +72,15 @@ Project milestones follow the post-ratification execution plan in [09 — Commun
 | Tier 1 founding cohort services: channels, mail and Git/`pear://` | **Implemented and verified locally (`4/4` multi-node tests)** ([commonwealth/services/](commonwealth/services/index.js)) |
 | Tier 2 companion bridges: Urbit `%commonwealth` and Nostr NIP-01 | **Implemented and verified locally (`4/4` tests)** ([commonwealth/bridges/](commonwealth/bridges/index.js)) |
 | Live 3-operator public WAN and NAT survival drill | **Active next step** ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [08 — Reference Deployment](docs/digital-commonwealth-reference-deployment.md)) |
+| Day-to-day interactive member client (channels, mail and Git) | **Queued after WAN drill:** terminal or local `127.0.0.1` client atop `@commonwealth/sdk` and [commonwealth/services/](commonwealth/services/index.js) |
 | Consenting 3-participant Test 12 onboarding check | **Backlogged** ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2), [08 §6](docs/digital-commonwealth-reference-deployment.md)) |
-| Tier 3 community-built ecosystem extensions | **Open / Deferred:** external SMTP gateway and vanity DNS ([Deferred Legacy Services](docs/future-legacy-services.md)), voice/video/Keet interop, `Hyperdrive` vaults, long-form publishing and Tor, I2P or Veilid privacy transports |
+| Tier 3 community-built ecosystem extensions | **Open / Deferred:** external SMTP gateway and vanity DNS ([Clearnet Gateway and Legacy Services](docs/future-legacy-services.md)), voice/video/Keet interop, `Hyperdrive` vaults, long-form publishing and Tor, I2P or Veilid privacy transports |
+
+### Immediate next steps
+
+1. **Prove live three-operator WAN and Starlink CGNAT survival ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [11 §7](research/digital-commonwealth-infrastructure-portability-research.md)):** Provision the two proposed public NixOS bootstrap VPS hosts (`OVHcloud US` and `Hetzner Europe`). Connect the home dedicated NixOS server outbound over Starlink CGNAT (`--outbound-only`), then run all four [08 §5](docs/digital-commonwealth-reference-deployment.md) survival drills including permanent Node A destruction.
+2. **Ship the interactive member client:** Wire [commonwealth/services/](commonwealth/services/index.js) (`ChannelsService`, `MailService` and `GitExchangeService`) into a daily-driver terminal client or local `127.0.0.1` loopback UI over `@commonwealth/sdk`. Invited founding members can then chat, exchange `[INTERNAL-E2EE]` mail and push or pull `git bundle` repositories.
+3. **Backlogged post-cohort items:** Run the three-participant consenting Test 12 usability check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)). Evaluate optional clearnet signpost or legacy SMTP gateway utilities ([docs/future-legacy-services.md](docs/future-legacy-services.md)) only after the DNS-free network runs daily.
 
 ## Repository map and document index
 
@@ -89,6 +96,7 @@ Project milestones follow the post-ratification execution plan in [09 — Commun
 | [09 — Community Services Architecture and Implementation Roadmap](docs/digital-commonwealth-services-roadmap.md) | Post-ratification Tier 0–3 community services architecture and phased execution plan |
 | [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) | **Accepted (2026-12-07; Section 4 superseded by ADR 0003):** Core recovery monorepo, `README.md` front page, `scripts/run-shard.sh` seven-shard CI and `terraform/github.tf` guardrails |
 | [12 — Host-Network Linux Operator Packaging and Serverless Tier Removal Decision Record](adr/0003-host-network-linux-operators-and-serverless-removal.md) | **Accepted (2026-12-08):** Applies Gate 0 raw UDP eligibility, retires Cloudflare Workers, D1 and R2 plus Docker tiers and enacts declarative NixOS primary packaging with plain `systemd` fallback |
+| [Clearnet Gateway, CI Hosting and Deferred Legacy Services](docs/future-legacy-services.md) | Analysis of GitHub mirror/CI strategy, disposable clearnet signpost domains and Amazon SES versus self-hosted NSD/Unbound |
 
 ### Historical research study and experimental archive (`research/`, `lab/`, `results/`, `phases/`)
 
