@@ -24,53 +24,40 @@ jobs:
       matrix:
         include:
           - shard: repo-integrity
-            scope: "Markdown links, evidence hygiene, tool unit tests and HTML5/capability spec validation"
+            scope: "Markdown links, evidence hygiene, tool unit tests and launch packager validation"
             needs_node: false
-            command: |
-              python3 -B -m unittest discover -s tests/tools -p 'test_*.py' -v
-              python3 -B tests/tools/check_markdown_links.py
-              python3 -B tests/tools/check_evidence_records.py
-              python3 -B phases/phase3-public-launch/launch_packager.py validate
+            needs_npm: false
+            needs_terraform: false
+          - shard: infra-and-edge
+            scope: "Terraform HCL fmt/offline validate (zero secrets on PR) and Cloudflare D1/R2 edge discovery worker tests"
+            needs_node: true
+            needs_npm: false
+            needs_terraform: true
           - shard: charter-and-cli
             scope: "Tier 0.2 @commonwealth/charter (RFC 8032/8439, Shamir, 2-of-3 ledger) and cw CLI"
             needs_node: true
-            command: |
-              cd commonwealth
-              npm run test:charter
-              npm run test:cli
+            needs_npm: true
+            needs_terraform: false
           - shard: mesh-and-drills
             scope: "Tier 0.1 @commonwealth/mesh (HyperDHT, Hyperswarm, BlindMirrorStore and 4 survival drills)"
             needs_node: true
-            command: |
-              cd commonwealth
-              npm run test:mesh
+            needs_npm: true
+            needs_terraform: false
           - shard: sdk
             scope: "Tier 0.3 @commonwealth/sdk (8 sandboxed capabilities and multi-node replication)"
             needs_node: true
-            command: |
-              cd commonwealth
-              npm run test:sdk
+            needs_npm: true
+            needs_terraform: false
           - shard: services-and-bridges
             scope: "Tier 1 services (Channels, Mail, Git/pear) and Tier 2 bridges (Urbit and Nostr BIP-340)"
             needs_node: true
-            command: |
-              cd commonwealth
-              npm run test:services
-              npm run test:bridges
+            needs_npm: true
+            needs_terraform: false
           - shard: reference-phases
             scope: "Phases 1-6 Python and OpenSSL portability verification suites (40 tests)"
             needs_node: false
-            command: |
-              for phase_dir in \
-                phases/phase1-reference-deployment \
-                phases/phase2-membership \
-                phases/phase3-public-launch \
-                phases/phase4-founding-community \
-                phases/phase5-federation \
-                phases/phase6-applications; do
-                echo "=== ${phase_dir} ==="
-                python3 -B -m unittest discover -s "${phase_dir}" -p 'test_*.py' -v
-              done
+            needs_npm: false
+            needs_terraform: false
 
     steps:
       - name: Check out repository
@@ -78,32 +65,43 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js and locked Holepunch dependencies
-        if: ${{ matrix.needs_node }}
+      - name: Set up Node.js with npm cache
+        if: ${{ matrix.needs_node && matrix.needs_npm }}
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: 26.13.1
           cache: npm
           cache-dependency-path: commonwealth/package-lock.json
 
+      - name: Set up Node.js without npm cache
+        if: ${{ matrix.needs_node && !matrix.needs_npm }}
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 26.13.1
+
       - name: Install locked commonwealth dependencies
-        if: ${{ matrix.needs_node }}
+        if: ${{ matrix.needs_npm }}
         working-directory: commonwealth
         run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Set up Terraform
+        if: ${{ matrix.needs_terraform }}
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.16.1
+          terraform_wrapper: false
 
       - name: Execute shard (${{ matrix.shard }})
         shell: bash
         env:
           SHARD_NAME: ${{ matrix.shard }}
           SHARD_SCOPE: ${{ matrix.scope }}
+          CW_TF_VALIDATE: "1"
         run: |
           set -o pipefail
           log_file="$RUNNER_TEMP/shard-${SHARD_NAME}.log"
           start_ts=$(date +%s)
-          if (
-            set -e
-            ${{ matrix.command }}
-          ) 2>&1 | tee "$log_file"; then
+          if bash scripts/run-shard.sh "${SHARD_NAME}" 2>&1 | tee "$log_file"; then
             status="Pass"
             rc=0
           else

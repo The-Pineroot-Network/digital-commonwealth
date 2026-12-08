@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "commonwealth-discovery",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "commonwealth-public-index",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUNDLES",
+      "bucket_name": "commonwealth-bundles"
+    },
+    {
+      "binding": "BLIND_MIRRORS",
+      "bucket_name": "commonwealth-blind-mirrors"
+    }
+  ]
+}

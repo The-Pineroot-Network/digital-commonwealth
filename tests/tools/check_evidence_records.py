@@ -15,6 +15,7 @@ CORE_RESEARCH_DOCS = (
     "research/digital-commonwealth-round-3-research.md",
     "research/digital-commonwealth-finalist-comparison.md",
     "adr/0001-foundational-architecture-decision.md",
+    "adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md",
     "docs/digital-commonwealth-reference-deployment.md",
     "docs/digital-commonwealth-services-roadmap.md",
     "research/digital-commonwealth-next-steps.md",

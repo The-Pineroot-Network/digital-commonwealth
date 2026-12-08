@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import shutil
 import sys
 import tarfile
 import tempfile
@@ -13,7 +12,6 @@ from pathlib import Path
 
 PHASE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PHASE_DIR.parents[1]
-SITE_DIR = REPO_ROOT / "site"
 SPEC_PATH = PHASE_DIR / "specs" / "capabilities-v0.json"
 
 if str(PHASE_DIR) not in sys.path:
@@ -22,74 +20,112 @@ if str(PHASE_DIR) not in sys.path:
 import launch_packager as lp  # noqa: E402
 
 
+def _write_fixture_launch_tree(root: Path) -> None:
+    """Create a lightweight self-contained Markdown launch tree in root."""
+    for rel_path in lp.EXPECTED_LAUNCH_DOCS:
+        dst = root / rel_path
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if rel_path == "README.md":
+            dst.write_text(
+                "\n".join(
+                    [
+                        "# Digital Commonwealth",
+                        "",
+                        "No hosting provider, legal structure or permanent member application has been selected.",
+                        "",
+                        "- [Foundation](docs/digital-commonwealth-foundation.md)",
+                        "- [ADR 0001](adr/0001-foundational-architecture-decision.md)",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+        else:
+            title = Path(rel_path).stem.replace("-", " ").title()
+            dst.write_text(
+                f"# {title}\n\nSelf-contained fixture document.\n",
+                encoding="utf-8",
+            )
+
+
 class Phase3PublicLaunchTests(unittest.TestCase):
-    """Verify self-contained HTML5 site, 8-API spec and 3-finalist packaging."""
+    """Verify Markdown launch docs, 8-API spec and 3-finalist packaging."""
 
-    def test_site_html_and_css_valid_offline(self) -> None:
-        report = lp.validate_site(SITE_DIR)
-        self.assertEqual(
-            report["html_pages"],
-            [
-                "builders.html",
-                "charter.html",
-                "finalists.html",
-                "index.html",
-                "operators.html",
-            ],
-        )
-        self.assertEqual(len(report["titles"]), 5)
+    def test_launch_markdown_docs_valid_offline(self) -> None:
+        report = lp.validate_launch_docs(REPO_ROOT)
+        for rel_path in lp.EXPECTED_LAUNCH_DOCS:
+            self.assertIn(rel_path, report["markdown_docs"])
+            self.assertIn(rel_path, report["titles"])
+            self.assertTrue(report["titles"][rel_path])
 
-    def test_rejects_malformed_html_and_external_assets(self) -> None:
+    def test_rejects_active_html_trackers_broken_links_and_missing_notice(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            tmp_site = Path(tmp) / "site"
-            shutil.copytree(SITE_DIR, tmp_site)
+            tmp_docs = Path(tmp) / "docs-root"
+            _write_fixture_launch_tree(tmp_docs)
 
-            # 1. Malformed mismatched tag
-            bad_tag = tmp_site / "index.html"
-            orig = bad_tag.read_text(encoding="utf-8")
-            bad_tag.write_text(orig.replace("</h1>", "</h2>", 1), encoding="utf-8")
-            with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
-            self.assertIn("mismatched closing tag", str(ctx.exception))
+            readme = tmp_docs / "README.md"
+            orig = readme.read_text(encoding="utf-8")
 
-            # 2. External CDN script
-            bad_tag.write_text(
-                orig.replace("</head>", '<script src="https://cdn.example.invalid/app.js"></script></head>', 1),
+            # Baseline fixture passes
+            report = lp.validate_launch_docs(tmp_docs)
+            self.assertEqual(len(report["markdown_docs"]), len(lp.EXPECTED_LAUNCH_DOCS))
+
+            # 1. Active <script> tag outside code fences
+            readme.write_text(
+                orig + '\n<script src="https://cdn.example.invalid/app.js"></script>\n',
                 encoding="utf-8",
             )
             with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
-            self.assertIn("external dependency forbidden", str(ctx.exception))
+                lp.validate_launch_docs(tmp_docs)
+            self.assertIn("external dependency or active HTML tag forbidden", str(ctx.exception))
 
-            # 3. External font stylesheet link
-            bad_tag.write_text(
-                orig.replace("</head>", '<link rel="stylesheet" href="https://fonts.example.invalid/css"></head>', 1),
+            # 2. Active <iframe> tag outside code fences
+            readme.write_text(
+                orig + '\n<iframe src="https://embed.example.invalid/frame"></iframe>\n',
                 encoding="utf-8",
             )
             with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
-            self.assertIn("external dependency forbidden", str(ctx.exception))
+                lp.validate_launch_docs(tmp_docs)
+            self.assertIn("external dependency or active HTML tag forbidden", str(ctx.exception))
 
-            # 4. External image
-            bad_tag.write_text(
-                orig.replace("</body>", '<img src="http://tracker.example.invalid/pixel.png" alt=""></body>', 1),
+            # 3. Remote <link> stylesheet
+            readme.write_text(
+                orig + '\n<link rel="stylesheet" href="https://fonts.example.invalid/css">\n',
                 encoding="utf-8",
             )
             with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
-            self.assertIn("external dependency forbidden", str(ctx.exception))
+                lp.validate_launch_docs(tmp_docs)
+            self.assertIn("external dependency or active HTML tag forbidden", str(ctx.exception))
 
-            # 5. Broken internal relative link
-            bad_tag.write_text(
-                orig.replace("</body>", '<a href="does-not-exist.html">Broken</a></body>', 1),
+            # 4. Remote <img> tracker pixel
+            readme.write_text(
+                orig + '\n<img src="http://tracker.example.invalid/pixel.png" alt="">\n',
                 encoding="utf-8",
             )
             with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
+                lp.validate_launch_docs(tmp_docs)
+            self.assertIn("external dependency or active HTML tag forbidden", str(ctx.exception))
+
+            # 5. Broken relative Markdown link
+            readme.write_text(
+                orig + "\n- [Missing](docs/does-not-exist.md)\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(lp.ValidationError) as ctx:
+                lp.validate_launch_docs(tmp_docs)
             self.assertIn("unresolved relative path", str(ctx.exception))
 
-            # 6. Missing open-scope notice
-            bad_tag.write_text(
+            # 6. Root-relative link breaking offline mirrors
+            readme.write_text(
+                orig + "\n- [Root](/docs/digital-commonwealth-foundation.md)\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(lp.ValidationError) as ctx:
+                lp.validate_launch_docs(tmp_docs)
+            self.assertIn("root-relative URL", str(ctx.exception))
+
+            # 7. Missing open-scope status notice
+            readme.write_text(
                 orig.replace(
                     "No hosting provider, legal structure or permanent member application has been selected.",
                     "All permanent member applications have already been finalized.",
@@ -97,7 +133,7 @@ class Phase3PublicLaunchTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with self.assertRaises(lp.ValidationError) as ctx:
-                lp.validate_site(tmp_site)
+                lp.validate_launch_docs(tmp_docs)
             self.assertIn("missing explicit notice", str(ctx.exception))
 
     def test_capabilities_spec_covers_all_eight_capabilities(self) -> None:
@@ -124,8 +160,8 @@ class Phase3PublicLaunchTests(unittest.TestCase):
             out1 = Path(tmp1) / "dist"
             out2 = Path(tmp2) / "dist"
 
-            rel1 = lp.build_all_bundles(SITE_DIR, SPEC_PATH, out1)
-            rel2 = lp.build_all_bundles(SITE_DIR, SPEC_PATH, out2)
+            rel1 = lp.build_all_bundles(REPO_ROOT, SPEC_PATH, out1)
+            rel2 = lp.build_all_bundles(REPO_ROOT, SPEC_PATH, out2)
 
             self.assertEqual(rel1["foundation_selected"], "pear-hypercore")
             self.assertEqual(rel1["bundles"], rel2["bundles"])
@@ -133,36 +169,35 @@ class Phase3PublicLaunchTests(unittest.TestCase):
 
             # Verify Freenet website layout and deterministic tar.xz
             freenet_dir = out1 / "freenet-website"
-            self.assertTrue((freenet_dir / "freenet.toml").is_file())
+            freenet_toml = (freenet_dir / "freenet.toml").read_text(encoding="utf-8")
+            self.assertIn('entrypoint = "README.md"', freenet_toml)
             tar_xz = freenet_dir / "website-archive.tar.xz"
             self.assertTrue(tar_xz.is_file())
             with tarfile.open(tar_xz, mode="r:xz") as tf:
                 names = set(tf.getnames())
-            for expected in (
-                "index.html",
-                "charter.html",
-                "finalists.html",
-                "builders.html",
-                "operators.html",
-                "style.css",
-                "specs/capabilities-v0.json",
-            ):
+            for expected in lp.EXPECTED_LAUNCH_DOCS:
                 self.assertIn(expected, names)
+            self.assertIn("specs/capabilities-v0.json", names)
 
             # Verify Pear/Bare layout
             pear_dir = out1 / "pear-bare"
             pkg = json.loads((pear_dir / "package.json").read_text(encoding="utf-8"))
             self.assertEqual(pkg["pear"]["name"], "digital-commonwealth-launch")
             self.assertEqual(pkg["commonwealth"]["foundation_selected"], "pear-hypercore")
-            self.assertTrue((pear_dir / "index.js").is_file())
-            self.assertTrue((pear_dir / "assets" / "index.html").is_file())
+            self.assertEqual(pkg["commonwealth"]["entrypoint"], "assets/README.md")
+            index_js = (pear_dir / "index.js").read_text(encoding="utf-8")
+            self.assertIn("text/markdown; charset=utf-8", index_js)
+            self.assertIn("'README.md'", index_js)
+            for expected in lp.EXPECTED_LAUNCH_DOCS:
+                self.assertTrue((pear_dir / "assets" / expected).is_file())
             self.assertTrue((pear_dir / "assets" / "specs" / "capabilities-v0.json").is_file())
 
             # Verify Urbit Clay /web desk layout
             urbit_dir = out1 / "urbit-clay-desk"
             self.assertTrue((urbit_dir / "desk.bill").is_file())
             self.assertTrue((urbit_dir / "sys.kelvin").is_file())
-            self.assertTrue((urbit_dir / "web" / "index.html").is_file())
+            for expected in lp.EXPECTED_LAUNCH_DOCS:
+                self.assertTrue((urbit_dir / "web" / expected).is_file())
             self.assertTrue((urbit_dir / "web" / "specs" / "capabilities-v0.json").is_file())
 
             # Verify every manifest digest matches disk and matches run 2
