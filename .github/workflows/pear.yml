@@ -1,4 +1,4 @@
-name: Pear primitive replication
+name: Pear replication and distribution
 
 on:
   push:
@@ -34,9 +34,15 @@ jobs:
         run: npm run --silent experiment | tee loopback-replication.jsonl
         working-directory: lab/pear
         shell: bash
+      - name: Test native Pear distribution
+        run: bash run-runtime.sh | tee runtime-distribution.jsonl
+        working-directory: lab/pear
+        shell: bash
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: pear-loopback-replication
-          path: lab/pear/loopback-replication.jsonl
+          name: pear-experimental-evidence
+          path: |
+            lab/pear/loopback-replication.jsonl
+            lab/pear/runtime-distribution.jsonl
           if-no-files-found: ignore

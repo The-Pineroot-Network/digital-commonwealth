@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+set -euo pipefail
+work=$1
+profile_path=$2
+lab_dir=$3
+bootstrap=127.0.0.1:49739
+unavailable_bootstrap=127.0.0.1:49740
+
+ip link set lo up
+ip -j link show | jq -e 'map(.ifname) == ["lo"]' > /dev/null
+for family in -4 -6; do
+  ip -j "$family" route show | jq -e 'length == 0' > /dev/null
+done
+printf '%s\n' '{"step":"isolation","interfaces":["lo"],"ipv4Routes":0,"ipv6Routes":0}'
+cd -- "$work"
+
+pear_cli() {
+  local profile=$1
+  shift
+  # Expand the positional arguments in the child mount namespace.
+  # shellcheck disable=SC2016
+  unshare --mount bash -euc '
+    mount --bind "$1" "$2"
+    shift 2
+    exec "$@"
+  ' _ "$work/$profile" "$profile_path" "$work/pear" "$@"
+}
+
+wait_for_log() {
+  local file=$1 pattern=$2
+  for ((attempt = 0; attempt < 100; attempt++)); do
+    if grep -Fq -- "$pattern" "$file"; then return; fi
+    sleep 0.1
+  done
+  cat "$file" >&2
+  return 1
+}
+
+check_install() {
+  local profile=$1 destination=$2 transcript=$3
+  [[ -z $(find "$work/$profile" -mindepth 1 -print -quit) ]]
+  [[ -z $(find "$destination" -mindepth 1 -print -quit) ]]
+  pear_cli "$profile" install "$link" --dht-bootstrap "$bootstrap" \
+    --to "$destination" --timeout 10 --json > "$transcript"
+  jq -esc --arg profile "$profile" --arg versionLink "$version_link" '
+    [ .[] | select(.tag == "app") | .data ] as $targets
+    | ([ $targets[].app ] | sort) as $names
+    | [ .[] | select(.tag == "final") | .data ] as $final
+    | select($names == ["bare", "commonwealth-hello.js"])
+    | select($targets | all(.verlink == $versionLink))
+    | select($final == [{success:true, installed:2, exists:[]}])
+    | {step:"clean-install", profile:$profile, initiallyEmpty:true, versionLink:$versionLink, targets:$names}
+  ' "$transcript"
+  (
+    cd -- "$destination"
+    sha256sum --check --status "$work/expected.sha256"
+    output=$(./bare ./commonwealth-hello.js)
+    [[ $output == 'Hello, Commonwealth. v1.40.0' ]]
+    jq -nc --arg profile "$profile" --arg output "$output" \
+      '{step:"verified-payload", profile:$profile, sha256Matched:true, output:$output}'
+  )
+  grep -F 'DHT bootstrap set' "$work/$profile/.config/pear/pear.log" | grep -Fq 'port: 49739'
+}
+
+mkdir publisher blocked replica fresh installed-replica installed-fresh blocked-output
+node "$lab_dir/node_modules/hyperdht/bin.js" --bootstrap --host 127.0.0.1 --port 49739 \
+  > bootstrap.log 2>&1 &
+wait_for_log bootstrap.log 'Fully started Hyperswarm DHT bootstrap node'
+jq -nc --arg address "$bootstrap" '{step:"bootstrap", address:$address}'
+
+pear_cli publisher --dht-bootstrap "$bootstrap" touch --json > touch.jsonl
+link=$(jq -er 'select(.tag == "final" and .data.success).data.link' touch.jsonl)
+pear_cli publisher stage "$link" "$work/source" --json > stage.jsonl
+jq -es 'any(.tag == "final" and .data.success)' stage.jsonl > /dev/null
+version_link=$(jq -er 'select(.tag == "addendum").data.verlink' stage.jsonl)
+rm -r -- "$work/source"
+jq -nc --arg link "$link" --arg versionLink "$version_link" \
+  '{step:"staged", link:$link, versionLink:$versionLink, sourceRemoved:true}'
+pear_cli publisher seed "$link" --no-tty --json > publisher-seed.jsonl 2>&1 &
+publisher_seed=$!
+wait_for_log publisher-seed.jsonl '"tag":"announced"'
+printf '%s\n' '{"step":"publisher-announced"}'
+
+pear_cli blocked --dht-bootstrap "$unavailable_bootstrap" versions --json > blocked-versions.jsonl
+jq -ec 'select(.tag == "runtimes") | {step:"pear-runtime", versions:.data}' blocked-versions.jsonl
+if pear_cli blocked install "$link" --dht-bootstrap "$bootstrap" \
+  --to "$work/blocked-output" --timeout 2 --json > blocked-install.jsonl; then
+  printf 'The bootstrap control unexpectedly succeeded\n' >&2
+  exit 1
+fi
+[[ -z $(find blocked-output -mindepth 1 -print -quit) ]]
+grep -F 'DHT bootstrap set' blocked/.config/pear/pear.log | grep -Fq 'port: 49740'
+jq -ec --arg active "$unavailable_bootstrap" --arg requested "$bootstrap" '
+  select(.tag == "error" and .data.code == "ERR_NETWORK_TIMEOUT")
+  | {step:"warm-sidecar-control", activeBootstrap:$active, requestedBootstrap:$requested, error:.data.code}
+' blocked-install.jsonl
+
+check_install replica "$work/installed-replica" "$work/install-replica.jsonl"
+pear_cli publisher sidecar shutdown > publisher-shutdown.log
+# The seed client may report IPC closure as the sidecar shuts down.
+wait "$publisher_seed" || true
+rm -r -- "$work/publisher" "$work/installed-replica"
+printf '%s\n' '{"step":"publisher-retired","publisherStoreRemoved":true,"replicaInstalledFilesRemoved":true}'
+
+pear_cli replica seed "$link" --no-tty --json > replica-seed.jsonl 2>&1 &
+wait_for_log replica-seed.jsonl '"tag":"announced"'
+printf '%s\n' '{"step":"retained-replica-announced"}'
+check_install fresh "$work/installed-fresh" "$work/install-fresh.jsonl"
+jq -Rn '[inputs | split("  ") | {key:.[1], value:.[0]}] | from_entries | {step:"result", cleanInstalls:2, originalPublisherRemoved:true, fileSha256:.}' \
+  < "$work/expected.sha256"
