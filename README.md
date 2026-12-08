@@ -1,9 +1,5 @@
 # Digital Commonwealth
 
-Most online communities live at the mercy of whoever owns the server, the company, the domain name or the founding admin account. One buyout, policy change, government order or missing founder can lock everyone out or expose years of private conversation.
-
-The Digital Commonwealth is an invitation-only community and builder network built so nobody owns it and nobody can shut it down. Members hold their own identities, private correspondence stays private and independent members run the network together. It is noncommercial, nonpartisan and grounded in free speech, freedom of conscience, voluntary cooperation and fair due process, with equal protection for members who disagree with the founders.
-
 ## Abstract (TL;DR)
 
 - **Mission and institutional design:** The Digital Commonwealth is an invitation-only, noncommercial, nonpartisan community and indie builder network grounded in classical liberal principles ([01 — Foundation](docs/digital-commonwealth-foundation.md)). The community can run without any single country, government, corporation, cloud host, domain registry, administrator or founder, and none of them can capture or shut it down ([04 — Threat Model](docs/digital-commonwealth-threat-model.md)).
