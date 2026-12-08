@@ -1,0 +1,36 @@
+#cloud-config
+package_update: true
+packages:
+  - git
+  - ca-certificates
+  - curl
+
+runcmd:
+  - |
+    set -euo pipefail
+    if ! command -v node >/dev/null 2>&1 || ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 26 ? 0 : 1)'; then
+      curl -fsSL https://deb.nodesource.com/setup_26.x | bash -
+      apt-get install -y nodejs
+    fi
+    if [ ! -d /opt/digital-commonwealth/.git ]; then
+      git clone --depth 1 https://github.com/a-schaefers/digital-commonwealth.git /opt/digital-commonwealth
+    fi
+    mkdir -p /etc/commonwealth
+    if [ ! -f /etc/commonwealth/operator.env ]; then
+      DETECTED_IPV4="$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") {print $(i+1); exit}}')"
+      BIND_HOST="${DETECTED_IPV4:-127.0.0.1}"
+      cat > /etc/commonwealth/operator.env <<EOF
+    CW_OPERATOR_ID=$(hostname -s)
+    CW_COMMONWEALTH_ID=digital-commonwealth
+    CW_BIND_HOST=${BIND_HOST}
+    CW_ADVERTISE_HOST=${BIND_HOST}
+    CW_UDP_PORT=49737
+    CW_PEER_BOOTSTRAPS=
+    CW_DATA_DIR=/var/lib/commonwealth
+    EOF
+      chmod 0600 /etc/commonwealth/operator.env
+    fi
+    if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
+      ufw allow 49737/udp
+    fi
+    bash /opt/digital-commonwealth/scripts/bootstrap-operator.sh

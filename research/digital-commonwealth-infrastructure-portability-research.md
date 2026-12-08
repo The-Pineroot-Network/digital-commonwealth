@@ -1,183 +1,204 @@
 # 11 — Infrastructure Portability, Simplicity and Deployment Architecture Research
 
-**Status:** Comparative infrastructure study following [07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) (`Pear 3.8.0` and `Hypercore 11.41.2` primary substrate, ratified 2026-12-07). It also builds on [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) (core recovery monorepo, `scripts/run-shard.sh` seven-shard CI and replaceable GitHub plus Cloudflare bootstrap layer). Recommendations in Section 8 are proposed refinements for founder review and do not alter enacted ADR decisions. Long-term multi-operator hosting diversity, legal structure and permanent member service commitments remain open; no exclusive hosting provider, legal structure or permanent member application has been selected.
+**Status:** This comparative infrastructure study follows [07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) (`Pear 3.8.0` and `Hypercore 11.41.2`, ratified 2026-12-07). [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) enacted the core recovery monorepo, `README.md` front page, `scripts/run-shard.sh` CI shards and `terraform/github.tf` repository rulesets. [12 — ADR 0003](../adr/0003-host-network-linux-operators-and-serverless-removal.md) removes the Cloudflare serverless tier of `10 — ADR 0002` and enacts host-network Linux operator packaging around NixOS as the primary operator platform plus a zero-Docker `systemd` escape hatch. Specific hosting providers and initial node topologies evaluated in Sections 6 and 7 remain comparative proposals for founder review. Long-term multi-operator hosting diversity, legal structure and permanent member service commitments remain open. No exclusive hosting provider, legal structure or permanent member application has been selected.
 
-**Companion documents:** [README](../README.md) · [01 — Philosophical and Technical Foundation](../docs/digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](../docs/digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](../docs/digital-commonwealth-threat-model.md) · [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) · [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) · [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) · [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) · [Next Steps and Development Roadmap](digital-commonwealth-next-steps.md)
+**Companion documents:** [README](../README.md) · [01 — Philosophical and Technical Foundation](../docs/digital-commonwealth-foundation.md) · [02 — Platform and Launch Requirements](../docs/digital-commonwealth-platform-requirements.md) · [04 — Threat Model and Architectural Invariants](../docs/digital-commonwealth-threat-model.md) · [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) · [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) · [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) · [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) · [12 — Host-Network Linux Operator Packaging and Serverless Tier Removal Decision Record](../adr/0003-host-network-linux-operators-and-serverless-removal.md) · [Operator Deployment Guide](../deploy/README.md) · [Next Steps and Development Roadmap](digital-commonwealth-next-steps.md)
+
+---
+
+## Part I: OS and stack management architecture
 
 ## 1. Purpose and the six evaluation criteria
 
-[10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) adopted GitHub and Cloudflare (`Workers`, `D1` and `R2`) as a `$0` to `$5` bootstrap layer alongside the core JavaScript substrate in `commonwealth/`. That decision raised an immediate architectural question for founding operators. Does serverless edge infrastructure lock the Digital Commonwealth into proprietary provider bindings? Or does it pair well with portable commodity Linux hosts?
+This study resolves two engineering questions for Digital Commonwealth operator deployments on `Pear 3.8.0` and `Hypercore 11.41.2`. First, it determines which Linux OS and deployment stack runs persistent peer nodes with the highest reproducibility and lowest maintenance friction. Second, it evaluates US, North American and budget bare-metal hosts for NixOS operators serving an initial US member base.
 
-This study evaluates five deployment architectures against the actual wire requirements of `Pear 3.8.0` and `Hypercore 11.41.2`. It tests whether Kubernetes, managed container PaaS platforms or plain Linux hosts offer better long-term portability for a 3-to-6-operator federation. Six concrete criteria govern the comparison:
+Six concrete criteria govern both evaluations across volunteer and founder-operated nodes:
 
-1. **Actual protocol need:** Matching real network socket requirements, including raw UDP hole-punching and stateless HTTP caching, without inventing enterprise scale problems.
-2. **Stack simplicity:** Keeping line counts, daemon counts and operational work small enough for volunteer human administrators under [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) Test 01.
-3. **Portability and pivot speed:** Measuring the time and code changes needed to leave a hostile, broken or repriced provider within a `<15`-minute target.
-4. **Doing it right the first time:** Avoiding subtle protocol bugs such as SNAT UDP port remapping and eliminating throwaway prototypes that require emergency rewrites.
-5. **Verified cost:** Comparing primary-source monthly pricing across `$0` bootstrap, `1,000`-member steady state and high-bandwidth spikes up to `10,000` members.
-6. **Sovereignty, blast radius and operational resilience:** Evaluating denial-of-wallet exposure, single-account suspension blast radius, multi-ASN routing diversity, rootless host isolation and offline laptop developer parity.
+1. **Wire-level protocol need:** Un-SNATted raw bidirectional UDP sockets (`libudx` hole-punching), persistent ~`50 MB` daemon memory and local `Hypercore` log storage.
+2. **Stack simplicity:** Fewest moving parts, protocols and runtimes for volunteer operators under [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) Test 01.
+3. **Portability and `<5`-minute pivot speed:** Moving an operator node across unrelated hosts or home hardware with zero code changes and zero vendor API bindings.
+4. **Doing it right the first time:** Preserving kernel UDP source ports and deterministic machine state from day one without shims built for HTTP web apps.
+5. **Verified cost:** Primary-source `$0` to `$6/month` entry economics (or `$10` to `$25/month` dedicated servers) across home hardware and independent Autonomous System Number (ASN) hosts.
+6. **Operational resilience:** Hard billing ceilings against denial-of-wallet floods, multi-account jurisdictional diversity, BGP and ASN independence and `<5`-second offline laptop parity.
 
-## 2. Criterion 1: What the Digital Commonwealth actually needs on the wire
+## 2. Gate 0: Raw UDP and persistent process eligibility
 
-The ratified architecture separates peer-to-peer transport from optional public HTTP indexing. Treating both functions as one cloud deployment unit causes unnecessary complexity and vendor lock-in.
+Round 2 eliminated non-free software at a hard licensing gate before comparing technical scores. Deployment platforms face an equivalent eligibility gate called **Gate 0** before entering contention. *Can the platform run a persistent ~`50 MB` process binding un-SNATted raw inbound and outbound UDP sockets with predictable source-port preservation?*
+
+Five popular cloud patterns fail Gate 0 and leave contention before scoring begins:
+
+| Eliminated cloud pattern | Raw UDP ingress and egress behavior | Control-plane overhead and cost | Gate 0 verdict |
+|---|---|---|---|
+| Cloudflare `Workers`, `D1` and `R2` (`cloudflare:sockets`) | Outbound TCP inside requests only; forbids global DHT sockets; raw UDP requires Enterprise `Spectrum` | `$0` to `$5/mo` for HTTP only; Enterprise UDP contract out of reach | Eliminated |
+| Google Cloud Run and AWS Lambda | Managed proxies terminate HTTP, HTTPS and gRPC (`PORT=8080` on Cloud Run); raw inbound UDP drops | Per-request billing with zero persistent UDP socket support | Eliminated |
+| Managed Kubernetes (`AWS EKS`, `GCP GKE`, `DOKS`) | Default `kube-proxy` and CNI overlays apply Source NAT to UDP ports unless bypassed with `hostNetwork: true` | `$0.10/hr` (`~$73/mo` per cluster or `~$219/mo` for 3 operators) before worker VMs | Eliminated |
+| Self-hosted Kubernetes (`k3s`) | Default CNI and `kube-proxy` remap UDP source ports unless bypassed with `hostNetwork: true` | `500 MB` to `1.6 GB` idle control-plane RAM to supervise one `50 MB` daemon | Eliminated |
+| Anycast MicroVM PaaS (`Fly.io`) | Requires paid dedicated IPv4 (`$2/mo`), binds to `fly-global-services` instead of `0.0.0.0` and traverses Anycast proxies | `$2/mo` IPv4 surcharge plus `$0.02` to `$0.12/GB` metered bandwidth | Eliminated |
+
+HTTP serverless runtimes fail Gate 0 on transport mechanics alone. Cloudflare `Workers` restricts `connect()` to outbound TCP inside active requests and excludes raw UDP outside Enterprise `Cloudflare Spectrum` agreements. Google Cloud Run and AWS Lambda terminate HTTP or gRPC at managed edge proxies and drop raw inbound UDP datagrams.
+
+Kubernetes (`EKS`, `GKE`, `DOKS` and `k3s`) fails Gate 0 through UDP Source NAT and fixed overhead. Default `kube-proxy` iptables or IPVS rules rewrite outbound UDP source ports and break `libudx` hole-punching unless pods set `hostNetwork: true`. Bypassing Kubernetes networking removes its core abstraction while keeping a `~$73/month` `EKS` or `GKE` cluster fee (`~$219/month` across three operators) or `500 MB` to `1.6 GB` of `k3s` RAM.
+
+Anycast MicroVM PaaS (`Fly.io`) fails Gate 0 because its UDP proxy breaks portable Linux sockets and flat-rate economics. Operators must pay `$2/month` for a dedicated IPv4 address, bind sockets to `fly-global-services` and pass traffic through Anycast middleboxes. Metered egress (`$0.02` to `$0.12/GB`) also exposes noncommercial operators to uncapped bandwidth invoices.
+
+## 3. Why serverless "Plane 2" was retired
+
+An earlier architecture paired Linux P2P hosts ("Plane 1") with a Cloudflare `Workers`, `D1` and `R2` HTTP tier ("Plane 2") plus a `standalone.js` shim. That dual-plane layout failed Criteria 1 and 2 once Gate 0 proved every operator already runs a persistent Linux host for raw UDP. Once three Linux UDP nodes exist, every capability assigned to "Plane 2" already works inside `commonwealth/`:
+
+1. **Database and package manifests:** `GitExchangeService` in [git_exchange.js](../commonwealth/services/git_exchange.js) replicates SHA-256 and Ed25519 signed `git bundle` and `pear://` manifests inside `Hypercore` feeds. Adding `D1` SQLite introduces a centralized database that cannot speak `Hyperswarm`.
+2. **Offline encrypted store-and-forward:** `BlindMirrorStore` in [mesh_node.js](../commonwealth/packages/mesh/mesh_node.js) stores opaque `X25519` and `ChaCha20-Poly1305` ciphertext over `Hyperswarm` across surviving operators. Adding `R2` and an HTTP `PUT` worker forces member clients to maintain two separate network stacks.
+3. **Bootstrap discovery:** Single-use `cw-invite:v0:` tokens embed numeric `ip:port` bootstrap sockets and public keys directly. A signed `ContactBundle` (`~400 bytes` of JSON) fits straight inside the Git repository without running serverless compute.
+4. **Transfer bandwidth:** Entry Linux VPS plans on OVHcloud (`500 Mbps` unmetered) and Hetzner absorb hundreds of thousands of peer syncs monthly over `Hyperswarm`. Members fetch updates straight from peer operators with zero per-request cloud egress fees.
 
 ```mermaid
 flowchart TD
-    M["Member Devices (Pear 3.8.0 / Bare 1.40.0 / cw CLI)"]
-    M -->|"Raw UDP + Noise TCP (libudx hole-punching)"| P1
-    M -->|"Optional HTTPS cache (GET /v0/contacts, /v0/manifests)"| P2
-    subgraph P1["Plane 1: Required Stateful P2P and Raw UDP Mesh (commonwealth/)"]
-        DHT["hyperdht --bootstrap (UDP port-preserving)"]
-        RL["Zero-knowledge Noise blind-relay (mobile CGNAT)"]
-        HC["Hyperswarm + Hypercore append-only replicas (~50 MB RAM)"]
+    M["Members and Builders (Pear 3.8.0 / Bare / cw CLI)"]
+    M <-->|"Raw UDP libudx hole-punching and Hyperswarm Noise"| O1
+    M <-->|"Raw UDP libudx hole-punching and Hyperswarm Noise"| O2
+    M <-->|"Raw UDP libudx hole-punching and Hyperswarm Noise"| O3
+    subgraph O1["Operator 1 (Independent ASN VPS or Home Workstation)"]
+        P1["BootstrapNode + OperatorMeshNode + BlindMirrorStore (NixOS systemd)"]
     end
-    subgraph P2["Plane 2: Optional Stateless HTTP Discovery and Ciphertext Offload"]
-        CF["Cloudflare Worker + D1 + R2 (edge/discovery-worker/src/worker.js)"]
-        ST["Standalone Node 26 node:http + node:sqlite fallback (proposed standalone.js)"]
+    subgraph O2["Operator 2 (Independent ASN VPS or Home Workstation)"]
+        P2["BootstrapNode + OperatorMeshNode + BlindMirrorStore (NixOS systemd)"]
     end
-    P1 -.->|"Publishes signed numeric ContactBundle and encrypted blobs"| P2
+    subgraph O3["Operator 3 (Independent ASN VPS or Home Workstation)"]
+        P3["BootstrapNode + OperatorMeshNode + BlindMirrorStore (NixOS systemd)"]
+    end
+    O1 <-->|"Hypercore Replication and Blind Mirrors"| O2
+    O2 <-->|"Hypercore Replication and Blind Mirrors"| O3
+    O1 <-->|"Hypercore Replication and Blind Mirrors"| O3
 ```
 
-### Plane 1: Required stateful P2P and raw UDP mesh
+Collapsing the architecture into one UDP-native plane removes the `wrangler` toolchain, D1 SQL migrations, R2 bucket bindings and the `standalone.js` shim. Operators configure one Node runtime and one UDP port (`49737/udp`) instead of maintaining dual HTTP and P2P code paths.
 
-Core networking lives in `@commonwealth/mesh` and `@commonwealth/charter` inside [commonwealth/](../commonwealth/README.md). Operator nodes run `hyperdht --bootstrap` (`hyperdht 6.37.0`), `Hyperswarm` Noise streams (`hyperswarm 4.17.2`), `libudx` bidirectional UDP hole-punching, zero-knowledge Noise `blind-relay` forwarders for symmetric mobile CGNAT and append-only `Hypercore` stores (`hypercore 11.41.2`). A complete node occupies roughly `50 MB` of resident RAM.
+## 4. Post-Gate-0 Linux stack contenders: detailed pros and cons tables
 
-Plane 1 requires raw inbound and outbound UDP sockets with strict source-port preservation across at least three independent operators on distinct Autonomous System Numbers (ASNs). Hole-punching fails when an intermediary firewall or proxy rewrites ephemeral UDP source ports. HTTP-only and TCP-only serverless runtimes cannot execute Plane 1 at all:
+Four Linux provisioning and runtime stacks pass Gate 0 because each runs on a real Linux kernel with untouched UDP ports. Each contender receives an objective Pros and Cons evaluation below so outside engineers can inspect every engineering trade-off directly.
 
-- **Cloudflare Workers (`cloudflare:sockets`):** The `connect()` API opens outbound TCP sockets only inside an active request handler. Workers forbid persistent global-scope sockets across requests and restrict arbitrary raw UDP ingress to Enterprise `Cloudflare Spectrum` contracts.
-- **Google Cloud Run and AWS Lambda:** Both platforms terminate TLS and HTTP at a managed ingress proxy (`PORT=8080` HTTP/1.1, HTTP/2 or gRPC on Cloud Run). Neither runtime exposes raw inbound UDP sockets to application containers.
+### Contender 1: Declarative NixOS (`flake.nix`, `disko`, `nixos-anywhere` and custom ISOs)
 
-### Plane 2: Optional stateless HTTP discovery and ciphertext offload
+Declarative NixOS models the entire operator machine in [flake.nix](../flake.nix), [module.nix](../nix/module.nix), [package.nix](../nix/package.nix) and [disko.nix](../nix/disko.nix). One pinned flake builds both bootable custom ISOs and remote SSH deployments over `nixos-anywhere`.
 
-Optional edge discovery lives in [edge/discovery-worker/](../edge/discovery-worker/README.md). The worker exposes `/health`, `/v0/contacts`, `/v0/manifests`, `/v0/blind-mirrors` and `/v0/blind-mirrors/:envelopeId` to cache signed DNS-free `ContactBundle` JSON records, SHA-256 plus Ed25519 release manifests and opaque `x25519-chacha20-poly1305` blind-mirror blobs. It enforces `X-Robots-Tag: noindex, noai, noimageai`, `Cache-Control: no-store` and a regex guard that rejects private key material with HTTP `400`.
+| Pros of NixOS | Cons and operational gotchas of NixOS |
+|---|---|
+| **Whole-machine functional closure:** Bootloader, GPT partitions ([disko.nix](../nix/disko.nix)), `nftables` `49737/udp` rules and `net.core.rmem_max = 7500000` live in one pure expression. That closure also pins SSH keys, the `systemd` unit ([module.nix](../nix/module.nix)) and the Node package ([package.nix](../nix/package.nix)). | **ELF C++ linking on Holepunch native addons:** `readelf -d` inspection of our six locked prebuilds (`udx-native 1.22.3`, `sodium-native 5.2.2`, `rocksdb-native 3.21.0`, `quickbit-native 2.4.9`, `simdle-native 1.3.10` and `fs-native-extensions 1.6.0`) confirms zero install-time download scripts. Yet running them on NixOS requires `libstdc++.so.6` and `libgcc_s.so.1` plus pruning bundled Android and musl `prebuilds/*` directories before `autoPatchelfHook` runs (solved in [package.nix](../nix/package.nix)). |
+| **Atomic boot generations and instant rollback:** Every `nixos-rebuild switch` creates an immutable system generation in the bootloader. Operators roll back a broken firewall or kernel change in seconds with zero half-upgraded packages. | **Memory overhead during `kexec` and on-box builds:** `nixos-anywhere` loads an in-memory installer requiring `>= 2 GB` RAM, so `512 MB` and `1 GB` micro-VMs hit OOM without a custom ISO. On-box `nixpkgs` evaluation needs `2` to `4 GB` RAM, so evaluating locally via `nixos-rebuild switch --target-host` keeps the running VPS at `~200` to `250 MB` resident RAM. |
+| **Zero Docker daemon or bridge NAT:** The `systemd` service binds raw `49737/udp` sockets straight to the kernel interface with zero container daemon, zero bridge NAT and zero `iptables` chain clobbering. | **World-readable `/nix/store`:** Files in `/nix/store` are readable by all local users, so private keys (`operator-identity.json`) must never enter Nix expressions. Generating keys at runtime inside mode `0700` `/var/lib/commonwealth` or loading `/run/agenix/...` via `environmentFile` keeps secrets out of the store. |
+| **Two independent deployment paths:** Operators boot a custom ISO (`nixosConfigurations.commonwealth-operator-iso`) on bare metal or ISO-capable VPS panels. Alternatively, `nixos-anywhere` (`kexec` plus `disko`) converts a stock Linux VPS over SSH into NixOS in ~3 minutes. | **Static IP gateway setup on non-DHCP hosts:** Providers using static network routing (OVH bare metal and BuyVM) lose connectivity after `kexec` reboot unless `networking.interfaces` and gateway routes are declared upfront. Operators capture static IPv4, prefix length and gateway values before launching `nixos-anywhere`. |
+| **Zero-hash npm lockfile reuse:** `importNpmLock` reads SRI SHA-512 hashes straight from [package-lock.json](../commonwealth/package-lock.json), removing manual `npmDepsHash` edits whenever JS dependencies update. | **Nix learning curve for unrelated co-stewards (`Test 01`):** A volunteer steward unfamiliar with Nix expressions faces friction during emergency fixes. Keeping an ~80-line plain `systemd` escape hatch ([bootstrap-operator.sh](../scripts/bootstrap-operator.sh)) prevents Nix from blocking non-Nix operators. |
 
-Plane 2 holds zero plaintext secrets. If Cloudflare Workers, D1 and R2 disappear together, existing members with a cached numeric `ContactBundle` continue peering directly over Plane 1 (`HyperDHT` and `Hyperswarm`).
+### Contender 2: Docker Compose and Podman OCI containers (`--network host`)
 
-## 3. Five candidate deployment architectures
+Container packaging bundles Node and locked Holepunch binaries in an OCI image run with `--network host` under Docker Compose or Podman Quadlet. On the surface it looks portable, yet in host-level P2P operations it introduces failure modes that NixOS eliminates.
 
-### Model A: Pure Cloudflare serverless (`Workers`, `D1` and `R2` alone)
+| Pros of Docker and OCI containers | Cons and production failure modes (why rejected) |
+|---|---|
+| **Familiar web-app CLI syntax:** Developers who already ship HTTP microservices know `docker compose` commands and image tags. | **Stops at the container boundary:** Host kernel UDP buffer sysctls, `ufw` or `nftables` firewalls, SSH keys, disk partitions and base `apt` packages still drift imperatively outside the image. |
+| **Userland library bundling:** An OCI image tarball ships identical Node and native C++ shared libraries inside the container filesystem. | **`dockerd` clobbers host firewalls:** Docker injects raw `iptables` `DOCKER` chains that routinely bypass `ufw` and `nftables` host policies and expose unintended sockets. |
+| | **Silent UDP hole-punching breakage:** Default container bridge networking (`docker0` and `slirp4netns`) silently Source-NATs outbound UDP packets and breaks `libudx` traversal unless `--network host` is enforced everywhere. |
+| | **Privileged daemon socket and UID drift:** `dockerd` listens on root socket `/var/run/docker.sock`, while rootless Docker and Podman `subuid` mapping routinely break `/var/lib/commonwealth` file ownership across image upgrades. |
 
-Model A runs only [edge/discovery-worker/src/worker.js](../edge/discovery-worker/src/worker.js) on Cloudflare's edge network. It handles Plane 2 HTTP discovery and ciphertext offload well, yet it cannot host Plane 1 `HyperDHT` bootstrap or `blind-relay` UDP daemons.
+### Contender 3: Plain Debian or Ubuntu with hardened `systemd` and `cloud-init`
 
-Cloudflare open-sourced its `workerd` runtime under `Apache-2.0`. R2 also speaks the standard S3 object API with `$0` egress fees. D1 exports standard SQLite data directly via `STRICT` tables in [0001_public_index.sql](../edge/discovery-worker/migrations/0001_public_index.sql). However, `worker.js` calls proprietary binding methods (`env.DB.prepare().bind()` for D1 and `env.BUNDLES.put()` or `env.BLIND_MIRRORS.put()` for R2), so running the code off Cloudflare requires a thin adapter.
+Running [operator_daemon.js](../commonwealth/cli/operator_daemon.js) straight under host `systemd` via [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) removes every container runtime and every Nix abstraction. It targets low-RAM micro-VMs, existing non-Nix Raspberry Pis and co-stewards who only know standard Linux shell administration.
 
-### Model B: Kubernetes (`AWS EKS`, `GCP GKE`, `DigitalOcean DOKS` or self-hosted `k3s`)
+| Pros of plain Linux and `systemd` | Cons of plain Linux and `systemd` |
+|---|---|
+| **Lowest possible RAM floor:** Eliminates container engines and Nix evaluation, running at `~120 MB` OS plus `~50 MB` daemon on `512 MB` to `1 GB` VMs or an existing Raspberry Pi without wiping its disk. | **Imperative host configuration drift:** Mutable `/etc` files, manual `ufw` edits and `apt upgrade` cycles diverge across nodes and across months of maintenance. |
+| **Native host inspection tools:** Standard `systemctl` and `journalctl` commands work identically across Debian, Ubuntu and Raspberry Pi OS. | **Distribution runtime variance:** Node `26.x` package sources and `libstdc++` versions differ across Debian, Ubuntu and ARM Linux releases. |
+| **Lowest barrier for `Test 01` co-stewards:** One ~80-line shell script ([bootstrap-operator.sh](../scripts/bootstrap-operator.sh)) or `cloud-init` user-data file lets any Linux administrator recover a node in under five minutes. | **No atomic OS generation rollback:** A mistyped firewall rule, broken sysctl or failed kernel update can cut off SSH with zero automatic previous boot generation. |
 
-Kubernetes provides portable YAML manifests across large cloud providers for stateless HTTP microservice fleets. For a 3-to-6-operator peer-to-peer federation, Kubernetes introduces severe protocol friction, fixed cost overhead and human operational drag:
+### Contender 4: Multi-provider VM Terraform versus NixOS machine management
 
-- **UDP SNAT breakage:** Default `kube-proxy` iptables or IPVS rules and CNI overlay networks apply node-level Source NAT to pod traffic. That translation remaps outbound UDP source ports and silently breaks `libudx` and STUN hole-punching unless pods set `hostNetwork: true` and `externalTrafficPolicy: Local`, bypassing Kubernetes service networking altogether.
-- **Control-plane cost and RAM tax:** Managed `EKS` and `GKE` charge `$0.10/hour` (`~$73/month`) per cluster before provisioning worker VMs. `GKE` credits one zonal cluster per billing account, yet three independent operators need three separate accounts and clusters. Self-hosted `k3s` carries zero software fee. However, its server control plane consumes `500 MB` to `800 MB` of idle RAM (`1.4 GB` to `1.6 GB` with default agents and Traefik) before starting a `50 MB` P2P process.
-- **Volunteer SRE centralization (`Test 01`):** Maintaining cluster upgrades, CNI plugins, ingress controllers and storage CSI drivers drives away ordinary volunteer operators. Administration centralizes around the one contributor who debugs Kubernetes control planes.
+Repository governance in [github.tf](../terraform/github.tf) uses Terraform appropriately because GitHub exposes one repository control plane. Using Terraform to provision operator virtual machines across unrelated VPS clouds creates vendor lock-in without solving OS management.
 
-### Model C: Managed MicroVM and container PaaS (`Fly.io` or `Google Cloud Run`)
+| Pros of VM-level Terraform | Cons of VM-level Terraform |
+|---|---|
+| **Single-control-plane governance:** Enforces `main` branch protection rulesets, secret scanning and push protection cleanly inside [github.tf](../terraform/github.tf). | **Zero HCL portability across VPS vendors:** Provider resource blocks (`hcloud_server`, `vultr_instance` and `digitalocean_droplet`) share no common schema and cannot migrate across providers. |
+| **Automatable cloud API allocation:** Useful only when an operator wants scripted cloud DNS or floating IP creation on one specific vendor API. | **Excludes physical bare metal and home hardware:** Residential mini-PCs, extra workstations and low-cost dedicated servers without cloud APIs have zero Terraform VM providers. |
+| | **Secret `.tfstate` operational hazard:** State files accumulate host secrets that demand encrypted remote state storage, while NixOS owns 100% of machine state directly. |
 
-Managed container PaaS tools reduce OS patching compared to Kubernetes, yet each imposes sharp transport limits on Plane 1. Google Cloud Run accepts HTTP and gRPC traffic only and drops raw inbound UDP packets.
+## 5. Stack comparison matrix and enacted recommendation (`12 — ADR 0003`)
 
-`Fly.io` supports raw UDP on Firecracker MicroVMs, but its edge routing model imposes four platform-specific constraints:
+The matrix below scores all four Gate 0 survivors across the six evaluation criteria from Section 1:
 
-1. **Dedicated IPv4 surcharge:** UDP is unsupported on shared IPv4 or public IPv6 addresses, forcing each app to pay `$2/month` for a dedicated IPv4 address.
-2. **Non-portable bind address:** Application sockets must bind strictly to Fly's internal `fly-global-services` address instead of `0.0.0.0`, because standard wildcard binds break return packet source IP matching.
-3. **Anycast middlebox traversal:** Outbound UDP packets traverse Fly's Anycast edge proxies, complicating symmetric P2P hole-punching paths.
-4. **Metered bandwidth:** Outbound data transfer is billed per gigabyte (`$0.02/GB` in North America and Europe, rising to `$0.12/GB` in Asia-Pacific and Africa).
+| Criterion | Contender 1: Declarative NixOS (`flake.nix` and `nixos-anywhere`) | Contender 2: Docker and Podman OCI (`--network host`) | Contender 3: Plain Debian/Ubuntu `systemd` + `cloud-init` | Contender 4: Multi-provider VM Terraform |
+|---|---|---|---|---|
+| 1. Wire-level UDP fidelity | Yes (direct kernel sockets and declarative `net.core.rmem_max`) | Caveat (breaks silently unless `--network host` is enforced) | Yes (direct kernel sockets) | Yes (underlying Linux VM only) |
+| 2. Stack simplicity (`Test 01`) | High for Nix operators (one flake); mitigated by escape hatch | Medium (container daemon plus separate host firewall and sysctl config) | Highest (zero container engine; `node` and `systemd`) | Low (per-vendor HCL plus separate OS config) |
+| 3. Portability and `<5`-min pivot | Highest (custom ISO or `nixos-anywhere` across any x86/ARM Linux) | High for app userland; low for host firewall and disk setup | High (`cloud-init` and POSIX script across Debian/Ubuntu) | Low (vendor-locked schemas; excludes home hardware) |
+| 4. Right-first-time fidelity | Highest (atomic generations, `nftables`, `disko` and `importNpmLock`) | Low (`dockerd` `iptables` clobbering and UID ownership drift) | Medium (mutable `/etc` and manual `apt` drift) | Low (duplicates config per cloud API) |
+| 5. Monthly cost (`3` operators) | `$0` to `$18/mo` (`>= 2 GB` RAM for `kexec` or custom ISO on smaller nodes) | `$0` to `$18/mo` | `$0` to `$18/mo` (boots even on `512 MB` VMs) | `$0` to `$18/mo` (excludes home hardware) |
+| 6. Resilience and offline parity | Highest (local `nix build` VM tests plus offline `operator_daemon.js`) | Medium (daemon runtime overhead locally) | High (direct local `operator_daemon.js`) | Medium (central `.tfstate` hazard) |
+| **Verdict** | **Enacted primary operator platform** | **Rejected** | **Enacted zero-Docker escape hatch** | **Rejected for VMs (`github.tf` only)** |
 
-### Model D: Pure commodity Linux VPS plus OCI containers or `systemd`
+Under [12 — ADR 0003](../adr/0003-host-network-linux-operators-and-serverless-removal.md), **NixOS is the primary operator platform**, packaged in [flake.nix](../flake.nix), [module.nix](../nix/module.nix), [package.nix](../nix/package.nix) and [disko.nix](../nix/disko.nix). Docker and Podman OCI containers are excluded completely because host-firewall clobbering, bridge SNAT hazards, root daemon sockets and UID mapping bugs add failure modes with zero protocol benefit.
 
-In Model D, independent operators rent `$4` to `$6/month` Linux VMs across unrelated providers or run `$0/month` home Raspberry Pi or mini-PC nodes. Each host runs Plane 1 (`hyperdht`, `blind-relay`, `Hyperswarm` replicas) alongside a local Plane 2 HTTP server backed by SQLite and local disk.
+Plain `systemd` stays as an explicit zero-Docker escape hatch via [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) and [Operator Deployment Guide](../deploy/README.md). Non-Nix co-stewards under `Test 01`, `512 MB` to `1 GB` micro-VMs and existing Raspberry Pis can run the exact same [operator_daemon.js](../commonwealth/cli/operator_daemon.js) process without rewriting their host OS.
 
-Native host networking (`--network host` or `Network=host`) gives the Linux kernel direct control of UDP source ports with zero NAT middleboxes. Model D achieves maximum provider independence, though running Plane 2 directly on operator VMs brings two operational trade-offs. Operators must terminate public HTTPS and absorb HTTP flood traffic directly on their VPS IPs. Large `pear://` or `git bundle` downloads also consume VPS monthly transfer quotas.
+---
 
-### Model E: Dual-plane hybrid (native Linux P2P nodes plus dual-target Fetch edge)
+## Part II: US, North American and budget bare-metal hosting provider evaluation for NixOS
 
-Model E keeps Plane 1 on three or more independent Linux VPS or home hosts running a single OCI container or `systemd` unit with `Network=host`. Plane 2 remains one standard Web `fetch(request, env)` worker (`edge/discovery-worker/src/worker.js`) paired with a ~`75`-line zero-dependency Node 26 `standalone.js` adapter (`node:http`, `node:sqlite` and local filesystem storage).
+## 6. US, North American and budget bare-metal provider evaluation for NixOS
 
-During normal operation, Cloudflare Free or `$5` absorbs public HTTPS discovery traffic, DDoS floods and `$0`-egress R2 bundle downloads at `$0/month`. Meanwhile, every operator container bundles and CI-tests `standalone.js` against the exact same `worker.js` routes and `0001_public_index.sql` schema. Dropping Cloudflare requires updating one `ContactBundle` URL and zero code edits.
+Evaluating hosting providers for an initial community concentrated in the United States shifts focus toward North American latency, NixOS installation friction, RAM headroom and bandwidth overage billing traps. Prices below reflect verified public list pricing at evaluation time and remain comparative proposals for founder review.
 
-## 4. Criteria 2, 3 and 4: Simplicity, portability and doing it right the first time
+### The US bandwidth overage divide and NixOS RAM floor
 
-### Why untested portability is fake portability
+Running `nixos-anywhere` (`kexec` plus `disko`) comfortably requires `>= 2 GB` RAM (`4 GB` preferred for headroom), while running the live NixOS node uses `~200` to `250 MB` resident RAM. Mainstream US developer clouds (`DigitalOcean`, `Linode / Akamai` and `Vultr`) charge `$20` to `$24/month` for `4 GB` RAM VMs and bill **`$10.00/TB` (`$0.01/GB`)** for bandwidth overages past `4 TB`.
 
-Shipping SQLite DDL in `migrations/0001_public_index.sql` makes D1 data exportable, yet `worker.js` still calls Cloudflare-specific `env.DB` and `env.BUNDLES` bindings. Claiming portability without an executable fallback forces an emergency rewrite during an actual provider suspension. Testing `worker.js` against both mocked Cloudflare bindings and a live `node:http` plus `node:sqlite` standalone adapter in CI turns provider exit into a configuration change.
+Alternative US and Canadian VPS providers break both the `$20/month` price floor and the `$10/TB` overage penalty:
 
-### Why host networking is doing P2P right the first time
+1. **Hetzner Cloud US (`Ashburn, VA` and `Hillsboro, OR`):** Prices `4 GB` RAM (`CPX21`/`CPX22` x86) around `~$6.00` to `$10.50/month` (`~€5.49` in EU) with **`€1.00/TB` (`~$1.10/TB`)** overages, which is `10x` cheaper than mainstream US clouds. Hetzner Cloud also mounts a built-in official NixOS ISO inside the web console, though US plans include `1 TB` to `2 TB` outbound transfer instead of the `20 TB` EU quota.
+2. **OVHcloud US (`Vint Hill, VA` and `Hillsboro, OR`):** Offers `VPS-1` (`4 GB` RAM, `40 GB` NVMe) at `~$4.54` to `$5.35/month` with **unmetered `500 Mbps` traffic**, capping monthly exposure against denial-of-wallet sync floods. Operators convert the stock Debian or Ubuntu image over SSH using `nixos-anywhere` with zero extra vendor fees.
+3. **BuyVM (`Las Vegas, NV`, `New York, NY` and `Miami, FL`):** Provides AMD Ryzen KVM slices (`$7/month` `2 GB`, `$15/month` `4 GB`) with **unmetered `1 Gbps` US bandwidth** and custom ISO uploads (`commonwealth-operator-iso`). Static IPv4 routing requires explicit `networking.interfaces` and gateway rules before rebooting.
+4. **Netcup US (`Manassas, VA`):** Offers `8 GB` RAM and `256 GB` NVMe on `VPS 1000` (`~$13` to `$17/month`) or dedicated-core AMD EPYC `RS 1000` (`~$18` to `$23/month`, contract-dependent) with custom DVD ISO upload support.
 
-Default container bridge networks (`docker0` or rootless `slirp4netns`) rewrite outbound UDP source ports under load or port collision. When `hyperdht` binds behind bridge NAT or Kubernetes `kube-proxy` SNAT, remote peers observe stale or mismatched ports and fail hole-punching on home Wi-Fi or mobile hotspots. Binding Plane 1 with `--network host` (or Quadlet `Network=host`) preserves kernel socket mappings on day one and prevents silent NAT degradation.
+### Budget bare-metal dedicated servers (`$11` to `$40/month`)
 
-### Docker Compose versus rootless Podman Quadlet and `systemd`
+Physical dedicated servers remove noisy-neighbor CPU steal and hypervisor inspection while offering `8 GB` to `64 GB` ECC RAM for Nix evaluation:
 
-Every Linux deployment option can share one small OCI `Dockerfile`, while letting each operator pick their preferred supervisor:
+1. **OVH Eco / Kimsufi (`Beauharnois, Quebec`, `~15 ms` to US East and Midwest):** Costs `$11` to `$20/month` (plus a 1-month setup fee unless waived on annual billing). Each server provides `8` to `32 GB` physical ECC RAM, SSD or HDD storage and **unmetered `100 Mbps` to `1 Gbps`** traffic. Operators install via OVH Rescue Mode plus `nixos-anywhere` with explicit static IPv4 gateway declarations.
+2. **Nocix / Wholesale Internet (`Kansas City, MO`, central US):** Costs `$20` to `$25/month` for physical Xeon or Core i5 bare metal (`16 GB` RAM and generous or unmetered `1 Gbps` transfer) with central US routing. Older single-disk hardware raises drive failure risk and requires automated off-site encrypted backups.
+3. **Hetzner Server Auction (`Germany` and `Finland` only):** Offers `~€30` to `€40/month` for `64 GB` RAM, dual-NVMe RAID1 and `20 TB`+ included traffic (`€1/TB` overage). Hetzner runs no US auction bare metal (`~85` to `110 ms` RTT to US East), so auction machines suit a future European co-steward jurisdiction instead of initial low-latency US nodes.
 
-| Host supervisor | Daemon and root footprint | Networking mode for Plane 1 | Operational fit for volunteer operators |
-|---|---|---|---|
-| `docker compose` | Root `dockerd` daemon; `/var/run/docker.sock` grants root | `network_mode: host` | Familiar one-file workflow; fastest start on rented VPS |
-| Podman Quadlet (`systemd`) | Daemonless fork-exec under unprivileged UID | `Network=host` in `~/.config/containers/systemd/*.container` | Strongest host isolation; native `systemctl` and `journalctl` logs |
-| Native `systemd` unit | Zero container runtime (`node` or `bare` binary only) | Native host sockets | Lowest RAM overhead (`~50 MB` total); suited to `1 GB` VPS or Pi |
+### NixOS VPS and bare-metal provider decision table
 
-Shipping one OCI image supports `docker compose`, Podman Quadlet and even `k3s` if an institutional operator insists on Kubernetes later. Keeping the core substrate inside one single-process `Node` or `Bare` entry point keeps stack complexity low across all three supervisors.
+| Provider and tier | US or NA regions | RAM and CPU | Disk | Data plan and overage | Monthly cost | NixOS install method | Primary pros and cons |
+|---|---|---|---|---|---|---|---|
+| **Hetzner Cloud US** (`CPX21` / `CPX22`) | Ashburn, VA; Hillsboro, OR | `4 GB` RAM, `2` to `3` shared vCPU | `40` to `80 GB` NVMe | `1` to `2 TB` outbound; **`€1.00/TB`** (`~$1.10/TB`) overage | `~$6.00` to `$10.50/mo` | Built-in official NixOS ISO or `nixos-anywhere` | **Pro:** Official NixOS ISO, `10x` cheaper overages, East + West US. **Con:** Lower US transfer cap (`1`–`2 TB`) than EU (`20 TB`). |
+| **OVHcloud US** (`VPS-1`) | Vint Hill, VA; Hillsboro, OR | `4 GB` RAM, `2` to `4` vCores | `40 GB` NVMe | **Unmetered `500 Mbps`** | `~$4.54` to `$5.35/mo` | `nixos-anywhere` (`kexec` + `disko`) over SSH | **Pro:** Lowest price for `4 GB` RAM + unmetered traffic. **Con:** No custom ISO upload; verify static/DHCP route during `kexec`. |
+| **BuyVM** (`KVM Slice`) | Las Vegas, NV; New York, NY; Miami, FL | `2 GB` (`$7`) or `4 GB` (`$15`) Ryzen | `40` to `80 GB` NVMe | **Unmetered `1 Gbps`** | `$7.00` to `$15.00/mo` | Custom ISO upload (`commonwealth-operator-iso`) | **Pro:** Custom ISO upload, unmetered `1 Gbps`, fast Ryzen cores, privacy-friendly billing. **Con:** Static IPv4 gateway config required; frequent stock sellouts. |
+| **Netcup US** (`VPS 1000` / `RS 1000`) | Manassas, VA | `8 GB` RAM (`VPS 1000` or EPYC `RS 1000`) | `256 GB` NVMe | `80 TB` / generous `1`–`2.5 Gbps` cap | `~$13.00` to `$23.00/mo` | Custom DVD ISO upload or `nixos-anywhere` | **Pro:** `8 GB` RAM + `256 GB` NVMe headroom, custom ISO support. **Con:** Contract cancellation windows and strict billing verification. |
+| **Vultr US** (`Regular` / `High Freq`) | `10+` US cities | `2 GB` (`$10`–`$12`) or `4 GB` (`$20`–`$24`) | `55` to `80 GB` NVMe | `2` to `3 TB`; **`$10.00/TB`** overage | `$10.00` to `$24.00/mo` | Custom ISO upload or `nixos-anywhere` | **Pro:** Wide US city coverage and easy custom ISO upload. **Con:** `$20`–`$24/mo` at `4 GB` RAM plus `$10/TB` overage penalty. |
+| **Linode / Akamai US** | Newark, Atlanta, Dallas, Chicago, Fremont | `4 GB` RAM, `2` shared vCPU | `80 GB` SSD | `4 TB`; **`$10.00/TB`** overage | `$24.00/mo` | `nixos-anywhere` or custom Finnix disk image | **Pro:** Mature US network and wide region spread. **Con:** `4x` costlier than OVH/Hetzner for `4 GB` RAM plus `$10/TB` overages. |
+| **DigitalOcean US** (`Basic Droplet`) | New York, San Francisco, Atlanta | `4 GB` RAM, `2` shared vCPU | `80 GB` SSD | `4 TB`; **`$10.00/TB`** overage | `$24.00/mo` | `nixos-anywhere` (`kexec` + `disko`) | **Pro:** Familiar UI and predictable panel. **Con:** No custom ISO upload; `$24/mo` price and `$10/TB` overage fee. |
+| **OVH Eco / Kimsufi** (Dedicated Metal) | Beauharnois, Quebec (`~15 ms` to US East) | `8` to `32 GB` physical ECC RAM | `1`–`2` SSD/HDD (`240 GB`–`2 TB`) | **Unmetered `100 Mbps`–`1 Gbps`** | `$11.00` to `$20.00/mo` (+ setup fee) | OVH Rescue Mode + `nixos-anywhere` | **Pro:** True dedicated hardware + unmetered bandwidth near US East. **Con:** Setup fee unless waived; static IPv4 gateway setup mandatory. |
+| **Nocix / Wholesale Internet** (Dedicated Metal) | Kansas City, MO (central US) | `16 GB` physical RAM (Xeon / Core i5) | `240 GB`–`1 TB` single SSD/HDD | Generous / unmetered `1 Gbps` | `$20.00` to `$25.00/mo` | IPMI/KVM ISO or rescue `nixos-anywhere` | **Pro:** True central-US dedicated hardware at VPS pricing. **Con:** Older single-disk hardware requires automated off-site encrypted backups. |
+| **Founder Extra Home Workstation** | Residential US ISP fiber/cable | `8` to `32 GB` spare desktop RAM | Existing local NVMe/SSD | Residential ISP data plan | `$0.00/mo` marginal | Direct USB `commonwealth-operator-iso` install | **Pro:** `$0` marginal cost, uncorrelated residential ASN, physical key possession and huge disk. **Con:** Port-forward `49737/udp`, residential power/uptime and home IP visibility. |
 
-## 5. Criterion 5: Verified cost comparison from `$0` bootstrap to `10,000` members
+## 7. Home workstation backup strategy and proposed initial 3-node topology
 
-### Cloudflare Plane 2 exact tier limits and overage profile
+Every operator running [operator_daemon.js](../commonwealth/cli/operator_daemon.js) can emit an encrypted cold archive via `cw backup`, encrypted with `scrypt` key derivation and `ChaCha20-Poly1305` authenticated encryption (`0600` `.cwbackup` files). Combining that archive format with a spare home NixOS machine gives the network both an uncorrelated physical peer and an off-cloud backup vault at `$0/month` marginal cost.
 
-| Service and plan | Included monthly or daily quota | Overage behavior and rate | Bootstrap suitability (`0` to `10,000` members) |
-|---|---|---|---|
-| Workers Free (`$0/mo`) | `100,000` requests/day, `10 ms` CPU/invocation | Hard daily cutoff (`$0` overage risk) | Covers `$0` bootstrap and early cohorts safely |
-| Workers Paid (`$5/mo`) | `10M` requests/mo, `30M` CPU ms/mo | `$0.30/M` requests, `$0.02/M` CPU ms | Covers `1,000` to `10,000` active members |
-| D1 Free (`$0/mo`) | `5M` rows read/day, `100K` rows written/day, `5 GB` total (`500 MB`/DB) | Hard daily cap (`$0` overage risk) | Holds ~`100,000+` contact and manifest rows |
-| D1 Paid (bundled in `$5/mo`) | `25B` rows read/mo, `50M` rows written/mo, `10 GB`/DB | `$0.001/M` rows read, `$1.00/M` rows written | Far above `10,000`-member discovery load |
-| R2 Permanent Free (`$0/mo`) | `10 GB-month` storage, `1M` Class A writes/mo, `10M` Class B reads/mo | **`$0/GB` egress**; `$0.015/GB-month` over `10 GB` | Zero egress cost for `pear://` and `git bundle` mirrors |
+### Encrypted cold-backup vault on the founder home workstation
 
-### Independent ASN VPS providers for Plane 1 and Plane 2 fallback
+1. **Nightly pull over SSH (`systemd.timer`):** A scheduled timer on the home NixOS workstation connects outbound over SSH to public VPS operator nodes. It runs `cw backup` on `/var/lib/commonwealth` and pulls each `.cwbackup` archive onto local encrypted workstation storage.
+2. **Zero cloud object-storage credentials on public VPS hosts:** Public cloud VPS hosts hold zero backup bucket keys or S3 tokens because the home workstation initiates every pull outbound.
+3. **Second off-site custodian later:** Once an unrelated volunteer co-steward joins under `Test 01`, replicating encrypted `.cwbackup` files onto a friend's off-site workstation or low-cost storage box removes single-home fire or hardware loss risk.
 
-| Provider and plan | Compute, RAM and disk | Included transfer | Approximate monthly price |
-|---|---|---|---|
-| Hetzner Cloud (`CX23` x86 / `CAX11` ARM) | `2 vCPU`, `4 GB` RAM, `40 GB` NVMe | `20 TB` EU (`1` to `2 TB` US) | `~€5.49` to `€5.99/mo` (`~$6.00` to `$6.50/mo`) |
-| OVHcloud (`VPS-1`) | `2 vCores`, `4 GB` RAM, `40 GB` NVMe | Unmetered `500 Mbps` port | `~$4.50` to `$5.35/mo` |
-| Vultr / DigitalOcean basic tiers | `1 vCPU`, `1 GB` RAM, `25 GB` SSD | `1,000 GiB` transfer | `$3.50` to `$6.00/mo` (`4 GB` tier: `$20` to `$24/mo`) |
-| Home fiber (Raspberry Pi / mini-PC) | `4` to `8 GB` RAM, local SSD | Residential ISP quota | `$0/mo` marginal hosting on residential ASN |
+### Proposed initial 3-operator topology (open proposal for founder review)
 
-A three-operator independent federation running Model E costs roughly `$9` to `$18/month` in total (`$0` to `$6/month` per human operator, plus `$0` on Cloudflare Free). By comparison, three independent operators running separate managed `EKS` or `GKE` clusters pay `~$219/month` (`3 x $73/month`) in control-plane fees alone before buying worker VMs or load balancers.
+No exclusive hosting provider has been selected. As an open comparative baseline for initial US testing, a three-node topology spans three unrelated Autonomous System Numbers, three billing relationships and two physical classes for **`~$10` to `$18/month` total**:
 
-## 6. Criterion 6: Five additional considerations that often get missed
+| Proposed initial node | Candidate host (open proposal) | Region and ASN class | Role in 3-node test topology | Estimated monthly cost |
+|---|---|---|---|---|
+| **Operator A** | Hetzner Cloud US (`CPX21` / `CPX22`, `4 GB` RAM) | Ashburn, VA or Hillsboro, OR (Hetzner ASN) | Primary US East or West VPS installed from built-in NixOS ISO | `~$6.00` to `$10.50/mo` |
+| **Operator B** | OVHcloud US (`VPS-1`, `4 GB` RAM) or BuyVM (`2`–`4 GB` KVM) | Vint Hill, VA / Las Vegas, NV (OVH or BuyVM ASN) | Unmetered secondary US VPS via `nixos-anywhere` or custom ISO | `~$4.54` to `$7.00/mo` |
+| **Operator C** | Founder Extra Home NixOS Workstation | Residential US fiber or cable ASN (`49737/udp` forwarded) | Bare-metal third peer plus nightly `cw backup` SSH cold-backup vault | `$0.00/mo` marginal |
 
-### 1. Denial-of-wallet (billing-amplification attacks)
+If any VPS provider suspends an account or raises pricing, an operator copies the latest `.cwbackup` snapshot to a fresh `$5` to `$7/month` Linux host. Running `nixos-anywhere` (or [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) in an emergency) restores the node and publishes an updated signed `contact-bundle.json` in under five minutes.
 
-Metered cloud egress (`~$0.09/GB` on major hyperscalers) and uncapped pay-per-invocation functions let a small request flood drain a noncommercial treasury overnight. Cloudflare Workers Free fails closed at `100,000` requests/day with a `$0` ceiling, while R2 charges `$0/GB` egress even under heavy bundle downloads. Flat-rate VPS plans (`OVH` unmetered `500 Mbps` or `Hetzner` `20 TB` cap) bound worst-case monthly bills to a single predictable invoice.
-
-### 2. Single-account suspension blast radius and jurisdictional spread
-
-Hosting all nodes under one cloud billing account creates a single administrative kill switch even when every repository is open-source. Model E separates Plane 1 across three unrelated human billing accounts and jurisdictions (for example Germany or Finland, Canada or France and United States residential fiber). Cloudflare and GitHub hold only public signatures and client-encrypted ciphertext, so losing either account disables neither the charter nor peer mesh routing.
-
-### 3. BGP and ASN independence against correlated cloud outages
-
-Three VMs inside one cloud vendor or behind one Anycast edge share one routing control plane and one support queue. Publishing direct numeric IPv4 and IPv6 sockets across distinct ASNs in `ContactBundle` ensures members keep connecting when an entire cloud provider suffers a BGP outage or TLS certificate lapse.
-
-### 4. Offline laptop developer parity
-
-Contributors on flights or restricted networks must boot Plane 1 and Plane 2 locally in under `5` seconds using `node` alone (`node:sqlite` plus loopback UDP). Requiring cloud login tokens, Terraform remote state or a `2 GB` local Kubernetes VM slows iteration and excludes contributors with modest hardware.
-
-### 5. Append-only storage growth and cold-backup verification
-
-`Hypercore` logs and blind-mirror caches grow monotonically unless operators prune expired records. Plane 2 must enforce `expires_at` sweeps on `blind_mirror_pointers` and expired ciphertext files, while operators periodically verify `scrypt` plus `ChaCha20-Poly1305` `ColdBackup` restores under [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) Drill 4.
-
-## 7. Head-to-head comparison matrix across all five models
-
-| Evaluation criterion | Model A: Pure Cloudflare | Model B: Kubernetes (`EKS`/`GKE`/`k3s`) | Model C: `Fly.io` / Cloud Run | Model D: Pure Linux VPS / Pi | Model E: Dual-plane hybrid (proposed) |
-|---|---|---|---|---|---|
-| Plane 1 raw UDP support | No (`Spectrum` Enterprise only) | Caveat (needs `hostNetwork: true`) | No (Cloud Run) / Caveat (`Fly.io` IPv4 + `fly-global-services`) | Yes (native kernel UDP) | Yes (native kernel UDP) |
-| Stack simplicity (`Test 01`) | High (HTTP only; incomplete) | Low (`500 MB`–`1.6 GB` control plane; high SRE burden) | Medium (platform glue) | High (one OCI or `systemd` unit) | High (one host unit + one `worker.js`) |
-| Pivot speed and zero lock-in | Medium (proprietary bindings) | Medium (cloud LB/CSI drift) | Low (`fly-global-services` + Anycast) | High (`<15` min VPS move) | High (CI-tested `standalone.js` fallback) |
-| Right-first-time protocol fidelity | No (missing Plane 1) | Caveat (`kube-proxy` SNAT hazard) | Caveat (Anycast UDP middlebox) | Yes (`Network=host` default) | Yes (`Network=host` + standard `fetch`) |
-| Monthly cost (3 operators) | `$0`–`$5/mo` (Plane 2 only) | `~$219/mo` (`EKS`/`GKE` control planes) + VMs | `$6`–`$30/mo` + `$0.02`–`$0.12/GB` | `$0`–`$18/mo` (`$0`–`$6` per human) | `$0`–`$18/mo` (`$0`–`$6` per human + `$0` CF Free) |
-| Denial-of-wallet and ASN resilience | Low (1 account, 1 ASN) | Medium (costly multi-account) | Low (metered egress, 1 Anycast edge) | Medium (VPS faces raw HTTPS floods) | High (CF Free absorbs floods + 3 ASNs) |
-| Overall verdict | Incomplete (Plane 2 only) | Reject (wrong fit for 3–6 P2P nodes) | Reject (UDP friction and metered egress) | Strong baseline; harder HTTP DDoS defense | **Recommended target topology** |
-
-## 8. Recommendations and proposed next engineering steps
-
-[07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) and [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) remain unchanged as enacted decisions. The four items below are proposed engineering refinements for founder approval, kept separate from ratified policy:
-
-1. **Retain `ADR 0002` Plane 2 on Cloudflare Free (`$0/month`) initially:** Keep Cloudflare Workers, D1 and R2 on the `$0` Free tier during founding drills. Daily quota cutoffs enforce a hard zero-dollar billing ceiling, while R2 absorbs binary downloads at `$0/GB` egress.
-2. **Reject Kubernetes and Anycast container PaaS for founding nodes:** Do not adopt `EKS`, `GKE`, `DOKS`, `k3s`, `Fly.io` or `Cloud Run` for founding Commonwealth operators. Keep Plane 1 directly on commodity Linux kernels with raw UDP socket preservation.
-3. **Ship and CI-test a ~`75`-line `standalone.js` adapter for `edge/discovery-worker/`:** Add a zero-dependency Node 26 adapter (`node:http`, `node:sqlite` and local filesystem storage) alongside `src/worker.js` and verify both targets in the `infra-and-edge` CI shard. Every pull request then proves Cloudflare exit works with zero code changes.
-4. **Package one OCI `Dockerfile`, `compose.yaml` (`network_mode: host`) and rootless Podman Quadlet template:** Bundle Plane 1 (`hyperdht --bootstrap`, `blind-relay` and mesh replica) plus Plane 2 (`standalone.js`) into one reproducible host package. Onboarding the two temporary VPS hosts in [Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1) and future permanent operators across Hetzner, OVH, Vultr or home hardware then takes one reproducible setup command.
-
-**Keep peer transport on plain Linux sockets, test the edge fallback on every commit and never let a cloud vendor hold the keys.**
+**Declare the whole Linux operator machine once in NixOS, keep plain `systemd` as an escape hatch and anchor encrypted backups on sovereign bare metal.**

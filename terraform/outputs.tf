@@ -1,15 +1,9 @@
-output "d1_ids" {
-  description = "Non-sensitive Cloudflare D1 database identifiers."
-  value = {
-    public_index = cloudflare_d1_database.public_index.id
-  }
+output "repository_name" {
+  description = "GitHub repository name managed by this configuration."
+  value       = github_repository.monorepo.name
 }
 
-output "r2_buckets" {
-  description = "Cloudflare R2 bucket names declared by this configuration."
-  value = {
-    encrypted_backups = cloudflare_r2_bucket.encrypted_backups.name
-    bundles           = cloudflare_r2_bucket.bundles.name
-    blind_mirrors     = cloudflare_r2_bucket.blind_mirrors.name
-  }
+output "main_ruleset_name" {
+  description = "Active GitHub branch ruleset protecting the main branch."
+  value       = github_repository_ruleset.main.name
 }

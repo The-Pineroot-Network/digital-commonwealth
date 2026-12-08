@@ -6,7 +6,7 @@ This file guides agents working in this repository.
 
 This repository holds the founding documents, candidate experiments and core JavaScript workspace (`commonwealth/`) for the **Digital Commonwealth**: an invitation-only, noncommercial, nonpartisan community and builder network built on decentralized, federated and end-to-end encrypted software.
 
-Foundational platform selection and bootstrap infrastructure conventions are complete. **On 2026-12-07, ADR 0001 ratified Pear `3.8.0` and Hypercore `11.41.2` (`Track B`, Compose) with a portable Ed25519 2-of-3 co-steward charter, Shamir social key recovery and ChaCha20-Poly1305 correspondence encryption as the primary foundation, paired with an optional Urbit `%commonwealth` Clay bridge desk and optional Nostr public feeds. ADR 0002 enacted the core recovery monorepo boundary, `README.md` as the canonical front page replacing `site/`, the host-agnostic `scripts/run-shard.sh` CI shard runner and the replaceable free and `$5`-tier GitHub plus Cloudflare (`terraform/` and `edge/`) bootstrap pattern. No exclusive hosting provider, legal structure or permanent member application has been selected, and long-term multi-operator hosting diversity remains open.** Every living document states what is ratified and what remains open. Edits must keep that distinction accurate.
+Foundational platform selection, monorepo conventions and host-network Linux operator packaging are complete. **On 2026-12-07, ADR 0001 ratified Pear `3.8.0` and Hypercore `11.41.2` (`Track B`, Compose) with a portable Ed25519 2-of-3 co-steward charter, Shamir social key recovery and ChaCha20-Poly1305 correspondence encryption as the primary foundation, paired with an optional Urbit `%commonwealth` Clay bridge desk and optional Nostr public feeds. ADR 0002 enacted the core recovery monorepo boundary, `README.md` as the canonical front page replacing `site/`, the host-agnostic `scripts/run-shard.sh` CI shard runner and `terraform/github.tf` repository rulesets. On 2026-12-08, ADR 0003 removed the Cloudflare serverless and Docker tiers in favor of declarative NixOS primary operator packaging (`flake.nix` and `nix/`) with a zero-Docker `systemd` fallback (`deploy/` and `scripts/bootstrap-operator.sh`). No exclusive hosting provider, legal structure or permanent member application has been selected, and long-term multi-operator hosting diversity remains open.** Every living document states what is ratified and what remains open. Edits must keep that distinction accurate.
 
 ## The document set
 
@@ -24,8 +24,9 @@ The documents carry numbers in their titles and cross-references, while their fi
 | 07 | `adr/0001-foundational-architecture-decision.md` | Accepted Foundational Architecture Decision Record | Accepted record; supersede with a new ADR if revisited |
 | 08 | `docs/digital-commonwealth-reference-deployment.md` | Multi-operator validation drills, Test 12 protocol and profiles | Living validation specification |
 | 09 | `docs/digital-commonwealth-services-roadmap.md` | Post-ratification community services architecture and rollout plan | Living service plan |
-| 10 | `adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md` | Accepted Monorepo, Portable CI and Bootstrap Infrastructure ADR | Accepted record; supersede with a new ADR if revisited |
+| 10 | `adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md` | Accepted Monorepo, Portable CI and Bootstrap Infrastructure ADR | Accepted record; Section 4 partially superseded by ADR 0003 |
 | 11 | `research/digital-commonwealth-infrastructure-portability-research.md` | Serverless, container, VPS and Kubernetes portability and cost evaluation | Comparative infrastructure study |
+| 12 | `adr/0003-host-network-linux-operators-and-serverless-removal.md` | Accepted Host-Network Linux Operator Packaging and Serverless Removal ADR | Accepted record; supersede with a new ADR if revisited |
 | None | `research/README.md` | Archived candidate scorecard, track guide and Phase 1–6 index | Historical study summary |
 | None | `research/digital-commonwealth-next-steps.md` | Project stages, checklist, lab layout and backlog | Living plan |
 
@@ -33,12 +34,12 @@ How they depend on each other:
 - 02 is a companion to 01, and 03 builds on both. A companion document does not modify earlier documents.
 - The next-steps checklist (Section 3) adapts the 12 acceptance tests in 03 §18. Keep them aligned.
 - Candidate scores appear in 03 (§3, §19) and next-steps §2. Keep them consistent.
-- Next-steps §9 tracks documents **04–11**. New numbered documents open with a `**Status:**` line and `**Companion documents:**` links, and close with a short bold tagline.
+- Next-steps §9 tracks documents **04–12**. New numbered documents open with a `**Status:**` line and `**Companion documents:**` links, and close with a short bold tagline.
 
 ## Content and governance rules
 
 - **Keep `README.md` and `## Abstract (TL;DR)` current.** Update both whenever code, findings, decisions, service plans or project stages change so the front page never lags behind the repository.
-- **Separate proposals from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit, the ADR 0001 foundation selection and the ADR 0002 monorepo, portable CI and bootstrap infrastructure decision are enacted decisions. Hosting providers, legal structures, service rollout dates in Document 09 and lab fixtures remain proposals until approved.
+- **Separate proposals from decisions.** Gate 1 eliminations, the three-finalist slate, the Gate 2 license audit and ADRs 0001 through 0003 are enacted decisions. Hosting providers, legal structures, service rollout dates in Document 09 and lab fixtures remain proposals until approved.
 - **Scores are qualitative judgments**, weighted as 03 §3 describes. Free licensing is a separate eligibility gate. Urbit entered the finals as an explicit founder exception without changing its `71/100` score. Reference Reticulum `1.6.2` is excluded on licensing grounds.
 - **Cite primary sources for verified facts.** Release versions and figures in 03 came from an earlier conversation without hands-on verification, and every 03 worksheet cell stays `Untested`. Record verified facts and experimental measurements in Round 3 and later logs with exact commands or source citations.
 - **"Adopt first, compose where necessary, build only where justified"** (02 §IV) governs engineering scope. Keep first-party software small (`@commonwealth/charter`, `@commonwealth/mesh` and `@commonwealth/sdk`) while community services sit above the 8-capability boundary.
@@ -72,4 +73,4 @@ All prose and HTML in this repository must read like direct human engineering wr
 
 ## Repository layout
 
-Active Pear and Hypercore code lives in `commonwealth/`, portable CI shard execution lives in `scripts/run-shard.sh`, replaceable bootstrap IaC lives in `terraform/`, stateless discovery/index worker code lives in `edge/discovery-worker/` and active sharded CI/automerge workflows live in `.github/workflows/ci.yml` and `.github/workflows/pr-report-and-automerge.yml`. Historical candidate trials live in `lab/<candidate>/`, shared acceptance procedures in `tests/`, experimental transcripts in `results/`, disposable three-finalist reference prototypes in `phases/` and disabled manual-dispatch study workflows in `.github/workflows/`.
+Active Pear and Hypercore code lives in `commonwealth/`, declarative NixOS operator packaging lives in `flake.nix` and `nix/`, and the zero-Docker `systemd` fallback lives in `deploy/` and `scripts/bootstrap-operator.sh`. Portable CI shard execution lives in `scripts/run-shard.sh`, GitHub repository guardrails (`github.tf`) live in `terraform/` and active sharded CI/automerge workflows live in `.github/workflows/ci.yml` and `.github/workflows/pr-report-and-automerge.yml`. Historical candidate trials live in `lab/<candidate>/`, shared acceptance procedures in `tests/`, experimental transcripts in `results/`, disposable three-finalist reference prototypes in `phases/` and disabled manual-dispatch study workflows in `.github/workflows/`.

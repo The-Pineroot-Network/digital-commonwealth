@@ -221,9 +221,9 @@ The autonomous network operators use independent hosting providers, hardware, ju
 
 First-party work stays tightly bounded to Tier 0 and small Tier 1 and Tier 2 reference tooling in accordance with [02 §IV–§VII](../docs/digital-commonwealth-platform-requirements.md).
 
-## 9. The core research and architecture documents (`04`–`11`)
+## 9. The core research and architecture documents (`04`–`12`)
 
-The original three founding documents (`01`–`03`) are now accompanied by eight Round 3–5 research, decision and service-architecture documents:
+The original three founding documents (`01`–`03`) are now accompanied by nine Round 3–5 research, decision and service-architecture documents:
 
 | Document | Purpose |
 |---|---|
@@ -233,8 +233,9 @@ The original three founding documents (`01`–`03`) are now accompanied by eight
 | [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) | Record the ratified Pear / Hypercore primary foundation, companion bridges and accepted compromises. |
 | [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator WAN validation drills (`Profile B1` primary) and Test 12 usability protocol. |
 | [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) | Chart the post-ratification Bare/Hypercore capability mapping and Tier 0–3 community service rollout. |
-| [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) | Ratify the core recovery monorepo boundary, `README.md` front page, portable `scripts/run-shard.sh` CI runner and replaceable GitHub plus Cloudflare bootstrap layer. |
+| [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) | Ratify the core recovery monorepo boundary, `README.md` front page, portable `scripts/run-shard.sh` CI runner and `terraform/github.tf` rulesets (Section 4 superseded by ADR 0003). |
 | [11 — Infrastructure Portability, Simplicity and Deployment Architecture Research](digital-commonwealth-infrastructure-portability-research.md) | Compare serverless, Kubernetes, PaaS and host-network Linux/OCI deployments across protocol need, simplicity, pivot speed, cost and resilience. |
+| [12 — Host-Network Linux Operator Packaging and Serverless Tier Removal Decision Record](../adr/0003-host-network-linux-operators-and-serverless-removal.md) | Apply Gate 0 raw UDP eligibility, retire Cloudflare serverless and Docker tiers and enact declarative NixOS primary operator packaging with plain `systemd` fallback. |
 
 ## 10. Immediate project backlog
 
@@ -251,7 +252,8 @@ The original three founding documents (`01`–`03`) are now accompanied by eight
 - [x] Chart the post-ratification [Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) (`09`).
 - [x] Implement Tier 0 `@commonwealth/charter`, `@commonwealth/mesh`, `@commonwealth/sdk` and `cw` CLI in [commonwealth/](../commonwealth/README.md) on locked `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`.
 - [x] Implement Tier 1 founding cohort services ([commonwealth/services/](../commonwealth/services/index.js): Channels and Opt-In Archives, Internal E2EE Mail and Git / `pear://` Exchange) and Tier 2 companion bridges ([commonwealth/bridges/](../commonwealth/bridges/index.js): Urbit `%commonwealth` bridge desk and Nostr BIP-340 NIP-01 public exporter).
-- [x] Ratify [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md): enact the core recovery monorepo boundary, retire `site/` and GitHub Pages in favor of `README.md`, standardize the portable `scripts/run-shard.sh` seven-shard CI runner and add replaceable GitHub plus Cloudflare (`terraform/` and `edge/discovery-worker/`) bootstrap IaC.
+- [x] Ratify [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md): enact the core recovery monorepo boundary, replace `site/` and GitHub Pages with `README.md`, standardize the portable `scripts/run-shard.sh` seven-shard CI runner and add declarative GitHub repository guardrails (`terraform/github.tf`).
+- [x] Ratify [12 — ADR 0003](../adr/0003-host-network-linux-operators-and-serverless-removal.md): apply Gate 0 UDP eligibility, retire Cloudflare Workers, D1 and R2 (`edge/discovery-worker/`, `terraform/d1.tf`, `terraform/r2.tf`) and exclude Docker and OCI containers. Ship declarative NixOS primary packaging (`flake.nix`, `nix/disko.nix`, `nixos-anywhere` and custom ISO) with a zero-Docker `systemd` and `cloud-init` fallback (`deploy/`, `scripts/bootstrap-operator.sh`).
 - [ ] Execute the live three-operator public WAN + NAT survival drill across two temporary VPS hosts and local host ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [08](../docs/digital-commonwealth-reference-deployment.md)).
 - [ ] *(Backlogged)* Conduct the three-participant consenting Test 12 human usability check when convenient ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2), [08 §6](../docs/digital-commonwealth-reference-deployment.md)).
 
