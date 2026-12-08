@@ -243,7 +243,7 @@ The existing three documents should be followed by:
 - [x] Write the threat model and architectural invariants.
 - [ ] Approve the proposed candidate eliminations.
 - [x] Create the [common acceptance testing specification](../tests/README.md).
-- [ ] Deploy an isolated Freenet test network.
+- [x] Deploy an isolated Freenet test network.
 - [ ] Repeat with Pear and Holochain.
 - [ ] Investigate Urbit sponsorship and independent infrastructure.
 - [ ] Compare the surviving candidates.
