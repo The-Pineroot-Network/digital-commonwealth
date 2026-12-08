@@ -212,15 +212,15 @@ That separation could simplify the architecture considerably.
 
 | Phase | Deliverable | Completion condition |
 |---|---|---|
-| Round 3 | Experimental validation | Essential architectural properties tested |
-| Round 4 | Finalist comparison | Two strongest approaches compared directly |
-| Round 5 | Architecture decision | Adopt, compose or build decision documented |
-| Phase 1 | Reference deployment | Reproducible, independently operable foundation |
-| Phase 2 | Membership infrastructure | Invitations, identity, authorization and recovery |
-| Phase 3 | Public project launch | Website, charter, documentation and developer onboarding |
-| Phase 4 | Founding community | Small invitation-only membership |
-| Phase 5 | Independent federation | Infrastructure operated by unrelated members |
-| Phase 6 | Application ecosystem | Community-developed services and extensions |
+| Round 3 | Experimental validation | Completed across all six candidates in single-host isolated namespaces ([05](digital-commonwealth-round-3-research.md)) |
+| Round 4 | Finalist comparison | Active across the three approved finalists: Freenet, Pear / Hypercore and Urbit ([06](digital-commonwealth-finalist-comparison.md)) |
+| Round 5 | Architecture decision | Gate 1 approved; multi-operator WAN drills and Test 12 usability trials pending ([07](../adr/0001-foundational-architecture-decision.md)) |
+| Phase 1 | [Reference deployment](../phases/phase1-reference-deployment/README.md) | Finalist-portable topology, DNS-free contact bundles and cold AEAD backup/restore verified in CI; production cutover awaits Round 5 |
+| Phase 2 | [Membership infrastructure](../phases/phase2-membership/README.md) | 2-of-3 charter ledger, Shamir recovery and 3-finalist state adapters verified in CI; production cutover awaits Round 5 |
+| Phase 3 | [Public project launch](../phases/phase3-public-launch/README.md) | Offline launch portal (`site/`), 8-API specs and 3-finalist packager verified in CI; public cutover awaits Round 5 |
+| Phase 4 | [Founding community](../phases/phase4-founding-community/README.md) | `cw-invite` packets, unlinkable personas, dissent-protected due process and Test 12 sheets verified in CI; human cohort awaits Round 5 |
+| Phase 5 | [Independent federation](../phases/phase5-federation/README.md) | Partial-service manifests, selective peering, Byzantine quarantine and founder decommissioning verified in CI; WAN rollout awaits Round 5 |
+| Phase 6 | [Application ecosystem](../phases/phase6-applications/README.md) | Disposable 8-API SDK and `cw_mail`, `cw_channels` and `cw_git_publish` probes verified in CI; permanent apps deferred until Round 5 |
 
 Do not start building mail, chat, storage, social networking or Git hosting until the foundational decision is made. This is consistent with the revised Platform and Launch Requirements (Section VII).
 
