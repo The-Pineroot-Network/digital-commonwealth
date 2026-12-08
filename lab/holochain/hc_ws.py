@@ -2,6 +2,7 @@
 
 import base64
 import hashlib
+import hmac
 import os
 import socket
 import struct
@@ -87,6 +88,203 @@ def ed25519_sign(seed, pk, message):
     k = int.from_bytes(hashlib.sha512(r_bytes + pk + message).digest(), 'little') % _Q
     s = (r + k * a) % _Q
     return r_bytes + s.to_bytes(32, 'little')
+
+
+def _decode_point(enc):
+    if len(enc) != 32:
+        raise ValueError('Invalid Ed25519 point length')
+    y = int.from_bytes(enc, 'little') & ((1 << 255) - 1)
+    if y >= _P:
+        raise ValueError('Invalid Ed25519 y coordinate')
+    x_sign = enc[31] >> 7
+    xx = (y * y - 1) * pow(_D * y * y + 1, -1, _P) % _P
+    if xx == 0:
+        if x_sign != 0:
+            raise ValueError('Invalid Ed25519 zero x sign')
+        x = 0
+    else:
+        x = pow(xx, (_P + 3) // 8, _P)
+        if (x * x - xx) % _P != 0:
+            x = (x * _I) % _P
+        if (x * x - xx) % _P != 0:
+            raise ValueError('Point not on Ed25519 curve')
+        if (x & 1) != x_sign:
+            x = _P - x
+    return (x, y, 1, (x * y) % _P)
+
+
+def ed25519_verify(pk, message, sig):
+    if len(pk) != 32 or len(sig) != 64:
+        return False
+    s = int.from_bytes(sig[32:], 'little')
+    if s >= _Q:
+        return False
+    try:
+        a_pt = _decode_point(pk)
+        r_pt = _decode_point(sig[:32])
+    except ValueError:
+        return False
+    k = int.from_bytes(hashlib.sha512(sig[:32] + pk + message).digest(), 'little') % _Q
+    lhs = _encode_point(_scalarmult(_B, s))
+    rhs = _encode_point(_edwards_add(r_pt, _scalarmult(a_pt, k)))
+    return hmac.compare_digest(lhs, rhs)
+
+
+def x25519(sk, u_bytes):
+    if len(sk) != 32 or len(u_bytes) != 32:
+        raise ValueError('X25519 requires 32-byte key inputs')
+    k = bytearray(sk)
+    k[0] &= 248
+    k[31] &= 127
+    k[31] |= 64
+    k_int = int.from_bytes(k, 'little')
+
+    u_arr = bytearray(u_bytes)
+    u_arr[31] &= 127
+    x_1 = int.from_bytes(u_arr, 'little') % _P
+    x_2, z_2 = 1, 0
+    x_3, z_3 = x_1, 1
+    swap = 0
+    for t in range(254, -1, -1):
+        k_t = (k_int >> t) & 1
+        swap ^= k_t
+        if swap:
+            x_2, x_3 = x_3, x_2
+            z_2, z_3 = z_3, z_2
+        swap = k_t
+        a = (x_2 + z_2) % _P
+        aa = (a * a) % _P
+        b = (x_2 - z_2) % _P
+        bb = (b * b) % _P
+        e = (aa - bb) % _P
+        c = (x_3 + z_3) % _P
+        d = (x_3 - z_3) % _P
+        da = (d * a) % _P
+        cb = (c * b) % _P
+        x_3 = pow(da + cb, 2, _P)
+        z_3 = (x_1 * pow(da - cb, 2, _P)) % _P
+        x_2 = (aa * bb) % _P
+        z_2 = (e * (aa + 121665 * e)) % _P
+    if swap:
+        x_2, x_3 = x_3, x_2
+        z_2, z_3 = z_3, z_2
+    shared = ((x_2 * pow(z_2, _P - 2, _P)) % _P).to_bytes(32, 'little')
+    if shared == b'\x00' * 32:
+        raise ValueError('Rejected all-zero X25519 shared secret')
+    return shared
+
+
+def x25519_keypair(sk=None):
+    if sk is None:
+        sk = os.urandom(32)
+    basepoint = b'\x09' + b'\x00' * 31
+    return sk, x25519(sk, basepoint)
+
+
+def hkdf_sha256(ikm, salt, info, length):
+    prk = hmac.new(salt if salt else b'\x00' * 32, ikm, hashlib.sha256).digest()
+    okm = bytearray()
+    t = b''
+    counter = 1
+    while len(okm) < length:
+        t = hmac.new(prk, t + info + bytes([counter]), hashlib.sha256).digest()
+        okm.extend(t)
+        counter += 1
+    return bytes(okm[:length])
+
+
+def _rotl32(v, c):
+    return ((v << c) & 0xFFFFFFFF) | (v >> (32 - c))
+
+
+def _quarter_round(state, a, b, c, d):
+    state[a] = (state[a] + state[b]) & 0xFFFFFFFF
+    state[d] = _rotl32(state[d] ^ state[a], 16)
+    state[c] = (state[c] + state[d]) & 0xFFFFFFFF
+    state[b] = _rotl32(state[b] ^ state[c], 12)
+    state[a] = (state[a] + state[b]) & 0xFFFFFFFF
+    state[d] = _rotl32(state[d] ^ state[a], 8)
+    state[c] = (state[c] + state[d]) & 0xFFFFFFFF
+    state[b] = _rotl32(state[b] ^ state[c], 7)
+
+
+def _chacha20_block(key32, counter, nonce12):
+    initial = list(
+        struct.unpack('<4I8II3I', b'expand 32-byte k' + key32 + struct.pack('<I', counter) + nonce12)
+    )
+    working = list(initial)
+    for _ in range(10):
+        _quarter_round(working, 0, 4, 8, 12)
+        _quarter_round(working, 1, 5, 9, 13)
+        _quarter_round(working, 2, 6, 10, 14)
+        _quarter_round(working, 3, 7, 11, 15)
+        _quarter_round(working, 0, 5, 10, 15)
+        _quarter_round(working, 1, 6, 11, 12)
+        _quarter_round(working, 2, 7, 8, 13)
+        _quarter_round(working, 3, 4, 9, 14)
+    return struct.pack('<16I', *(((w + i) & 0xFFFFFFFF) for w, i in zip(working, initial)))
+
+
+def _chacha20_xor(key32, counter, nonce12, data):
+    out = bytearray(len(data))
+    for offset in range(0, len(data), 64):
+        block = _chacha20_block(key32, counter, nonce12)
+        counter += 1
+        chunk = data[offset:offset + 64]
+        for i, b in enumerate(chunk):
+            out[offset + i] = b ^ block[i]
+    return bytes(out)
+
+
+def _poly1305_mac(msg, key32):
+    r = int.from_bytes(key32[:16], 'little') & 0x0FFFFFFC0FFFFFFC0FFFFFFC0FFFFFFF
+    s = int.from_bytes(key32[16:32], 'little')
+    p = (1 << 130) - 5
+    acc = 0
+    for offset in range(0, len(msg), 16):
+        chunk = msg[offset:offset + 16]
+        n = int.from_bytes(chunk + b'\x01', 'little')
+        acc = ((acc + n) * r) % p
+    return ((acc + s) & ((1 << 128) - 1)).to_bytes(16, 'little')
+
+
+def _pad16(data):
+    return b'\x00' * ((-len(data)) % 16)
+
+
+def chacha20_poly1305_encrypt(key32, nonce12, plaintext, aad=b''):
+    otk = _chacha20_block(key32, 0, nonce12)[:32]
+    ciphertext = _chacha20_xor(key32, 1, nonce12, plaintext)
+    mac_data = (
+        aad + _pad16(aad) + ciphertext + _pad16(ciphertext) + struct.pack('<QQ', len(aad), len(ciphertext))
+    )
+    return ciphertext, _poly1305_mac(mac_data, otk)
+
+
+def chacha20_poly1305_decrypt(key32, nonce12, ciphertext, tag16, aad=b''):
+    otk = _chacha20_block(key32, 0, nonce12)[:32]
+    mac_data = (
+        aad + _pad16(aad) + ciphertext + _pad16(ciphertext) + struct.pack('<QQ', len(aad), len(ciphertext))
+    )
+    expected = _poly1305_mac(mac_data, otk)
+    if not hmac.compare_digest(expected, tag16):
+        raise ValueError('ChaCha20-Poly1305 authentication failed')
+    return _chacha20_xor(key32, 1, nonce12, ciphertext)
+
+
+def seal_encrypted_payload(recipient_x25519_pk, plaintext, aad=b''):
+    eph_sk, eph_pk = x25519_keypair()
+    shared = x25519(eph_sk, recipient_x25519_pk)
+    key = hkdf_sha256(shared, eph_pk + recipient_x25519_pk, b'commonwealth-e2ee-v1', 32)
+    nonce = os.urandom(12)
+    ciphertext, tag = chacha20_poly1305_encrypt(key, nonce, plaintext, aad)
+    return eph_pk, nonce, ciphertext, tag
+
+
+def open_encrypted_payload(recipient_x25519_sk, recipient_x25519_pk, eph_pk, nonce, ciphertext, tag, aad=b''):
+    shared = x25519(recipient_x25519_sk, eph_pk)
+    key = hkdf_sha256(shared, eph_pk + recipient_x25519_pk, b'commonwealth-e2ee-v1', 32)
+    return chacha20_poly1305_decrypt(key, nonce, ciphertext, tag, aad)
 
 
 def holo_dht_location(core32):

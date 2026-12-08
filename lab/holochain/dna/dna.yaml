@@ -2,6 +2,8 @@ manifest_version: '0'
 name: commonwealth-hello
 integrity:
   network_seed: digital-commonwealth-local-lab
+  properties:
+    issuer_pubkey: 0000000000000000000000000000000000000000000000000000000000000000
   zomes:
     - name: commonwealth_hello_integrity
       path: ../zomes/target/wasm32-unknown-unknown/release/commonwealth_hello_integrity.wasm

@@ -29,7 +29,7 @@ jobs:
           cargo build --locked --release --target wasm32-unknown-unknown
       - name: Download and verify Holochain tools
         run: bash lab/holochain/install-binaries.sh "$RUNNER_TEMP/holochain-bin"
-      - name: Check DHT continuity, founder removal and scoped capabilities
+      - name: Run isolated Holochain Round 3 validation
         run: |
           cargo_home="${CARGO_HOME:-$HOME/.cargo}"
           rustup_home="${RUSTUP_HOME:-$HOME/.rustup}"
@@ -41,9 +41,9 @@ jobs:
             tmp_resolv=$(mktemp)
             mount --bind "$tmp_resolv" /etc/resolv.conf
             rm -f "$tmp_resolv"
-            ip -brief address
+            ip -brief address >&2
             test -z "$(ip route show default)"
-            if timeout 4 getent ahosts example.net; then exit 1; fi
+            if timeout 4 getent ahosts example.net >&2; then exit 1; fi
             exec runuser -u "$1" -- env \
               PATH="$2:$3/bin:$PATH" \
               CARGO_HOME="$3" \

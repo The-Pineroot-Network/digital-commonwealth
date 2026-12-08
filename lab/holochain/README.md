@@ -23,9 +23,9 @@ PATH="$tool_dir:$PATH" unshare --user --map-root-user --net --mount bash -euc '
   tmp_resolv=$(mktemp)
   mount --bind "$tmp_resolv" /etc/resolv.conf
   rm -f "$tmp_resolv"
-  ip -brief address
+  ip -brief address >&2
   test -z "$(ip route show default)"
-  if timeout 4 getent ahosts example.net; then
+  if timeout 4 getent ahosts example.net >&2; then
     echo "Conventional name resolution unexpectedly succeeded" >&2
     exit 1
   fi
@@ -35,14 +35,18 @@ PATH="$tool_dir:$PATH" unshare --user --map-root-user --net --mount bash -euc '
 
 ## What the script verifies
 
-The script compiles a disposable integrity zome (`hdi` 0.8.2) and coordinator zome (`hdk` 0.7.2) under `zomes/`, then packs a one-role `commonwealth-hello` DNA and hApp. It starts a loopback Kitsune2 bootstrap and iroh relay endpoint, launches three conductors (`node-a`, `node-b` and `node-c`) with separate sandbox directories, keystores and agent keys, and waits for peer discovery and genesis integration.
+The script compiles a disposable integrity zome (`hdi` 0.8.2) and coordinator zome (`hdk` 0.7.2) under `zomes/`, injects a per-run charter Ed25519 `issuer_pubkey` into `dna/dna.yaml` and packs a one-role `commonwealth-hello` DNA and hApp. It starts a loopback Kitsune2 bootstrap and iroh relay endpoint, creates three empty conductors (`node-a`, `node-b` and `node-c`) with separate sandbox directories and keystores, generates each node's Lair `AgentPubKey` and admits them with charter-signed `membrane_proof` credentials.
 
-It then exercises three behaviors over Holochain's native admin and app WebSocket APIs:
+It then exercises seven areas over Holochain's native admin and app WebSocket APIs:
 
+- **Native membrane-proof admission and rogue rejection:** `node-a`, `node-b`, `node-c` and `fresh-node` join using charter-signed `membrane_proof` credentials verified in `genesis_self_check` and `validate`. A separate `rogue-node` conductor attempting `install-app` with a missing or forged `membrane_proof` is rejected natively by `genesis_self_check` (`GenesisFailed`).
 - **Signed public entry replication:** Founder `node-a` publishes a signed `Greeting` entry linked to a shared anchor; `node-b` and `node-c` retrieve it from the DHT and verify its author key and payload.
+- **End-to-end encrypted correspondence:** `node-c` publishes an X25519 recipient public key and `node-a` seals a disposable plaintext using ephemeral X25519, HKDF-SHA256 and ChaCha20-Poly1305 (`EncryptedMessage`). Intermediary `node-b`'s `dump-full-state` JSON is inspected to confirm `CreateEntry` and `CreateRecord` integration, absence of the plaintext and inability to decrypt, while `node-c` retrieves and decrypts the exact message.
 - **Scoped capability grants and revocation:** On `node-b`, `setup_cap_grants` creates two native `Transferable` capability grants (`publish_alpha` and `read_control`), leaving `publish_beta` ungranted. An unprivileged external Ed25519 caller succeeds on `publish_alpha`, is rejected natively (`zome_call_unauthorized`) on out-of-scope `publish_beta`, succeeds on `read_control`, fails on `publish_alpha` after `delete_cap_grant` revokes the alpha grant and still succeeds on `read_control`.
-- **Founder removal and fresh-node continuity:** After confirming `node-a` is serving, the script stops `node-a`, confirms its admin port closes and deletes its entire sandbox directory. A fourth conductor (`fresh-node`) joins from empty state via the local bootstrap endpoint, retrieves `node-a`'s original signed greeting by action hash and anchor from the surviving DHT and verifies a new post-founder greeting published by surviving `node-b`.
+- **Independent `.happ` distribution and tampered copy rejection:** Surviving operator `node-b` publishes a publisher-signed `BundleManifest` on the DHT and holds a mirror copy of the `.happ` bundle. After the original `app/` and `dna/` build directories are deleted, a clean installer directory fetches the `.happ` from `node-b`'s mirror, rejects a 1-byte modified copy before installation, verifies the Ed25519 publisher signature and SHA-256 digest and installs the verified copy into `fresh-node`.
+- **Founder removal, data continuity and portable identity:** After confirming `node-a` is serving, the script stops `node-a`, confirms its admin port closes and deletes its entire sandbox directory. Clean client `fresh-node` joins from empty state, retrieves `node-a`'s original greeting by hash and anchor and verifies a new post-founder greeting from `node-b`. Alice's portable Ed25519 member key (first bound to `node-a` via `IdentityBinding`) is recovered onto `fresh-node` to publish a rotated `IdentityBinding` and fresh `IdentityChallenge`, which `node-b` and `node-c` validate despite the distinct Lair `AgentPubKey`.
+- **Membership revocation and post-revocation identity check:** Surviving `node-b` publishes a charter-signed `MembershipRevocation` targeting `node-c`. After replication, `check_membership` returns `false` on `node-c`, `create_greeting` on `node-c` is denied (`membership_revoked`), `fresh-node` continues writing as an active control and `node-c`'s Lair Ed25519 identity signature on a fresh challenge still independently verifies via both `verify_agent_signature` and standalone Ed25519 verification.
 
 The workflow runs the isolated namespace variant on a GitHub-hosted Linux runner. [Workflow](../../.github/workflows/holochain.yml) · [Evidence](../../results/holochain/README.md).
 
-**The lab measures native discovery, founder loss recovery and scoped capability enforcement.**
+**The lab measures native discovery, membrane admission, founder loss recovery, portable key delegation, end-to-end encryption, bundle verification and scoped capability enforcement.**
