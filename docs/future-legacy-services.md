@@ -1,29 +1,60 @@
-# Clearnet signpost and deferred legacy gateways
+# Clearnet gatehouse and member email bridge
 
-The Digital Commonwealth keeps public web infrastructure strictly outside the peer-to-peer network. You can replace or delete the clearnet signpost at any moment without affecting member rooms, private mail or code replication.
+The Digital Commonwealth keeps its peer-to-peer society independent of DNS while giving members a proud clearnet front porch and a recognizable `you@example.net` digital address.
+Replacing or deleting the clearnet domain never interrupts member chat, internal mail or `git bundle` replication.
 
-## Clearnet signpost versus the peer network
+## Clearnet gatehouse versus the peer society
 
-The peer network runs without domain names, cloud accounts or central servers. Public Git mirrors, free CI runners, optional vanity landing pages and opt-in external email relays sit strictly on the disposable clearnet front porch under three rules:
+Active fellowship rooms, internal mail and `git bundle` code hosting run inside the peer mesh via signed numeric `contact-bundle.json` sockets (`49737/udp`).
+Nodes connect directly without domain names, cloud accounts or central servers ([specifications.md](specifications.md)).
 
-1. **Zero secrets on cloud hosts:** Member private keys, charter ledgers and `[INTERNAL-E2EE]` mail never reside on third-party cloud providers.
-2. **DNS-free mesh peering:** Nodes inside the mesh peer exclusively through signed numeric `contact-bundle.json` records on `49737/udp` ([specifications.md](specifications.md)).
-3. **Sub-15-minute exit path:** Every clearnet mirror remains replaceable within 15 minutes using `GitExchangeService` `git bundle` feeds and [run-shard.sh](../scripts/run-shard.sh).
+The clearnet domain (`https://example.net`, choosing a timeless `.net` or `.org` domain instead of startup `.io` or `.ai` TLDs) hosts a single quiet static HTML gatehouse.
+This zero-tracker, zero-cookie page displays `LIBERTAS · COMMUNITAS · SCIENTIA`, **The Digital Commonwealth** and `Founding Membership · By Invitation`.
+It points invited builders to the public code mirror and `cw-invite:v0:` onboarding instructions.
+The gatehouse exposes zero member rosters, runs no public sign-up spam form and verifies static artifacts against `sha256-bundle-manifest-v0`.
 
-## GitHub mirror and six-shard CI
+## Member email as a badge of belonging (you@example.net)
 
-GitHub is our public clearnet code mirror where indie builders inspect source files and open pull requests. Free `ubuntu-latest` GitHub Actions runners execute all six parallel test shards via [run-shard.sh](../scripts/run-shard.sh):
+A Commonwealth email address (`you@example.net` placeholder until domain selection) lives proudly on `git config user.email`, personal websites, PGP or SSH identities and business cards.
+The mail bridge runs as a two-lane system with **zero plaintext mail stored on disk**:
+
+- **Member-to-member (`[INTERNAL-E2EE]`):**
+  Messages route directly peer-to-peer over `Hyperswarm` and `BlindMirrorStore`.
+  Internal member correspondence never touches SMTP or DNS.
+
+- **Outside internet inbound (`25/tcp` to `X25519` in RAM):**
+  When an outsider emails `you@example.net`, a small SMTP receiver on the `$5` NixOS VPS looks up the member's `X25519` public key from `CharterLedger`.
+  It seals the message with `ChaCha20-Poly1305` in memory, writes only ciphertext into `BlindMirrorStore` labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` and discards the plaintext immediately.
+
+- **Outside internet outbound (`465` or `587` TLS via Amazon SES):**
+  Operators pair **Cloudflare Registrar + Free DNS** (`~$10` to `$12/year` wholesale) with **Amazon SES** (`$0.10` per `1,000` emails via three DKIM and MX records).
+  Paid AWS Route 53 DNS is skipped because Cloudflare Free DNS handles those records.
+  Amazon SES delivers member mail to Gmail and Outlook inboxes instead of hitting `$5` VPS port-25 blocks.
+
+- **Billing-privacy fallback:**
+  If registrar billing anonymity outweighs external SMTP deliverability, operators register through `Njalla` instead.
+  They serve static authoritative zones on NixOS `services.nsd` across `OVHcloud US` and `Hetzner Europe` with loopback-only `services.unbound` (`127.0.0.1` and `::1`).
+
+- **No silent downgrade:**
+  Internal mail never falls back to SMTP.
+  External messages always carry `[EXTERNAL-UNENCRYPTED-GATEWAY]`.
+  If a domain registry fails, internal member life continues untouched while operators move only the clearnet MX record.
+
+## GitHub public code mirror and six-shard CI
+
+GitHub hosts our public clearnet code mirror where hackers discover, audit and contribute to The Commonwealth.
+Free `ubuntu-latest` GitHub Actions VMs run all six parallel CI shards via [run-shard.sh](../scripts/run-shard.sh):
 
 - **Repo and operator checks:** `repo-integrity` and `infra-and-operator` validate links, schemas, NixOS packaging and operator scripts.
-- **Core and app checks:** `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` exercise the JavaScript runtime and four survival drills.
+- **Core and service checks:** `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` exercise the JavaScript runtime and four survival drills.
 
-### Why we offload CI from operator nodes
-
-Offloading CI to GitHub Actions keeps `$5` operator VPS RAM and CPU dedicated to live `HyperDHT` UDP traffic instead of heavy `nix build` jobs. GitHub hosts zero runtime secrets, private keys or member data.
+Offloading CI to GitHub Actions saves `$5` operator VPS RAM and CPU for live `HyperDHT` UDP traffic.
+GitHub stores zero runtime secrets, private keys or member data.
 
 ### Fifteen-minute Forgejo exit
 
-`GitExchangeService` continuously replicates signed `git bundle` snapshots onto the home dedicated NixOS server. If GitHub ever changes terms, operators can point `git push` and run the exact same shards on self-hosted Forgejo in under 15 minutes:
+`GitExchangeService` continuously replicates signed `git bundle` feeds onto the `$0` home NixOS vault.
+If GitHub changes terms, operators can move `git push` and run the exact same six shards on self-hosted Forgejo in under 15 minutes:
 
 ```bash
 ./scripts/run-shard.sh repo-integrity
@@ -34,39 +65,4 @@ Offloading CI to GitHub Actions keeps `$5` operator VPS RAM and CPU dedicated to
 ./scripts/run-shard.sh services-and-bridges
 ```
 
-## Deferred domain and external SMTP bridge
-
-Clearnet domain and email spending follows a strict two-stage schedule tied to real operational milestones.
-
-### Now (Stage 1)
-
-Stage 1 covers the live WAN and Starlink drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), daily member client rollout and the three-person onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)).
-Operators launch on one public `$5` NixOS VPS plus the home Starlink `--outbound-only` NixOS server for full data survival.
-As the community grows, they expand to the three-node multi-region setup (`OVHcloud US` + `Hetzner Europe` + home Starlink server) for live failover and lower cross-region latency:
-
-- **Zero domain spend:** Operators spend `$0` on domain names, DNS zones or SMTP relays.
-- **Native onboarding:** Stewards admit newcomers with single-use `cw-invite:v0:` tokens and signed `contact-bundle.json` files.
-- **Encrypted mail only:** Members exchange private correspondence exclusively through `[INTERNAL-E2EE]` `MailService`.
-
-### Later if needed (Stage 2)
-
-- **Trigger milestone:** Vanity URLs and opt-in `[EXTERNAL-UNENCRYPTED-GATEWAY]` email bridges wait until daily DNS-free client operation runs smoothly.
-- **Locked-in clearnet default:** Our default pairs **Cloudflare Registrar + Free DNS** (`~$10/year` wholesale) with **Amazon SES** (`$0.10` per `1,000` emails via three DKIM and MX DNS records).
-- **Why Amazon SES without Route 53:** Amazon SES is AWS's high-deliverability SMTP relay that bypasses `$5` VPS port-25 blocks and Gmail or Outlook spam filtering. Paid AWS Route 53 DNS is skipped because Cloudflare DNS is free.
-
-### Billing-privacy fallback
-
-- **Anonymous registrar option:** Operators may decide that registrar billing anonymity outweighs external SMTP inbox deliverability and register a domain through `Njalla` instead.
-- **Authoritative NixOS DNS:** Static authoritative zones run on NixOS `services.nsd` across `OVHcloud US` and `Hetzner Europe` without third-party DNS panels.
-- **Loopback resolver:** Local DNS resolution runs on NixOS `services.unbound` bound strictly to `127.0.0.1` and `::1`.
-
-## Clearnet signpost policy rules
-
-Any future landing page or external email bridge follows four strict boundaries from [foundation.md](foundation.md) and [security-and-drills.md](security-and-drills.md):
-
-- **Explicit downgrade labeling:** External email bridges always mark outbound and inbound messages as `[EXTERNAL-UNENCRYPTED-GATEWAY]` so members never confuse legacy SMTP with internal AEAD mail.
-- **No core dependency:** Removing the domain name or SMTP relay never stops existing members from peering, chatting or recovering keys.
-- **No paid static hosting:** Optional landing pages use static artifacts verified by `sha256-bundle-manifest-v0` rather than rented application servers.
-- **No member directory exposure:** Public web pages never list member rosters, active IP endpoints or private room keys.
-
-**Keep the clearnet signpost disposable and keep the peer mesh independent.**
+**Keep the gatehouse disposable and keep The Commonwealth sovereign.**

@@ -1,7 +1,7 @@
 # Security model and survival drills
 
 The Digital Commonwealth assumes individual devices, networks and server hosts will fail or turn hostile.
-Every security control isolates authority so no single operator or founder can read private mail, forge member signatures or shut down the network.
+Every security control isolates authority so no single operator or founder can read private mail, forge member signatures or shut down The Commonwealth.
 
 ## Trust boundaries
 
@@ -14,6 +14,9 @@ Every layer in [architecture.md](architecture.md) and [specifications.md](specif
 | Private rooms and mail | Sender and recipient keyholders only | Decrypt `[INTERNAL-E2EE]` payloads or strip AEAD headers |
 | Public feeds and `pear://` apps | Signed publisher (`Ed25519` + `SHA-256`) | Alter published archives or slip unsigned app updates past clients |
 | Operator nodes and backups | Each independent host operator (`scrypt` + AEAD) | Read another operator's raw state without its backup passphrase |
+
+Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`), while optional external SMTP mail to a member's `you@example.net` Commonwealth address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key.
+Sealed messages enter `BlindMirrorStore` tagged `[EXTERNAL-UNENCRYPTED-GATEWAY]` with zero plaintext stored on disk and zero silent downgrade (`ERR_DOWNGRADE_BLOCKED`).
 
 ### Visible network metadata
 
@@ -30,18 +33,18 @@ Member Ed25519 keys, local `Hypercore` history, `git bundle` repos and `100%` op
 If a founder turns corrupt or vanishes, members run `cw init-stewards --fork-from charter-ledger.json` on any `$5` VPS and swap `contact-bundle.json` to fork in 10 minutes with all identities intact.
 As long-term trust matures, governance upgrades to `2-of-3` co-stewards via `ROTATE_STEWARD` or `cw init-stewards --stewards 3 --threshold 2`.
 
-## Phased operator separation and Starlink CGNAT topology
+## Phased operator separation for home internet and CGNAT
 
-The network launches practically on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):
+The Commonwealth launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)):
 
 | Operator node | Network role | Isolation and recovery setup |
 |---|---|---|
 | Operator A (`OVHcloud US`, day-one VPS) | Public numeric `49737/udp` rendezvous and relay | Separate Linux host, steward key and `contact-bundle.json` signer |
 | Operator B (`Hetzner Europe`, multi-region expansion) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
-| Operator C (Home NixOS server) | `outboundOnly = true` behind Starlink CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
+| Operator C (Home NixOS server) | `outboundOnly = true` on home internet and CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
 
-Starlink CGNAT (`100.64.0.0/10`) blocks inbound port forwarding, so Operator C dials outbound to the VPS static IP just like Tailscale dials a coordination node.
-Because `--outbound-only` omits Operator C from `contact-bundle.json`, Starlink IP shifts or 1-day home power outages (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) never break member connections.
+Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static IPs or router port forwarding, so Operator C dials outbound to the VPS like Tailscale.
+Because `--outbound-only` omits Operator C from `contact-bundle.json`, home ISP IP shifts or 1-day power outages (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) never break member connections.
 Meanwhile, Operator C continuously mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if a VPS dies.
 That day-one pair guarantees complete data survival for a 5-minute rebuild onto any fresh `$5` VPS, while adding the second VPS in Europe delivers cross-region live rendezvous failover and faster regional peering.
 
@@ -79,6 +82,7 @@ node cli/cw.js drills --json
 
 Software survival fails if regular friends cannot join on their own.
 The consenting onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)) tests whether three nontechnical newcomers can complete onboarding without live help.
-Each participant receives only a one-page sheet and a `cw-invite:v0:` code, installs the client and sends a private message while `cw record-test12` checks `consentObtained === true` and strips all personal names, emails, IPs and timestamps.
+Each participant receives only a one-page sheet and a `cw-invite:v0:` code, installs the client and sends a private message.
+Then `cw record-test12` checks `consentObtained === true` and strips all personal names, emails, IPs and timestamps.
 
 **Assume every host is temporary and verify survival with live drills.**

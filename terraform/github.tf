@@ -1,6 +1,6 @@
 resource "github_repository" "monorepo" {
   name        = var.github_repository_name
-  description = "Invite-only, noncommercial P2P indie builder network with end-to-end encryption that no government, cloud host or founder can shut down"
+  description = "Est. 2026: An invite-only, peer-to-peer digital society for hackers, builders and self-hosters. A free network for free people."
   # Keep GitHub Pages disabled so README.md is the repository front page.
   homepage_url = null
   visibility   = "public"

@@ -1,10 +1,10 @@
 # Protocol and capability specifications
 
-This specification documents the wire formats, cryptographic primitives and eight-capability app boundary implemented in [commonwealth/](../commonwealth/README.md) and [capabilities-v0.json](../specs/capabilities-v0.json). Regular members never edit these fields by hand because the client and `cw` CLI enforce every rule automatically.
+This specification defines the wire formats, cryptographic primitives and eight-capability app boundary powering The Commonwealth in [commonwealth/](../commonwealth/README.md) and [capabilities-v0.json](../specs/capabilities-v0.json). Members never edit these fields by hand because the client and `cw` CLI enforce every rule automatically.
 
 ## Keys, recovery and invites (`@commonwealth/charter`)
 
-Member identity, social recovery and community admission use separate keys. Losing a device or leaving the community never erases your cryptographic identity or breaks your past signatures.
+Member identity, social recovery and society admission use separate keys. Losing a device or leaving The Commonwealth never erases your cryptographic identity or breaks your past signatures.
 
 ### Master keys, device subkeys and app personas
 
@@ -84,7 +84,7 @@ Builders can write apps in JavaScript, Rust, C, Go, Zig, Python or Hoon over loc
 Tier 1 member services and Tier 2 companion bridges enforce four safety invariants to block accidental data leaks and tampering:
 
 1. **Private-by-default rooms:** Chat channels default to private, end-to-end encrypted, `non_indexable` and `prohibit_ai_training`. Creating a searchable public knowledge archive requires explicit opt-in at channel creation.
-2. **No silent mail downgrades:** Internal correspondence requires `[INTERNAL-E2EE]` indicators and AEAD encryption. Any attempt to fall back to plaintext fails immediately with `ERR_DOWNGRADE_BLOCKED`.
+2. **Zero-plaintext mail and anti-downgrade:** Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`) with AEAD encryption. External SMTP mail to a member's `you@example.net` Commonwealth address ([future-legacy-services.md](future-legacy-services.md)) encrypts on arrival in RAM to the member's `X25519` public key. Sealed messages enter `BlindMirrorStore` tagged `[EXTERNAL-UNENCRYPTED-GATEWAY]` with zero plaintext stored on disk and zero silent downgrade (`ERR_DOWNGRADE_BLOCKED`).
 3. **Signed code and app bundles:** `GitExchangeService` replicates signed `git bundle` feeds. Community `pear://` apps verify against `sha256-bundle-manifest-v0` before execution.
 4. **Public-only bridge exports:** Optional Nostr export (`BIP-340` Schnorr `NIP-01`) and Urbit `%commonwealth` fact export accept only explicitly public posts. Both bridges refuse member rosters, private room messages and `non_indexable` entries.
 

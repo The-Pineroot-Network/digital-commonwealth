@@ -1,19 +1,19 @@
 # Operator deployment guide
 
-Digital Commonwealth operator nodes run the raw-UDP `HyperDHT` and `Hyperswarm` daemon on Linux hosts without containers or cloud vendor bindings.
+The Digital Commonwealth runs operator nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
 Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
-Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home Starlink server with `--outbound-only`).
-As the community grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home Starlink) for live failover and lower cross-region latency.
+Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home server with `--outbound-only`).
+As The Commonwealth grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home server) for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
-1. Open `49737/udp` on public VPS hosts; leave inbound UDP ports closed on `--outbound-only` home Starlink servers.
+1. Open `49737/udp` on public VPS hosts; leave inbound UDP ports closed on `--outbound-only` home servers.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
 3. Raise `net.core.rmem_max` and `net.core.wmem_max` to `7500000` bytes on Linux hosts that forward peer UDP traffic.
 
 ## Primary path: declarative NixOS
 
-The root [flake.nix](../flake.nix) packages `commonwealth-operator` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) service and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout uses an `EF02` BIOS boot partition alongside a `512M` `EF00` EFI system partition with removable GRUB installation so one configuration boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
+The root [flake.nix](../flake.nix) packages `commonwealth-operator` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) service and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
 
 ### Remote VPS or bare-metal install with nixos-anywhere
 
@@ -68,11 +68,11 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 }
 ```
 
-### Outbound-only CGNAT and Starlink home servers
+### Outbound-only home internet and CGNAT servers
 
-Starlink `100.64.0.0/10` CGNAT supports no inbound port forwarding, so the home server dials outbound to the VPS static IP just like Tailscale dials a coordination node.
-Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix)) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
-Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as the community grows:
+Home internet and CGNAT connections (cable, fiber, cellular or satellite) need zero router port forwarding or static IP because `--outbound-only` (`outboundOnly = true`) dials outbound to the VPS like Tailscale.
+Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix) for outbound-only home servers) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
+Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as The Commonwealth grows:
 
 ```nix
 {
@@ -107,8 +107,8 @@ Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day on
 ```
 
 Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after occasional 1-day power outages.
-Because `--outbound-only` leaves the home server out of `contact-bundle.json`, Starlink IP shifts or home outages never break member connections.
-Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks and `git bundle` feeds, and the `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
+Because `--outbound-only` leaves the home server out of `contact-bundle.json`, home ISP IP shifts or power outages never break member connections.
+Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks and `git bundle` feeds. The `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
 That gives full data survival for a 5-minute rebuild onto any fresh `$5` VPS, while a second regional VPS adds zero-downtime live rendezvous failover and lower cross-region latency.
 
 ## Encrypted home-workstation backup pull
@@ -137,7 +137,7 @@ The script creates system user `commonwealth`, installs locked production npm de
 ## Inspecting the signed contact bundle
 
 On first start, the daemon generates an `Ed25519` keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`).
-Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or migrate communities with `--fork-from`, then verify the bundle before sharing endpoints with members:
+Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or fork The Commonwealth with `--fork-from`, then verify the bundle before sharing endpoints with members:
 
 ```bash
 cw contact-verify --bundle /var/lib/commonwealth/contact-bundle.json
