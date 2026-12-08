@@ -59,7 +59,7 @@ The remaining steps test live WAN and Starlink resilience, ship a daily client a
 
 Long-term multi-operator hosting diversity, legal structure and permanent member applications remain open.
 No single host, legal entity or permanent application flow is selected yet.
-Historical pre-cutover platform research and prototype trials are archived at Git tag `archive/founding-research-v0`.
+Historical pre-cutover platform research and prototype trials are archived at Git tag `archive/founding-research-v0` and summarized in [Why We Picked This Stack](https://gist.github.com/a-schaefers/bec5ba1ca584ac6e1d40f73421bf6a88).
 
 ### Local documentation checks
 
