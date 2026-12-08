@@ -9,9 +9,9 @@ flowchart TD
     A["Allied Communities (Urbit Ships and Nostr Readers)"] --> T2["Optional Bridges (Urbit %commonwealth and Nostr Public Feed)"]
     T1 --> SDK["@commonwealth/sdk (8 Plain JSON App Capabilities)"]
     T2 --> SDK
-    SDK --> CH["@commonwealth/charter (Ed25519 Keys, 2-of-3 Stewards, Friend Recovery)"]
+    SDK --> CH["@commonwealth/charter (Ed25519 Keys, 1-of-1 to 2-of-3 Stewards, Friend Recovery, 10-Min Fork)"]
     SDK --> MS["@commonwealth/mesh (Hyperswarm Noise Mesh and BlindMirrorStore Relays)"]
-    CH --> OP["Operator Nodes ($0 Home Hardware behind Starlink or $5 Linux VPS)"]
+    CH --> OP["Operator Nodes (1 $5 Public VPS + $0 Home Starlink Server, Scaling to Multi-Region VPS)"]
     MS --> OP
 ```
 
@@ -22,24 +22,24 @@ No external cloud database, proprietary SaaS account or container registry holds
 
 The peer runtime builds on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0`, `Hyperswarm 4.17.2` and `Bare 1.40.0`).
 All `81` locked npm packages carry `100%` permissive licenses (`Apache-2.0`, `MIT` and `ISC`).
-A `300`-line portable layer adds co-steward voting, friend key recovery and encrypted mail above Holepunch.
+A `300`-line portable layer adds founder-steward and co-steward governance, community forking, friend key recovery and encrypted mail above Holepunch.
 
 ## Four software layers
 
 ### 1. Charter and identity (`@commonwealth/charter`)
 
 Members generate Ed25519 signing keys, X25519 encryption keys and per-device subkeys locally.
-Three trusted friends can hold 2-of-3 recovery shares so a lost laptop never locks a member out permanently.
+Three trusted friends hold `2-of-3` Shamir recovery shares so a lost laptop never locks a member out permanently.
 Newcomers join through single-use `cw-invite:v0:` invite codes that require zero legal names, email addresses or phone numbers.
-Governance runs through a 2-of-3 co-steward `CharterLedger` paired with a dissent-protected `DueProcessLedger`.
+`cw init-stewards` starts with light-handed `1-of-1` founder-steward governance (`threshold: 1`) on `CharterLedger` paired with `DueProcessLedger`, and upgrades to `2-of-3` co-stewards via `ROTATE_STEWARD` as trust grows.
+Members can fork anytime via `cw init-stewards --fork-from charter-ledger.json` onto any `$5` VPS in 10 minutes while keeping their keys, active roster and signatures.
 
 ### 2. Peer mesh and offline delivery (`@commonwealth/mesh`)
 
 Peers discover and verify each other using signed numeric `contact-bundle.json` files over `49737/udp` without DNS.
 `Hyperswarm` establishes Noise-authenticated direct streams between online devices and operator nodes.
 When a laptop or phone is offline or behind strict NAT, `BlindMirrorStore` relays store encrypted envelopes they cannot read.
-Operators and members export cold `.cwbackup` snapshots.
-Home servers behind Starlink CGNAT connect using `--outbound-only` mode without opening inbound firewall ports.
+Operators and members export cold `.cwbackup` snapshots, while home servers behind Starlink CGNAT dial outbound with `--outbound-only`.
 
 ### 3. Eight-part app SDK (`@commonwealth/sdk`)
 
@@ -56,19 +56,18 @@ Builders distribute apps directly over `pear://` links without an app-store gate
 
 ### 4. Member services and optional bridges (`commonwealth/services/` and `commonwealth/bridges/`)
 
-Tier 1 services provide the daily tools members need:
+Tier 1 services provide the daily tools members need: `ChannelsService` for private encrypted rooms and opt-in public archives, `MailService` for `[INTERNAL-E2EE]` private mail with anti-downgrade checks and `GitExchangeService` for P2P `git bundle` code replication.
+Tier 2 bridges connect outward optionally without exposing private member data: Urbit links `%commonwealth` ships with two-way Ed25519 proofs, while Nostr exports public announcements only.
 
-- `ChannelsService` for private encrypted rooms and explicit opt-in public archives.
-- `MailService` for `[INTERNAL-E2EE]` private member mail with anti-downgrade checks.
-- `GitExchangeService` for peer-to-peer `git bundle` and `pear://` code replication.
+## Phased deployment topology
 
-Tier 2 bridges connect outward optionally without exposing private member data.
-Urbit users link `%commonwealth` ships with two-way Ed25519 proofs.
-Nostr bridges export public announcements only and never forward private messages.
-
-## Physical deployment topology
-
-Operator nodes are interchangeable Linux hosts running on public VPS providers or home hardware:
+The network launches on two machines (`~$5/month`) and grows to three machines (`~$10/month`) alongside `1-of-1` to `2-of-3` governance.
+On day one, one static-IP `$5` Linux VPS (`49737/udp`) handles public UDP rendezvous and `BlindMirrorStore` relays alongside a `$0` home NixOS server behind Starlink CGNAT (`--outbound-only`).
+Because Starlink CGNAT (`100.64.0.0/10`) blocks inbound port forwarding, the home server dials outbound to the VPS static IP just like Tailscale dials a coordination node.
+Keeping the home server out of `contact-bundle.json` means Starlink IP changes or 1-day power outages never break member connections.
+Meanwhile, the home server mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if the VPS dies.
+That launch pair guarantees complete data survival for a 5-minute rebuild onto any fresh `$5` VPS, though a single offline VPS pauses new incoming connections until rebuilt.
+Adding a second `$5` VPS in another region (`OVHcloud US` + `Hetzner Europe` + home Starlink server) provides both zero-downtime cross-region live rendezvous failover and lower cross-region latency for US and European members.
 
 | Operator role | Network path | Software profile |
 |---|---|---|
@@ -80,10 +79,7 @@ Operator nodes are interchangeable Linux hosts running on public VPS providers o
 
 Operators run `commonwealth/cli/operator_daemon.js` directly on host Linux UDP sockets with zero Docker layers.
 Declarative NixOS configurations in [flake.nix](../flake.nix) and [nix/module.nix](../nix/module.nix) build reproducible VPS hosts, custom ISO installers and outbound-only Starlink nodes.
-Operators on standard Ubuntu or Debian hosts use the plain `systemd` installer documented in [deploy/README.md](../deploy/README.md) and [scripts/bootstrap-operator.sh](../scripts/bootstrap-operator.sh).
-
-Portable continuous integration runs across six parallel shards via [scripts/run-shard.sh](../scripts/run-shard.sh):
-`repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges`.
-That script works identically locally, on GitHub Actions or on any self-hosted Forgejo runner.
+Operators on standard Ubuntu or Debian hosts use the plain `systemd` installer in [deploy/README.md](../deploy/README.md) and [scripts/bootstrap-operator.sh](../scripts/bootstrap-operator.sh).
+Portable six-shard CI via [scripts/run-shard.sh](../scripts/run-shard.sh) runs identically locally, on GitHub Actions or on self-hosted Forgejo.
 
 **Trust the mathematics. Verify the software. Make the infrastructure disposable.**

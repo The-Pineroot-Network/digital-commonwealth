@@ -40,7 +40,9 @@ Clearnet domain and email spending follows a strict two-stage schedule tied to r
 
 ### Now (Stage 1)
 
-Stage 1 covers the live three-operator WAN drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), daily member client rollout and the three-person onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)):
+Stage 1 covers the live WAN and Starlink drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), daily member client rollout and the three-person onboarding check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)).
+Operators launch on one public `$5` NixOS VPS plus the home Starlink `--outbound-only` NixOS server for full data survival.
+As the community grows, they expand to the three-node multi-region setup (`OVHcloud US` + `Hetzner Europe` + home Starlink server) for live failover and lower cross-region latency:
 
 - **Zero domain spend:** Operators spend `$0` on domain names, DNS zones or SMTP relays.
 - **Native onboarding:** Stewards admit newcomers with single-use `cw-invite:v0:` tokens and signed `contact-bundle.json` files.

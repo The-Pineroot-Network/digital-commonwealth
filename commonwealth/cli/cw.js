@@ -44,8 +44,8 @@ Usage:
   cw <command> [options]
 
 Commands:
-  init-stewards   --dir <dir> [--name <commonwealthName>] [--bootstrap <ip:port[,ip:port]>] [--json]
-  invite          --dir <dir> --steward <stewardId> [--bootstrap <ip:port[,ip:port]>] [--ttl <seconds>] [--hint <nonPiiTag>] [--json]
+  init-stewards   --dir <dir> [--name <commonwealthName>] [--bootstrap <ip:port[,ip:port]>] [--stewards <count>] [--threshold <k>] [--fork-from <ledgerFile>] [--json]
+  invite          --dir <dir> [--steward <stewardId>] [--bootstrap <ip:port[,ip:port]>] [--ttl <seconds>] [--hint <nonPiiTag>] [--json]
   onboard         --dir <memberDir> --label <handle> --invite <cw-invite:v0:...> --passphrase <pw> [--stewards-dir <dir>] [--json]
   recover         --share1 <path> --share2 <path> --label <handle> --out <memberDir> --passphrase <pw> [--json]
   contact-verify  --bundle <path> [--expected-signer <pubHex>] [--json]
@@ -171,6 +171,18 @@ function emitOutput(io, asJson, payload, textLines) {
   }
 }
 
+function parseIntOption(raw, min, max, errorMessage) {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!/^\d+$/.test(trimmed)) {
+    throw new CliUsageError(errorMessage);
+  }
+  const value = Number(trimmed);
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw new CliUsageError(errorMessage);
+  }
+  return value;
+}
+
 async function handleInitStewards(args, io, globalJson) {
   const { values } = parseArgs({
     args,
@@ -180,6 +192,9 @@ async function handleInitStewards(args, io, globalJson) {
       dir: { type: 'string' },
       name: { type: 'string' },
       bootstrap: { type: 'string' },
+      stewards: { type: 'string' },
+      threshold: { type: 'string' },
+      'fork-from': { type: 'string' },
       json: { type: 'boolean', default: false }
     }
   });
@@ -191,7 +206,36 @@ async function handleInitStewards(args, io, globalJson) {
   }
   const bootstrapEndpoints = parseBootstrapList(values.bootstrap || '127.0.0.1:49737');
 
-  const stewardIds = ['steward-a', 'steward-b', 'steward-c'];
+  const stewardCount =
+    values.stewards !== undefined
+      ? parseIntOption(values.stewards, 1, 26, '--stewards must be an integer between 1 and 26')
+      : 1;
+  const defaultThreshold = stewardCount === 1 ? 1 : Math.floor(stewardCount / 2) + 1;
+  const threshold =
+    values.threshold !== undefined
+      ? parseIntOption(
+          values.threshold,
+          1,
+          stewardCount,
+          `--threshold must be an integer between 1 and ${stewardCount}`
+        )
+      : defaultThreshold;
+
+  let sourceLedger = null;
+  if (values['fork-from'] !== undefined) {
+    const forkRaw = typeof values['fork-from'] === 'string' ? values['fork-from'].trim() : '';
+    if (!forkRaw) {
+      throw new CliUsageError('--fork-from must be a non-empty ledger file path');
+    }
+    const forkPath = path.resolve(forkRaw);
+    const sourceData = await readJsonFile(forkPath, 'fork-from ledger');
+    if (!sourceData || !Array.isArray(sourceData.entries)) {
+      throw new CliUsageError('Invalid --fork-from ledger format: missing entries array');
+    }
+    sourceLedger = CharterLedger.fromEntries(sourceData.entries);
+  }
+
+  const stewardIds = Array.from({ length: stewardCount }, (_, i) => `steward-${String.fromCharCode(97 + i)}`);
   const stewardKeypairs = {};
   const stewardPubs = {};
   for (const sid of stewardIds) {
@@ -207,7 +251,7 @@ async function handleInitStewards(args, io, globalJson) {
     payload: {
       commonwealthName,
       charterPub: charterKp.publicKeyHex,
-      threshold: 2,
+      threshold,
       stewards: stewardPubs
     },
     signers: stewardIds.map((sid) => ({
@@ -216,7 +260,39 @@ async function handleInitStewards(args, io, globalJson) {
     }))
   });
 
-  const ledger = CharterLedger.fromEntries([genesisOp]);
+  const forkAdmitOps = [];
+  let forkedFromCharterPub = null;
+  if (sourceLedger) {
+    const sourceSnap = sourceLedger.snapshot();
+    forkedFromCharterPub = sourceSnap.charterPub;
+    const activeMembers = Object.values(sourceSnap.members || {})
+      .filter((m) => m && m.active === true)
+      .sort((a, b) => (a.memberId < b.memberId ? -1 : a.memberId > b.memberId ? 1 : 0));
+    const forkSigners = stewardIds.slice(0, threshold).map((sid) => ({
+      stewardId: sid,
+      seedHex: stewardKeypairs[sid].seedHex
+    }));
+    for (let i = 0; i < activeMembers.length; i += 1) {
+      const m = activeMembers[i];
+      forkAdmitOps.push(
+        createSignedCharterOp({
+          seq: i + 1,
+          type: 'ADMIT_MEMBER',
+          payload: {
+            memberId: m.memberId,
+            label: m.label,
+            ed25519Pub: m.ed25519Pub,
+            x25519Pub: m.x25519Pub,
+            scopes: Array.isArray(m.scopes) ? m.scopes : []
+          },
+          signers: forkSigners
+        })
+      );
+    }
+  }
+
+  const entries = [genesisOp, ...forkAdmitOps];
+  const ledger = CharterLedger.fromEntries(entries);
   const contactBundle = createContactBundle({
     commonwealthId: commonwealthName,
     charterPubHex: charterKp.publicKeyHex,
@@ -264,7 +340,7 @@ async function handleInitStewards(args, io, globalJson) {
     ledgerPath,
     {
       version: 1,
-      entries: [genesisOp],
+      entries,
       snapshot: ledger.snapshot()
     },
     0o600
@@ -279,19 +355,26 @@ async function handleInitStewards(args, io, globalJson) {
     commonwealthName,
     charterPub: charterKp.publicKeyHex,
     stewards: stewardPubs,
-    threshold: 2,
+    threshold,
     bootstrapEndpoints,
     ledgerPath,
-    contactBundlePath
+    contactBundlePath,
+    forkedFromCharterPub,
+    forkedMembersCount: forkAdmitOps.length
   };
 
-  emitOutput(io, asJson, result, [
-    `Initialized 2-of-3 stewards for "${commonwealthName}" in ${dir}`,
+  const textLines = [
+    `Initialized ${threshold}-of-${stewardCount} steward charter for "${commonwealthName}" in ${dir}`,
     `Charter public key: ${charterKp.publicKeyHex}`,
     `Bootstrap endpoints: ${bootstrapEndpoints.join(', ')}`,
     `Ledger: ${ledgerPath}`,
     `Contact bundle: ${contactBundlePath}`
-  ]);
+  ];
+  if (sourceLedger) {
+    textLines.push(`Forked active members carried over: ${forkAdmitOps.length}`);
+  }
+
+  emitOutput(io, asJson, result, textLines);
   return 0;
 }
 
@@ -311,10 +394,18 @@ async function handleInvite(args, io, globalJson) {
   });
   const asJson = Boolean(globalJson || values.json);
   const dir = path.resolve(requireStringOption(values, 'dir'));
-  const stewardId = requireStringOption(values, 'steward');
 
   const { ledger } = await loadLedgerFile(dir);
   const activeStewards = ledger.getActiveStewards();
+  const activeStewardIds = Object.keys(activeStewards);
+  let stewardId;
+  if (typeof values.steward === 'string' && values.steward.trim().length > 0) {
+    stewardId = values.steward.trim();
+  } else if (activeStewardIds.length === 1) {
+    stewardId = activeStewardIds[0];
+  } else {
+    throw new CliUsageError('Missing required option --steward (multiple active stewards exist)');
+  }
   if (!activeStewards[stewardId]) {
     throw new CliUsageError(`Steward "${stewardId}" is not an active steward in ${dir}`);
   }

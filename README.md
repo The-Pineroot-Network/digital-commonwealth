@@ -2,9 +2,9 @@
 
 ## Abstract (TL;DR)
 
-- **What this is:** The Digital Commonwealth is an invitation-only, noncommercial, nonpartisan community and indie builder network grounded in classical liberal principles ([Charter and Principles](docs/foundation.md)). No single country, government, corporation, cloud host, domain registry, administrator or founder can capture it or shut it down ([Security and Drills](docs/security-and-drills.md)).
-- **How it runs ([System Architecture](docs/architecture.md) and [Protocol Specifications](docs/specifications.md)):** Members connect peer-to-peer over Holepunch (`Pear` and `Hypercore`) under `100%` permissive licenses with zero central servers, Docker layers or required domains. Anyone can run an operator node on a `$0` home machine (even behind Starlink CGNAT) or a `$5` Linux VPS using NixOS ([flake.nix](flake.nix)) or plain `systemd` ([deploy/](deploy/README.md)). A small `300`-line layer adds 2-of-3 co-steward voting, 2-of-3 friend key recovery and end-to-end encrypted mail, plus optional Urbit and Nostr bridges.
-- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** Working JavaScript code passes `34/34` multi-node tests across member invites, encrypted chat, private mail, P2P `git bundle` sharing and founder-loss drills. Next up are (1) a live 3-operator WAN and Starlink drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), (2) a daily-driver member app and (3) a 3-person usability check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)). Optional web signposts and external email gateways stay deferred ([Clearnet Signpost Policy](docs/future-legacy-services.md)), while long-term hosting diversity, legal structure and permanent member applications remain open.
+- **What this is:** The Digital Commonwealth is an invitation-only, noncommercial, nonpartisan community and indie builder network grounded in classical liberal principles ([Charter and Principles](docs/foundation.md)). No single country, government, corporation, cloud host, domain registry, administrator or founder can trap its members or shut it down ([Security and Drills](docs/security-and-drills.md)).
+- **How it runs ([System Architecture](docs/architecture.md) and [Protocol Specifications](docs/specifications.md)):** Members connect peer-to-peer over Holepunch (`Pear` and `Hypercore`) under `100%` permissive licenses with zero central servers, Docker layers or required domains. Launching takes one `$5` Linux VPS plus a `$0` home Starlink server (`--outbound-only`). Adding a second `$5` VPS in another region brings live failover and faster cross-region peering ([flake.nix](flake.nix) and [deploy/](deploy/README.md)). A `300`-line layer adds light-handed `1-of-1` founder-steward governance (upgradable to `2-of-3` co-stewards) with a 10-minute member right to fork, `2-of-3` friend key recovery, encrypted mail and optional Urbit and Nostr bridges.
+- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** Working JavaScript code passes `35/35` multi-node tests across member invites, encrypted chat, private mail, P2P `git bundle` sharing, community forks and survival drills. Next up are (1) a live WAN and Starlink drill ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1)), (2) a daily-driver member app and (3) a 3-person usability check ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2)). Optional web signposts and external email gateways stay deferred ([Clearnet Signpost Policy](docs/future-legacy-services.md)), while long-term hosting diversity, legal structure and permanent member applications remain open.
 
 ## Founding doctrine and project brief
 
@@ -12,16 +12,16 @@ The Commonwealth separates its founding charter ([docs/foundation.md](docs/found
 
 | Sovereignty pillar | How the software enforces it |
 |---|---|
-| `1. Civic and philosophical charter` | Members join through single-use invite codes with zero personal data collected, 2-of-3 co-steward voting and written due-process rules that ban political purge kickouts |
+| `1. Civic and philosophical charter` | Members join through single-use invite codes with zero personal data collected, transparent founder-steward governance (upgradable to `2-of-3` co-stewards) and due-process rules that ban political kickouts |
 | `2. Cryptographic sovereignty` | Members hold their own keys on their own devices, split backup recovery shares across 2-of-3 trusted friends and store only unreadable encrypted envelopes on relay nodes |
-| `3. Infrastructure and data sovereignty` | Independent volunteers run interchangeable `$0` to `$6` Linux boxes, store data in open `Hypercore` logs and `git bundle` files and pull encrypted off-site backups |
-| `4. Institutional founder-independence` | Automated drills wipe the original founder's keys, disk and domain name, then verify that remaining members keep chatting, shipping code and inviting newcomers |
-| `5. Network sovereignty and privacy` | Nodes punch direct encrypted UDP tunnels across home routers and Starlink CGNAT by numeric public key, with optional Tor, I2P or Veilid privacy routing later |
+| `3. Infrastructure and data sovereignty` | Runs day one on one `$5` VPS plus a `$0` home Starlink server (scaling to US and European VPS failover), storing data in open `Hypercore` logs, `git bundle` files and encrypted backups |
+| `4. Institutional founder-independence` | Members keep their own keys, local message logs and open code so they can fork the community onto any `$5` VPS in 10 minutes (`cw init-stewards --fork-from`) if a founder ever turns corrupt or vanishes |
+| `5. Network sovereignty and privacy` | Nodes punch encrypted UDP tunnels across home routers and Starlink CGNAT by numeric public key without port forwarding, with optional Tor, I2P or Veilid privacy routing later |
 
 Three practical rules from [docs/foundation.md](docs/foundation.md) keep the network approachable for regular members and open to indie builders:
 
 - **One network, two experiences:** Regular members join with a single invite code and never touch server setup, legal names or phone numbers. Indie builders can write apps in any language (JavaScript, Rust, C, Go, Zig, Python or Hoon) against eight plain JSON capability contracts ([capabilities-v0.json](specs/capabilities-v0.json)).
-- **Identity separated from membership:** Your personal cryptographic key, your community membership, your per-app permissions and server operator rights are four separate things. Leaving the community or revoking an app never erases your identity or breaks your past signatures.
+- **Identity separated from membership:** Your personal cryptographic key, your community membership, your per-app permissions and server operator rights are four separate things. Leaving, forking the network or revoking an app never erases your identity or breaks your past signatures.
 - **Small foundation, community ecosystem:** *"Adopt first, compose where necessary, build only where justified."* The core repo maintains only invites, key recovery, encrypted transport and the 8-part app SDK. Community builders publish their own apps over peer-to-peer `pear://` links without an app-store gatekeeper.
 
 ## Architecture and active software stack
@@ -32,18 +32,18 @@ flowchart TD
     A["Allied Communities (Urbit Ships and Nostr Readers)"] --> T2["Optional Bridges (Urbit %commonwealth Desk and Nostr Public Feed)"]
     T1 --> SDK["@commonwealth/sdk (8 App Capabilities in Plain JSON)"]
     T2 --> SDK
-    SDK --> CH["@commonwealth/charter (Invites, 2-of-3 Stewards, Friend Key Recovery)"]
+    SDK --> CH["@commonwealth/charter (Invites, Founder or Co-Steward Ledger, Friend Recovery, 10-Min Fork)"]
     SDK --> MS["@commonwealth/mesh (Direct Encrypted P2P Sync and Blind Offline Mailboxes)"]
-    CH --> OP["Independent Operator Nodes ($0 Home Hardware or $5 Linux VPS, No DNS Required)"]
+    CH --> OP["Operator Nodes (1 $5 Public VPS + $0 Home Starlink Server, Scaling to Multi-Region VPS)"]
     MS --> OP
 ```
 
 | Workspace module | Role | What it does in plain English |
 |---|---|---|
-| [commonwealth/packages/charter/](commonwealth/packages/charter/index.js) | `@commonwealth/charter` | Member keys, device subkeys, 2-of-3 friend key recovery, single-use invite codes and 2-of-3 steward voting |
+| [commonwealth/packages/charter/](commonwealth/packages/charter/index.js) | `@commonwealth/charter` | Member keys, device subkeys, `2-of-3` friend key recovery, single-use invites, `1-of-1` to `2-of-3` steward ledger and community fork support |
 | [commonwealth/packages/mesh/](commonwealth/packages/mesh/index.js) | `@commonwealth/mesh` | Direct peer-to-peer sync without DNS, zero-knowledge offline message relays, encrypted backups and survival drills |
 | [commonwealth/packages/sdk/](commonwealth/packages/sdk/index.js) | `@commonwealth/sdk` | Eight-part sandboxed app toolkit (`identity`, `authorization`, `storage`, `communications`, `publishing`, `federation`, `event` and `applicationDiscovery`) |
-| [commonwealth/cli/](commonwealth/cli/cw.js) | `cw` CLI and daemon | Command-line tool for invites, onboarding, key recovery, backups, survival drills and the always-on operator daemon |
+| [commonwealth/cli/](commonwealth/cli/cw.js) | `cw` CLI and daemon | Command-line tool for invites, onboarding, community forks (`--fork-from`), key recovery, backups, drills and the operator daemon |
 | [commonwealth/services/](commonwealth/services/index.js) | Tier 1 member services | End-to-end encrypted chat channels, opt-in public archives, private member mail and peer-to-peer `git bundle` code sharing |
 | [commonwealth/bridges/](commonwealth/bridges/index.js) | Tier 2 optional bridges | Optional two-way identity link for Urbit ships (`%commonwealth`) and optional public announcer for Nostr readers |
 | [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS server packaging | One-command reproducible Linux server image, firewall rules, automated off-site SSH backup timer and Starlink outbound mode |

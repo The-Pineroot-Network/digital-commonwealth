@@ -7,7 +7,11 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { importPortableIdentityBundle, CharterLedger } = require('../../packages/charter');
+const {
+  importPortableIdentityBundle,
+  CharterLedger,
+  createSignedCharterOp
+} = require('../../packages/charter');
 const { runCli } = require('../cw');
 const {
   UsabilityValidationError,
@@ -59,7 +63,7 @@ test('full CLI workflow: init-stewards -> contact-verify -> invite -> onboard ->
   ]);
   assert.notEqual(dnsReject.exitCode, 0);
 
-  // 1. init-stewards
+  // 1. init-stewards (explicit 2-of-3 co-steward setup)
   const initRes = await execCli([
     'init-stewards',
     '--dir',
@@ -68,6 +72,10 @@ test('full CLI workflow: init-stewards -> contact-verify -> invite -> onboard ->
     'Test Commonwealth',
     '--bootstrap',
     '127.0.0.1:49737,[::1]:49738',
+    '--stewards',
+    '3',
+    '--threshold',
+    '2',
     '--json'
   ]);
   assert.equal(initRes.exitCode, 0, initRes.stderr);
@@ -440,4 +448,181 @@ test('cw.js executable invocation via child_process.execFileSync', async (t) => 
   assert.equal(parsed.ok, true);
   assert.equal(parsed.commonwealthName, 'Subprocess Test');
   assert.deepEqual(parsed.bootstrapEndpoints, ['127.0.0.1:49737']);
+});
+
+test('default 1-of-1 founder-steward init-stewards, single-steward invite and --fork-from community fork', async (t) => {
+  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cw-cli-fork-'));
+  t.after(async () => {
+    await fs.rm(workDir, { recursive: true, force: true });
+  });
+
+  const founderDir = path.join(workDir, 'founder-stewards');
+  const multiDir = path.join(workDir, 'multi-stewards');
+  const aliceDir = path.join(workDir, 'member-alice');
+  const bobDir = path.join(workDir, 'member-bob');
+  const forkDir = path.join(workDir, 'forked-stewards');
+
+  // 1. Default 1-of-1 founder-steward init-stewards
+  const founderRes = await execCli([
+    'init-stewards',
+    '--dir',
+    founderDir,
+    '--name',
+    'Founder Net',
+    '--bootstrap',
+    '127.0.0.1:49737',
+    '--json'
+  ]);
+  assert.equal(founderRes.exitCode, 0, founderRes.stderr);
+  const founderJson = JSON.parse(founderRes.stdout);
+  assert.equal(founderJson.ok, true);
+  assert.equal(founderJson.threshold, 1);
+  assert.deepEqual(Object.keys(founderJson.stewards), ['steward-a']);
+
+  // 2. invite omits --steward cleanly when 1 steward is active
+  const inviteAliceRes = await execCli([
+    'invite',
+    '--dir',
+    founderDir,
+    '--hint',
+    'founding-member',
+    '--json'
+  ]);
+  assert.equal(inviteAliceRes.exitCode, 0, inviteAliceRes.stderr);
+  const inviteAliceJson = JSON.parse(inviteAliceRes.stdout);
+  assert.equal(inviteAliceJson.ok, true);
+  assert.equal(inviteAliceJson.issuerStewardId, 'steward-a');
+
+  // Verify invite without --steward fails on a 3-steward directory
+  const multiInitRes = await execCli([
+    'init-stewards',
+    '--dir',
+    multiDir,
+    '--name',
+    'Multi Net',
+    '--stewards',
+    '3',
+    '--json'
+  ]);
+  assert.equal(multiInitRes.exitCode, 0, multiInitRes.stderr);
+  const multiInviteFail = await execCli([
+    'invite',
+    '--dir',
+    multiDir,
+    '--hint',
+    'ambiguous',
+    '--json'
+  ]);
+  assert.notEqual(multiInviteFail.exitCode, 0);
+
+  // 3. Onboard alice and bob, then revoke bob on founderDir
+  const onboardAliceRes = await execCli([
+    'onboard',
+    '--dir',
+    aliceDir,
+    '--label',
+    'alice',
+    '--invite',
+    inviteAliceJson.code,
+    '--passphrase',
+    'alice-passphrase-123',
+    '--stewards-dir',
+    founderDir,
+    '--json'
+  ]);
+  assert.equal(onboardAliceRes.exitCode, 0, onboardAliceRes.stderr);
+  const aliceJson = JSON.parse(onboardAliceRes.stdout);
+
+  const inviteBobRes = await execCli([
+    'invite',
+    '--dir',
+    founderDir,
+    '--hint',
+    'second-member',
+    '--json'
+  ]);
+  assert.equal(inviteBobRes.exitCode, 0, inviteBobRes.stderr);
+  const inviteBobJson = JSON.parse(inviteBobRes.stdout);
+
+  const onboardBobRes = await execCli([
+    'onboard',
+    '--dir',
+    bobDir,
+    '--label',
+    'bob',
+    '--invite',
+    inviteBobJson.code,
+    '--passphrase',
+    'bob-passphrase-456',
+    '--stewards-dir',
+    founderDir,
+    '--json'
+  ]);
+  assert.equal(onboardBobRes.exitCode, 0, onboardBobRes.stderr);
+  const bobJson = JSON.parse(onboardBobRes.stdout);
+
+  const founderLedgerPath = path.join(founderDir, 'charter-ledger.json');
+  const founderLedgerData = JSON.parse(await fs.readFile(founderLedgerPath, 'utf8'));
+  const stewardASecret = JSON.parse(
+    await fs.readFile(path.join(founderDir, 'stewards', 'steward-a.json'), 'utf8')
+  );
+  const revokeOp = createSignedCharterOp({
+    seq: founderLedgerData.entries.length,
+    type: 'REVOKE_MEMBERSHIP',
+    payload: {
+      memberId: bobJson.id,
+      ruleCitation: 'Charter Section 4.2 (Spam Flooding)',
+      evidenceDigest: 'sha256:0000000000000000000000000000000000000000000000000000000000000001',
+      reasonSummary: 'Confirmed automated flood abuse on test channel',
+      appealWindowSeconds: 86400
+    },
+    signers: [{ stewardId: 'steward-a', seedHex: stewardASecret.seedHex }]
+  });
+  const updatedEntries = [...founderLedgerData.entries, revokeOp];
+  const updatedFounderLedger = CharterLedger.fromEntries(updatedEntries);
+  await fs.writeFile(
+    founderLedgerPath,
+    JSON.stringify(
+      {
+        version: 1,
+        entries: updatedEntries,
+        snapshot: updatedFounderLedger.snapshot()
+      },
+      null,
+      2
+    ),
+    'utf8'
+  );
+
+  // 4. Community fork carrying over only active members
+  const forkRes = await execCli([
+    'init-stewards',
+    '--dir',
+    forkDir,
+    '--name',
+    'Forked Net',
+    '--bootstrap',
+    '127.0.0.1:49740',
+    '--fork-from',
+    founderLedgerPath,
+    '--json'
+  ]);
+  assert.equal(forkRes.exitCode, 0, forkRes.stderr);
+  const forkJson = JSON.parse(forkRes.stdout);
+
+  // 5. Verify forked charter identity and carried-over active membership
+  assert.equal(forkJson.ok, true);
+  assert.equal(forkJson.forkedMembersCount, 1);
+  assert.equal(forkJson.forkedFromCharterPub, founderJson.charterPub);
+  assert.notEqual(forkJson.charterPub, founderJson.charterPub);
+
+  const forkedLedgerData = JSON.parse(
+    await fs.readFile(path.join(forkDir, 'charter-ledger.json'), 'utf8')
+  );
+  const forkedLedger = CharterLedger.fromEntries(forkedLedgerData.entries);
+  assert.equal(forkedLedger.isActiveMember(aliceJson.id), true);
+  const carriedAlice = forkedLedger.getMember(aliceJson.id);
+  assert.equal(carriedAlice.ed25519Pub, aliceJson.ed25519Pub);
+  assert.equal(carriedAlice.x25519Pub, aliceJson.x25519Pub);
+  assert.equal(forkedLedger.getMember(bobJson.id), null);
 });
