@@ -35,7 +35,7 @@ done | tee "$output/downloads.log"
   if ! cargo build --manifest-path "$lab/contract/Cargo.toml" \
       --target-dir "$scratch/contract-target" \
       --release --locked --offline --target wasm32-unknown-unknown; then
-    cargo fetch --manifest-path "$lab/contract/Cargo.toml" --locked --target wasm32-unknown-unknown
+    cargo fetch --manifest-path "$lab/contract/Cargo.toml" --locked
     cargo build --manifest-path "$lab/contract/Cargo.toml" \
       --target-dir "$scratch/contract-target" \
       --release --locked --offline --target wasm32-unknown-unknown
