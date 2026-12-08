@@ -9,13 +9,22 @@ resource "github_repository" "monorepo" {
   has_discussions = false
   has_projects    = false
   has_wiki        = false
+  is_template     = false
 
-  allow_auto_merge       = true
-  allow_squash_merge     = true
-  allow_merge_commit     = true
-  allow_rebase_merge     = true
-  allow_update_branch    = true
-  delete_branch_on_merge = true
+  allow_auto_merge            = true
+  allow_forking               = true
+  allow_squash_merge          = true
+  allow_merge_commit          = true
+  allow_rebase_merge          = true
+  allow_update_branch         = true
+  archived                    = false
+  auto_init                   = false
+  delete_branch_on_merge      = true
+  merge_commit_message        = "PR_TITLE"
+  merge_commit_title          = "MERGE_MESSAGE"
+  squash_merge_commit_message = "COMMIT_MESSAGES"
+  squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
+  web_commit_signoff_required = false
 
   topics = [
     "decentralized",
@@ -45,8 +54,45 @@ resource "github_repository_dependabot_security_updates" "monorepo" {
   enabled    = true
 }
 
+resource "github_actions_repository_permissions" "monorepo" {
+  repository           = github_repository.monorepo.name
+  enabled              = true
+  allowed_actions      = "selected"
+  sha_pinning_required = true
+
+  allowed_actions_config {
+    github_owned_allowed = true
+    verified_allowed     = true
+    patterns_allowed = [
+      "DeterminateSystems/nix-installer-action@*",
+    ]
+  }
+}
+
+resource "github_repository_environment" "terraform_production" {
+  repository          = github_repository.monorepo.name
+  environment         = "terraform-production"
+  can_admins_bypass   = false
+  prevent_self_review = false
+
+  reviewers {
+    users = [26800291] # a-schaefers
+  }
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "terraform_production_main" {
+  repository     = github_repository.monorepo.name
+  environment    = github_repository_environment.terraform_production.environment
+  branch_pattern = "main"
+}
+
 resource "github_repository_ruleset" "main" {
-  name        = "main: pull requests only, Commonwealth CI Gate green"
+  name        = "main: pull requests only, Commonwealth CI Gate and Terraform plan green"
   repository  = github_repository.monorepo.name
   target      = "branch"
   enforcement = "active"
@@ -75,6 +121,11 @@ resource "github_repository_ruleset" "main" {
 
       required_check {
         context        = "Commonwealth CI Gate"
+        integration_id = 15368
+      }
+
+      required_check {
+        context        = "plan"
         integration_id = 15368
       }
     }

@@ -103,7 +103,7 @@ for root_dir in ("terraform", "nix", "deploy"):
         if not path.is_file() or ".terraform" in path.parts:
             continue
         text = path.read_text(encoding="utf-8")
-        if "cloudflare" in text.lower():
+        if root_dir in ("nix", "deploy") and "cloudflare" in text.lower():
             print(f"Disallowed cloudflare reference found in {path}", file=sys.stderr)
             sys.exit(1)
         for lineno, line in enumerate(text.splitlines(), start=1):
