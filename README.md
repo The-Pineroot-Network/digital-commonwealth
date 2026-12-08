@@ -24,7 +24,7 @@ The Digital Commonwealth separates constitutional principles ([01](docs/digital-
 
 Three operating rules from [02 — Platform and Launch Requirements](docs/digital-commonwealth-platform-requirements.md) govern both member onboarding and builder extension:
 
-- **One network, two experiences:** Ordinary members onboard via single-use zero-PII `cw-invite:v0:` invitations without mandatory legal names, phone numbers or sysadmin expertise. Builders extend the same network using JavaScript and TypeScript.
+- **One network, two experiences:** Ordinary members onboard with a single-use `cw-invite:v0:` invitation and no mandatory legal name, phone number or sysadmin setup. Builders can extend the network in any language (Rust, C, Go, Zig, Python, Hoon or JavaScript) through the open JSON capability contracts ([capabilities-v0.json](phases/phase3-public-launch/specs/capabilities-v0.json)), local IPC or native Bare C addons.
 - **Identity separated from membership:** Cryptographic identity (`Ed25519`), Commonwealth membership, narrow per-app capability grants and operator authority stay separate. Revoking a membership or app scope never destroys a person's identity or historical signatures.
 - **Small foundation, community ecosystem:** *"Adopt first, compose where necessary, build only where justified."* The founding organization maintains only the charter, recovery and 8-capability SDK, while community developers publish applications over non-gatekept `pear://` feeds.
 

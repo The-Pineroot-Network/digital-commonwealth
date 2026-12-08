@@ -6,7 +6,7 @@
 
 ## 1. Purpose and architectural boundary
 
-This workspace implements the Tier 0 founding substrate, Tier 1 community service primitives and Tier 2 companion interoperability bridges defined in [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md). Under the policy of **adopt first, compose where necessary, build only where justified**, Holepunch modules handle network transport, Noise-authenticated peer discovery and append-only replication. Portable cryptographic identity, 2-of-3 co-steward governance, application sandboxing and companion bridges live in separate JavaScript and Hoon modules decoupled from storage internals.
+This workspace implements the Tier 0 founding substrate, Tier 1 community service primitives and Tier 2 companion interoperability bridges defined in [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md). Under the policy of **adopt first, compose where necessary, build only where justified**, Holepunch modules handle network transport, Noise-authenticated peer discovery and append-only replication. Portable cryptographic identity, 2-of-3 co-steward governance, application sandboxing and companion bridges live in separate modules decoupled from storage internals. While this reference runtime is written in JavaScript for Bare and Node.js, the eight-capability JSON contract (`capabilities-v0.json`) and RFC 8032 / RFC 8439 wire envelopes are language-agnostic so builders in Rust, C, Go, Zig, Python or Hoon can integrate over local IPC or native Bare C addons without writing JavaScript.
 
 ## 2. Workspace layout
 

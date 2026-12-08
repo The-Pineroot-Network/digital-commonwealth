@@ -33,7 +33,7 @@
     <p>The governing policy is <strong>adopt first, compose where necessary, build only where justified</strong>. Under ADR 0001 ratification, <code>@commonwealth/sdk</code> targets <strong>Pear / Bare / Hypercore</strong> as the primary runtime while keeping all permanent member-facing applications (mail, chat, file storage, social publishing and Git hosting) unselected pending Tier 0 charter hardening and Phase 1 WAN validation.</p>
 
     <h2>Eight Shared Application Capabilities (<code>0.1.0-draft</code>)</h2>
-    <p>Machine-readable request/response envelopes, detached cryptographic proofs, standardized error codes and permission scopes for all eight capabilities are published in <code>specs/capabilities-v0.json</code> (version <code>0.1.0-draft</code>). These are functional contracts, not a commitment to run eight centralized servers or force developers to consume every interface.</p>
+    <p>Machine-readable request/response envelopes, detached cryptographic proofs, standardized error codes and permission scopes for all eight capabilities are published in <code>specs/capabilities-v0.json</code> (version <code>0.1.0-draft</code>). These contracts are language-agnostic: builders can ship extensions in Rust, C, Go, Zig, Python, Hoon or JavaScript over local JSON IPC, native Bare C addons or standard RFC 8032 / RFC 8439 wire envelopes without being locked into a single language.</p>
 
     <div class="table-wrap">
       <table>

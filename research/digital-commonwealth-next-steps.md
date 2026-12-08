@@ -14,7 +14,7 @@ The founding documents and Round 3–4 experiments established a progression fro
 
 The Digital Commonwealth has completed **foundational architecture selection** and is now entering **Tier 0 founding substrate deployment and phased community service validation** ([09](../docs/digital-commonwealth-services-roadmap.md)).
 
-The Digital Commonwealth is establishing an institution and community instead of inventing an overlay network or operating system from scratch. Composing a ~`300`-line portable Ed25519 charter and AEAD governance layer atop Pear, Bare and Hypercore keeps first-party software small while letting members and Urbit peers collaborate across JavaScript, TypeScript and Clay tools.
+The Digital Commonwealth is establishing an institution and community instead of inventing an overlay network or operating system from scratch. Composing a ~`300`-line portable Ed25519 charter and AEAD governance layer atop Pear, Bare and Hypercore keeps first-party software small. Builders can ship applications in any language over the open JSON capability boundary or bridge directly to Urbit Clay desks.
 
 ## 1. Current project position
 
@@ -181,7 +181,7 @@ With [07 — ADR 0001](../adr/0001-foundational-architecture-decision.md) ratifi
 flowchart TD
     C["Digital Commonwealth (Charter · 2-of-3 Co-Stewards · Due Process)"]
     C --> M["Members (Portable Ed25519 Identities)"]
-    C --> B["Builders (Independent JS/TS & Hoon Developers)"]
+    C --> B["Builders (Any Language via Open JSON Capabilities & Clay)"]
     M --> A
     B --> A
     subgraph A["Phased Community Services & Companion Bridges (Document 09)"]
