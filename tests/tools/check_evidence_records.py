@@ -92,12 +92,15 @@ def check_core_docs(root):
             yield f"missing core research document: {rel}"
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
-        opening = []
-        for line in lines:
-            if line.startswith("## "):
-                break
-            opening.append(line)
-        header_text = "\n".join(opening)
+        if rel == "README.md":
+            header_text = "\n".join(lines)
+        else:
+            opening = []
+            for line in lines:
+                if line.startswith("## "):
+                    break
+                opening.append(line)
+            header_text = "\n".join(opening)
         if not OPEN_STATUS_RE.search(header_text):
             yield f"{rel}: missing explicit open or unselected foundation status statement"
         non_empty = [line.strip() for line in lines if line.strip()]

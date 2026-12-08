@@ -1,6 +1,8 @@
 # Digital Commonwealth
 
-**Status:** Foundational architecture ratified ([07 — ADR 0001](adr/0001-foundational-architecture-decision.md), Accepted 2026-12-07). The project enacts **Pear `3.8.0` and Hypercore `11.41.2`, Track B (Compose)** with a portable Ed25519 2-of-3 co-steward charter, GF(256) Shamir recovery and ChaCha20-Poly1305 AEAD layer as the primary foundation. Optional **Urbit `%commonwealth` Clay** and **Nostr** signed-event bridges complement that core. Hosting providers, legal structure and permanent member service commitments remain open; no hosting provider, legal structure or permanent member application has been selected.
+Most online communities live at the mercy of whoever owns the server, the company, the domain name or the founding admin account. One buyout, policy change, government order or missing founder can lock everyone out or expose years of private conversation.
+
+The Digital Commonwealth is an invitation-only community and builder network built so nobody owns it and nobody can shut it down. Members hold their own identities, private correspondence stays private and independent members run the network together. It is noncommercial, nonpartisan and grounded in free speech, freedom of conscience, voluntary cooperation and fair due process, with equal protection for members who disagree with the founders.
 
 ## Abstract (TL;DR)
 
@@ -60,7 +62,7 @@ node cli/cw.js --help
 
 ## Roadmap and active milestones
 
-Project milestones follow the post-ratification execution plan in [09 — Community Services Architecture and Implementation Roadmap](docs/digital-commonwealth-services-roadmap.md) and [Next Steps Roadmap](research/digital-commonwealth-next-steps.md):
+Project milestones follow the post-ratification execution plan in [09 — Community Services Architecture and Implementation Roadmap](docs/digital-commonwealth-services-roadmap.md) and [Next Steps Roadmap](research/digital-commonwealth-next-steps.md). Hosting providers, legal structure and permanent member applications remain open:
 
 | Milestone | Status and reference |
 |---|---|
