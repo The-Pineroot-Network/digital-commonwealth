@@ -22,7 +22,7 @@ The most important decision is that we are establishing an institution and commu
 | 02 | Platform requirements | Established |
 | 03 | Technology discovery | Completed |
 | 04 | Comparative assessment | Completed |
-| 05 | Experimental validation | **Next step** |
+| 05 | Experimental validation | **In progress** |
 | 06 | Architecture selection | Pending |
 | 07 | Reference implementation | Pending |
 | 08 | Founding infrastructure | Pending |
@@ -257,7 +257,7 @@ The project's greatest opportunity is discovering that most of the foundational 
 
 Prioritize architectural independence, minimize original development, and select the smallest viable foundation that satisfies the founding doctrine.
 
-This roadmap is based on the three existing foundational documents. Their historical release information has not been independently reverified, live platform experiments have not been conducted, and the proposed eliminations have not been approved. The experimental ordering, laboratory structure and test application are recommendations, not previously established decisions.
+This roadmap is based on the three existing foundational documents. Round 2 preserved historical release information and scores. [Round 3](digital-commonwealth-round-3-research.md) records the specific versions and properties exercised since then. Candidate eliminations remain subject to approval. The experimental sequence and Commonwealth Hello remain research proposals.
 
 The immediate next milestone is not launching the Digital Commonwealth.
 

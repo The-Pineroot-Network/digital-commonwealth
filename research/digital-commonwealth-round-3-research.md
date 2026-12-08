@@ -8,7 +8,7 @@
 
 Use the [common acceptance specification](../tests/README.md) for comparable trials. Preserve the original worksheet in 03. A candidate score, a successful build or a review of documentation cannot establish a Round 3 pass. An observation from a library applies only to the exercised configuration.
 
-The full fixture uses three separately configured nodes and a clean client. Record shared hosts and administrator roles explicitly. License eligibility is evaluated separately from the technical tests. Proposed candidate eliminations are pending.
+The full fixture uses three separately configured nodes and a clean client. Record shared hosts and administrator roles explicitly. The [component license inventory](component-licenses.md) tracks eligibility separately from the technical tests. Proposed candidate eliminations are pending.
 
 ## 2. Evidence register
 
