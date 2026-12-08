@@ -1,16 +1,9 @@
+# Historical Round 3-4 study workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Freenet isolated contract distribution
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'lab/freenet/**'
-      - '.github/workflows/freenet.yml'
-  pull_request:
-    paths:
-      - 'lab/freenet/**'
-      - '.github/workflows/freenet.yml'
 
 permissions:
   contents: read

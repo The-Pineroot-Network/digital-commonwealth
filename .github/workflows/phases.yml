@@ -1,18 +1,9 @@
+# Historical study reference-prototype workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Phase 1-6 reference prototypes
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'phases/**'
-      - 'site/**'
-      - '.github/workflows/phases.yml'
-  pull_request:
-    paths:
-      - 'phases/**'
-      - 'site/**'
-      - '.github/workflows/phases.yml'
 
 permissions:
   contents: read

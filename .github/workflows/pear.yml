@@ -1,15 +1,8 @@
+# Historical Round 3-4 study workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Pear replication and distribution
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'lab/pear/**'
-      - '.github/workflows/pear.yml'
-  pull_request:
-    paths:
-      - 'lab/pear/**'
-      - '.github/workflows/pear.yml'
   workflow_dispatch:
 
 permissions:

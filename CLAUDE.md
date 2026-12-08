@@ -44,4 +44,4 @@ How they depend on each other:
 
 ## Research repository
 
-The layout follows next-steps §4. Put experimental deployments in `lab/<candidate>/`, common procedures in `tests/`, evidence in `results/` and public CI in `.github/workflows/`. Use at least three independently configured nodes and a clean client for the full acceptance exercise. Lab tools do not select production infrastructure or languages.
+The layout follows next-steps §4. Put experimental deployments in `lab/<candidate>/`, common procedures in `tests/`, evidence in `results/` and historical study CI/CD definitions in `.github/workflows/` (kept for archival reproducibility with automatic triggers disabled post-ratification). Use at least three independently configured nodes and a clean client for the full acceptance exercise. Lab tools do not select production infrastructure or languages.

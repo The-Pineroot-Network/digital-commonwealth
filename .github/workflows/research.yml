@@ -1,8 +1,9 @@
+# Historical study verification workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Research repository checks
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

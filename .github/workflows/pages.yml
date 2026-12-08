@@ -1,13 +1,9 @@
+# Historical study static-portal deployment workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push triggers are disabled; re-enable and run manually via workflow_dispatch when republishing site/.
 name: Deploy static site to GitHub Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'site/**'
-      - 'phases/phase3-public-launch/**'
-      - '.github/workflows/pages.yml'
 
 permissions:
   contents: read

@@ -1,10 +1,8 @@
+# Historical Round 3-4 study workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Nostr event recovery
 on:
   workflow_dispatch:
-  push:
-    paths: ['lab/nostr/**', '.github/workflows/nostr.yml']
-  pull_request:
-    paths: ['lab/nostr/**', '.github/workflows/nostr.yml']
 permissions:
   contents: read
 jobs:

@@ -1,10 +1,8 @@
+# Historical Round 3-4 study workflow — preserved for archival reproducibility after ADR 0001 ratification.
+# Automatic push/pull_request triggers are disabled; re-enable and run manually via workflow_dispatch if needed.
 name: Veilid Round 3 local trials
 on:
   workflow_dispatch:
-  push:
-    paths: ['lab/veilid/**', '.github/workflows/veilid.yml']
-  pull_request:
-    paths: ['lab/veilid/**', '.github/workflows/veilid.yml']
 permissions:
   contents: read
 jobs:
