@@ -22,7 +22,7 @@ CORE_RESEARCH_DOCS = (
 OPEN_STATUS_RE = re.compile(
     r"\b(?:"
     r"remain(?:s)? open|"
-    r"no (?:foundational )?technology(?:[^.\n]*?)?(?:has been )?selected|"
+    r"no (?:single )?(?:foundational )?technology(?:[^.\n]*?)?(?:has been )?selected|"
     r"no finalist or foundation has been selected|"
     r"foundation selection remains open|"
     r"no member-facing application is committed"

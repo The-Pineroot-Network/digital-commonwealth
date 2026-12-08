@@ -1,6 +1,6 @@
 # Digital Commonwealth — Next Steps and Development Roadmap
 
-**Status:** Proposed research and execution plan following Round 2. No foundational technology selected.
+**Status:** Active research and Phase 1–6 reference prototyping roadmap. Primary candidate eliminations and a three-finalist slate (Freenet, Pear / Hypercore and Urbit) are approved; no single foundational technology has been selected.
 
 **Companion documents:**
 
@@ -39,17 +39,17 @@ The existing Round 2 rankings are sufficiently developed to begin experiments ra
 
 | Candidate | Round 2 score | Research status |
 |---|---:|---|
-| Freenet | 80/100 | Primary |
-| Pear / Hypercore | 79/100 | Primary |
-| Holochain + Moss | 77/100 | Primary |
-| Veilid | 73/100 | Secondary |
-| Nostr | 72/100 | Secondary |
-| Urbit | 71/100 | Secondary; explicit exception |
-| GNUnet | 63/100 | Proposed removal as primary foundation |
-| I2P | 62/100 | Proposed removal as primary foundation |
-| Hyphanet | 58/100 | Proposed removal as primary foundation |
+| Freenet | 80/100 | Approved Finalist (Track A — Adopt) |
+| Pear / Hypercore | 79/100 | Approved Finalist (Track B — Compose) |
+| Holochain + Moss | 77/100 | Track A reserve (Round 3 validated; held behind Freenet) |
+| Veilid | 73/100 | Complementary privacy-routing candidate (Round 3 validated) |
+| Nostr | 72/100 | Complementary identity and signed-event layer (Round 3 validated) |
+| Urbit | 71/100 | Approved Finalist (Track C — explicit exception; score unchanged) |
+| GNUnet | 63/100 | Eliminated as primary foundation (retained for GNS naming research) |
+| I2P | 62/100 | Eliminated as primary foundation (retained for optional darknet connectivity) |
+| Hyphanet | 58/100 | Eliminated as primary foundation (retained for archival publishing research) |
 
-Reticulum is excluded from this ranking because of its reference implementation's licensing concerns. Its Round 2 technical score was 63/100. Scores are provisional qualitative engineering assessments, not experimentally validated results.
+Reticulum is excluded from primary consideration because primary-source inspection confirmed field-of-use restrictions in its reference implementation license ([component-licenses.md](component-licenses.md)). Its Round 2 technical score was 63/100, and MIT-licensed independent implementations remain eligible for complementary transport research. Scores are provisional qualitative engineering assessments, not experimentally validated results.
 
 ### Research tracks
 
@@ -241,14 +241,15 @@ The existing three documents are now accompanied by working Round 3–4 research
 - [x] Establish the public research repository.
 - [x] Commit the three existing foundational documents.
 - [x] Write the threat model and architectural invariants.
-- [ ] Approve the proposed candidate eliminations.
+- [x] Approve the candidate eliminations (GNUnet, I2P, Hyphanet and reference Reticulum) and advance the three-finalist slate (Freenet, Pear / Hypercore and Urbit).
 - [x] Create the [common acceptance testing specification](../tests/README.md).
 - [x] Deploy an isolated Freenet test network.
 - [x] Repeat with Pear and Holochain (plus isolated Veilid and Nostr comparative trials).
 - [x] Investigate Urbit sponsorship and independent infrastructure.
-- [x] Draft the [proposed surviving-candidate comparison](digital-commonwealth-finalist-comparison.md), [pending decision framework](../adr/0001-foundational-architecture-decision.md) and [multi-operator validation specification](../docs/digital-commonwealth-reference-deployment.md).
+- [x] Draft the [three-finalist comparison](digital-commonwealth-finalist-comparison.md), [pending decision framework](../adr/0001-foundational-architecture-decision.md) and [multi-operator validation specification](../docs/digital-commonwealth-reference-deployment.md).
+- [ ] Complete full Urbit finalist parity benchmarking and finalist-portable Phase 1–6 reference prototypes.
 - [ ] Execute multi-operator cross-network drills and consenting Test 12 member usability trials.
-- [ ] Select the foundation before developing permanent applications.
+- [ ] Select the winning foundation before committing permanent production applications.
 
 ---
 
