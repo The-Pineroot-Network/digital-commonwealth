@@ -1,0 +1,35 @@
+name: Holochain local network
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lab/holochain/**'
+      - '.github/workflows/holochain.yml'
+  pull_request:
+    paths:
+      - 'lab/holochain/**'
+      - '.github/workflows/holochain.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  local-network:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download and verify Holochain tools
+        run: bash lab/holochain/install-binaries.sh "$RUNNER_TEMP/holochain-bin"
+      - name: Check local discovery and genesis integration
+        run: |
+          sudo unshare --net bash -euc '
+            ip link set lo up
+            ip -brief address
+            test -z "$(ip route show default)"
+            if timeout 4 getent ahostsv4 example.net; then exit 1; fi
+            exec runuser -u "$1" -- env PATH="$2:$PATH" python3 lab/holochain/run.py
+          ' _ "$(id -un)" "$RUNNER_TEMP/holochain-bin"

@@ -1,0 +1,53 @@
+{
+  "conductor": "holochain 0.7.2",
+  "cli": "holochain_cli 0.7.2",
+  "bootstrap_and_relay": "kitsune2_bootstrap_srv 0.5.4",
+  "dna_hash": "uhC0kivsRLmOrykQmavOl6okIfeQJkeKax8rE0rp2JZhfr9tTGdmp",
+  "phases": {
+    "initial_network": {
+      "seconds": 19.3,
+      "nodes": {
+        "node-a": {
+          "discovered_agents": 3,
+          "integrated_genesis_authors": 3,
+          "integrated_operations": 21
+        },
+        "node-b": {
+          "discovered_agents": 3,
+          "integrated_genesis_authors": 3,
+          "integrated_operations": 21
+        },
+        "node-c": {
+          "discovered_agents": 3,
+          "integrated_genesis_authors": 3,
+          "integrated_operations": 21
+        }
+      }
+    },
+    "after_fresh_join": {
+      "seconds": 114.9,
+      "nodes": {
+        "node-a": {
+          "discovered_agents": 4,
+          "integrated_genesis_authors": 4,
+          "integrated_operations": 28
+        },
+        "node-b": {
+          "discovered_agents": 4,
+          "integrated_genesis_authors": 4,
+          "integrated_operations": 28
+        },
+        "node-c": {
+          "discovered_agents": 4,
+          "integrated_genesis_authors": 4,
+          "integrated_operations": 28
+        },
+        "fresh-node": {
+          "discovered_agents": 4,
+          "integrated_genesis_authors": 4,
+          "integrated_operations": 28
+        }
+      }
+    }
+  }
+}

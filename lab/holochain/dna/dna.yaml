@@ -1,0 +1,5 @@
+manifest_version: '0'
+name: commonwealth-network-probe
+integrity:
+  network_seed: digital-commonwealth-local-lab
+  zomes: []
