@@ -29,6 +29,7 @@ Options:
   --advertise-host <ipv4>  Public numeric IPv4 to advertise (env: CW_ADVERTISE_HOST, default: --bind-host)
   --udp-port <port>        UDP port 0..65535 (env: CW_UDP_PORT, default: 49737)
   --peers <list>           Comma-separated numeric ip:port peer bootstraps (env: CW_PEER_BOOTSTRAPS)
+  --outbound-only          Outbound-only CGNAT replica mode: skips local HyperDHT bootstrap server and dials --peers outbound (env: CW_OUTBOUND_ONLY)
   --charter-pub <hex>      64-char hex Ed25519 charter verifying key (env: CW_CHARTER_PUB_HEX)
   --mirror-feeds <list>    Comma-separated 64-char hex Hypercore feed keys (env: CW_MIRROR_FEEDS)
   -h, --help               Show this help text and exit
@@ -111,6 +112,13 @@ function parseMirrorFeeds(rawFeeds) {
   return dedupePreserveOrder(normalized)
 }
 
+function parseEnvBoolean(value) {
+  const normalized = nonEmptyString(value)
+  if (!normalized) return false
+  const lower = normalized.toLowerCase()
+  return lower === '1' || lower === 'true'
+}
+
 function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
   const { values } = parseArgs({
     args: argv,
@@ -122,6 +130,7 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
       'advertise-host': { type: 'string' },
       'udp-port': { type: 'string' },
       peers: { type: 'string' },
+      'outbound-only': { type: 'boolean' },
       'charter-pub': { type: 'string' },
       'mirror-feeds': { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false }
@@ -151,6 +160,8 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
   const peerEndpoints = parsePeerBootstraps(
     values.peers !== undefined ? values.peers : env.CW_PEER_BOOTSTRAPS || ''
   )
+  const outboundOnly =
+    values['outbound-only'] !== undefined ? Boolean(values['outbound-only']) : parseEnvBoolean(env.CW_OUTBOUND_ONLY)
   const charterPubHexRaw = nonEmptyString(values['charter-pub']) || nonEmptyString(env.CW_CHARTER_PUB_HEX)
   if (charterPubHexRaw && !/^[0-9a-fA-F]{64}$/.test(charterPubHexRaw)) {
     throw new Error('charter-pub must be a 64-character hex Ed25519 verifying key')
@@ -168,6 +179,7 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
     advertiseHost,
     udpPort,
     peerEndpoints,
+    outboundOnly,
     charterPubHex: charterPubHexRaw ? charterPubHexRaw.toLowerCase() : null,
     mirrorFeeds
   }
@@ -214,10 +226,14 @@ async function startOperatorDaemon(opts = {}) {
   const operatorId = nonEmptyString(opts.operatorId) || 'operator-node'
   const commonwealthId = nonEmptyString(opts.commonwealthId) || 'digital-commonwealth'
   const dataDir = path.resolve(nonEmptyString(opts.dataDir) || resolveDefaultDataDir())
+  const outboundOnly = Boolean(opts.outboundOnly)
   const bindHost = validateConcreteIpv4(nonEmptyString(opts.bindHost) || '127.0.0.1', 'bindHost')
   const advertiseHost = validateConcreteIpv4(nonEmptyString(opts.advertiseHost) || bindHost, 'advertiseHost')
   const udpPort = parseUdpPort(opts.udpPort !== undefined ? opts.udpPort : 49737)
   const peerEndpoints = parsePeerBootstraps(opts.peerEndpoints || [])
+  if (outboundOnly && peerEndpoints.length === 0) {
+    throw new Error('outbound-only mode requires at least one numeric ip:port in --peers / CW_PEER_BOOTSTRAPS')
+  }
   const mirrorFeeds = parseMirrorFeeds(opts.mirrorFeeds || [])
   const explicitCharterPub = nonEmptyString(opts.charterPubHex)
   if (explicitCharterPub && !/^[0-9a-fA-F]{64}$/.test(explicitCharterPub)) {
@@ -231,16 +247,28 @@ async function startOperatorDaemon(opts = {}) {
   const identityPath = path.join(dataDir, 'operator-identity.json')
   const identity = await loadOrCreateIdentity(identityPath, operatorId)
 
-  const bootstrapNode = new BootstrapNode({ host: bindHost, port: udpPort })
+  let bootstrapNode = null
   let meshNode = null
 
   try {
-    const bsInfo = await bootstrapNode.start()
-    const boundPort = bsInfo.port
-    const bindEndpoint = `${bindHost}:${boundPort}`
-    const advertisedEndpoint = `${advertiseHost}:${boundPort}`
+    let bindEndpoint = null
+    let advertisedEndpoint = null
+    let meshBootstrap
+    let bundleEndpoints
 
-    const meshBootstrap = dedupePreserveOrder([bindEndpoint, ...peerEndpoints])
+    if (outboundOnly) {
+      meshBootstrap = peerEndpoints
+      bundleEndpoints = peerEndpoints
+    } else {
+      bootstrapNode = new BootstrapNode({ host: bindHost, port: udpPort })
+      const bsInfo = await bootstrapNode.start()
+      const boundPort = bsInfo.port
+      bindEndpoint = `${bindHost}:${boundPort}`
+      advertisedEndpoint = `${advertiseHost}:${boundPort}`
+      meshBootstrap = dedupePreserveOrder([bindEndpoint, ...peerEndpoints])
+      bundleEndpoints = dedupePreserveOrder([advertisedEndpoint, ...peerEndpoints])
+    }
+
     meshNode = new OperatorMeshNode({
       nodeId: operatorId,
       storageDir: meshDir,
@@ -253,6 +281,7 @@ async function startOperatorDaemon(opts = {}) {
       type: 'operator_heartbeat',
       operatorId,
       commonwealthId,
+      outboundOnly,
       advertisedEndpoint,
       operatorPubHex: identity.publicKeyHex,
       startedAt: new Date().toISOString()
@@ -263,7 +292,6 @@ async function startOperatorDaemon(opts = {}) {
     }
 
     const charterPubHex = explicitCharterPub ? explicitCharterPub.toLowerCase() : identity.publicKeyHex
-    const bundleEndpoints = dedupePreserveOrder([advertisedEndpoint, ...peerEndpoints])
     const contactBundle = createContactBundle({
       commonwealthId,
       charterPubHex,
@@ -285,7 +313,9 @@ async function startOperatorDaemon(opts = {}) {
       if (!stopPromise) {
         stopPromise = (async () => {
           await meshNode.close().catch(() => {})
-          await bootstrapNode.close().catch(() => {})
+          if (bootstrapNode) {
+            await bootstrapNode.close().catch(() => {})
+          }
         })()
       }
       return stopPromise
@@ -295,6 +325,7 @@ async function startOperatorDaemon(opts = {}) {
       operatorId,
       commonwealthId,
       dataDir,
+      outboundOnly,
       bindEndpoint,
       advertisedEndpoint,
       operatorPubHex: identity.publicKeyHex,
@@ -309,7 +340,9 @@ async function startOperatorDaemon(opts = {}) {
     if (meshNode) {
       await meshNode.close().catch(() => {})
     }
-    await bootstrapNode.close().catch(() => {})
+    if (bootstrapNode) {
+      await bootstrapNode.close().catch(() => {})
+    }
     throw err
   }
 }
@@ -338,6 +371,7 @@ async function main() {
     `${JSON.stringify({
       event: 'operator_ready',
       operatorId: daemon.operatorId,
+      outboundOnly: daemon.outboundOnly,
       bindEndpoint: daemon.bindEndpoint,
       advertisedEndpoint: daemon.advertisedEndpoint,
       operatorPubHex: daemon.operatorPubHex,

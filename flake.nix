@@ -106,6 +106,38 @@
             }
           ];
         };
+
+        commonwealth-operator-starlink = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            disko.nixosModules.disko
+            (import ./nix/disko.nix { diskDevice = "/dev/nvme0n1"; })
+            self.nixosModules.commonwealth-operator
+            {
+              networking.hostName = "commonwealth-operator-starlink";
+              boot.loader.grub = {
+                enable = true;
+                efiSupport = true;
+                efiInstallAsRemovable = true;
+              };
+              services.openssh = {
+                enable = true;
+                settings.PasswordAuthentication = false;
+              };
+              services.commonwealth-operator = {
+                enable = true;
+                operatorId = "operator-c-home";
+                outboundOnly = true;
+                openFirewall = false;
+                peerBootstraps = [
+                  "198.51.100.10:49737"
+                  "203.0.113.20:49737"
+                ];
+              };
+              system.stateVersion = "25.11";
+            }
+          ];
+        };
       };
     };
 }

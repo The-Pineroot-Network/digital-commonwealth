@@ -7,6 +7,52 @@
 
 let
   cfg = config.services.commonwealth-operator;
+  sshBaseArgs = [
+    "-o"
+    "BatchMode=yes"
+    "-o"
+    "ConnectTimeout=15"
+    "-o"
+    "StrictHostKeyChecking=accept-new"
+    "-o"
+    "UserKnownHostsFile=${cfg.backupPull.destinationDir}/.known_hosts"
+  ]
+  ++ lib.optionals (cfg.backupPull.sshIdentityFile != null) [
+    "-i"
+    (toString cfg.backupPull.sshIdentityFile)
+  ];
+  sshArgsShell = lib.concatMapStringsSep " " lib.escapeShellArg sshBaseArgs;
+  pullTargetScript =
+    target:
+    let
+      opIdEsc = lib.escapeShellArg target.operatorId;
+      sshTargetEsc = lib.escapeShellArg target.sshTarget;
+      remoteDirDoubleEsc = lib.escapeShellArg (lib.escapeShellArg target.remoteDataDir);
+      opIdDoubleEsc = lib.escapeShellArg (lib.escapeShellArg target.operatorId);
+    in
+    ''
+      stamp="$(${pkgs.coreutils}/bin/date -u +%Y%m%dT%H%M%SZ)"
+      op_id=${opIdEsc}
+      ssh_target=${sshTargetEsc}
+      remote_tmp="/tmp/cw-backup-''${stamp}-$$.cwbackup"
+      local_out="''${dest_dir}/''${op_id}-''${stamp}.cwbackup"
+
+      if ${pkgs.openssh}/bin/ssh ${sshArgsShell} "$ssh_target" \
+        "IFS= read -r pw || [ -n \"\$pw\" ]; [ -n \"\$pw\" ] || exit 1; exec cw backup --source "${remoteDirDoubleEsc}" --out '$remote_tmp' --passphrase \"\$pw\" --operator "${opIdDoubleEsc}"" \
+        < "$passphrase_file"; then
+        if ${pkgs.openssh}/bin/scp ${sshArgsShell} "''${ssh_target}:''${remote_tmp}" "$local_out"; then
+          ${pkgs.coreutils}/bin/chmod 0600 "$local_out"
+        else
+          ${pkgs.coreutils}/bin/rm -f -- "$local_out"
+          echo "SCP pull failed for $op_id ($ssh_target)" >&2
+          failures=$((failures + 1))
+        fi
+      else
+        echo "Remote cw backup failed for $op_id ($ssh_target)" >&2
+        failures=$((failures + 1))
+      fi
+      ${pkgs.openssh}/bin/ssh ${sshArgsShell} "$ssh_target" "rm -f -- '$remote_tmp'" >/dev/null 2>&1 || true
+    '';
 in
 {
   options.services.commonwealth-operator = {
@@ -90,10 +136,87 @@ in
       default = true;
       description = "Raise net.core.rmem_max and net.core.wmem_max to 7500000 bytes for UDP hole-punching.";
     };
+
+    outboundOnly = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Run as an outbound-only CGNAT peer (for example behind Starlink) without binding a public HyperDHT bootstrap port.";
+    };
+
+    backupPull = {
+      enable = lib.mkEnableOption "periodic outbound SSH pull of encrypted cw backup snapshots onto this host";
+
+      targets = lib.mkOption {
+        type = lib.types.listOf (
+          lib.types.submodule {
+            options = {
+              operatorId = lib.mkOption {
+                type = lib.types.str;
+                description = "Identifier of the remote operator node.";
+              };
+              sshTarget = lib.mkOption {
+                type = lib.types.str;
+                description = "SSH user@host target, e.g. root@203.0.113.10.";
+              };
+              remoteDataDir = lib.mkOption {
+                type = lib.types.str;
+                default = "/var/lib/commonwealth";
+                description = "Remote operator data directory to snapshot.";
+              };
+            };
+          }
+        );
+        default = [ ];
+        description = "Remote public operator nodes to pull encrypted cold backups from.";
+      };
+
+      destinationDir = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/lib/commonwealth-backups";
+        description = "Local directory for storing pulled encrypted cold backups.";
+      };
+
+      passphraseFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Runtime file containing the backup passphrase (kept outside /nix/store, e.g. /run/agenix/cw-backup-pw).";
+      };
+
+      sshIdentityFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        default = null;
+        description = "Optional SSH private key path for outbound backup pulls.";
+      };
+
+      schedule = lib.mkOption {
+        type = lib.types.str;
+        default = "daily";
+        description = "systemd OnCalendar schedule.";
+      };
+
+      persistent = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Run missed backups immediately after power restoration.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
-    networking.firewall.allowedUDPPorts = lib.mkIf cfg.openFirewall [ cfg.udpPort ];
+    assertions = [
+      {
+        assertion = !cfg.outboundOnly || cfg.peerBootstraps != [ ];
+        message = "services.commonwealth-operator.peerBootstraps must contain at least one public numeric ip:port when outboundOnly = true.";
+      }
+      {
+        assertion = !cfg.backupPull.enable || (cfg.backupPull.targets != [ ] && cfg.backupPull.passphraseFile != null);
+        message = "services.commonwealth-operator.backupPull requires non-empty targets and passphraseFile.";
+      }
+    ];
+
+    environment.systemPackages = [ cfg.package ];
+
+    networking.firewall.allowedUDPPorts = lib.mkIf (cfg.openFirewall && !cfg.outboundOnly) [ cfg.udpPort ];
 
     boot.kernel.sysctl = lib.mkIf cfg.tuneKernelUdpBuffers {
       "net.core.rmem_max" = lib.mkDefault 7500000;
@@ -121,6 +244,9 @@ in
           CW_DATA_DIR = cfg.dataDir;
           CW_BIND_HOST = cfg.bindHost;
           CW_UDP_PORT = toString cfg.udpPort;
+        }
+        // lib.optionalAttrs cfg.outboundOnly {
+          CW_OUTBOUND_ONLY = "1";
         }
         // lib.optionalAttrs (cfg.advertiseHost != null) {
           CW_ADVERTISE_HOST = cfg.advertiseHost;
@@ -160,6 +286,59 @@ in
         // lib.optionalAttrs (cfg.environmentFile != null) {
           EnvironmentFile = cfg.environmentFile;
         };
+    };
+
+    systemd.tmpfiles.rules = lib.mkIf cfg.backupPull.enable [
+      "d ${cfg.backupPull.destinationDir} 0700 root root -"
+    ];
+
+    systemd.services.commonwealth-backup-pull = lib.mkIf cfg.backupPull.enable {
+      description = "Outbound SSH pull of encrypted Digital Commonwealth cold backups";
+      after = [ "network-online.target" ];
+      wants = [ "network-online.target" ];
+      serviceConfig =
+        {
+          Type = "oneshot";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          PrivateDevices = true;
+          LockPersonality = true;
+          RestrictSUIDSGID = true;
+          ProtectSystem = "strict";
+          ReadWritePaths = [ cfg.backupPull.destinationDir ];
+        }
+        // lib.optionalAttrs (cfg.backupPull.destinationDir == "/var/lib/commonwealth-backups") {
+          StateDirectory = "commonwealth-backups";
+          StateDirectoryMode = "0700";
+        };
+      script = ''
+        set -euo pipefail
+        dest_dir=${lib.escapeShellArg cfg.backupPull.destinationDir}
+        passphrase_file=${lib.escapeShellArg (toString cfg.backupPull.passphraseFile)}
+        if [ ! -r "$passphrase_file" ]; then
+          echo "Passphrase file is not readable: $passphrase_file" >&2
+          exit 1
+        fi
+        ${pkgs.coreutils}/bin/mkdir -p "$dest_dir"
+        ${pkgs.coreutils}/bin/chmod 0700 "$dest_dir"
+        ${pkgs.coreutils}/bin/touch "$dest_dir/.known_hosts"
+        ${pkgs.coreutils}/bin/chmod 0600 "$dest_dir/.known_hosts"
+        failures=0
+        ${lib.concatMapStringsSep "\n" pullTargetScript cfg.backupPull.targets}
+        if [ "$failures" -gt 0 ]; then
+          exit 1
+        fi
+      '';
+    };
+
+    systemd.timers.commonwealth-backup-pull = lib.mkIf cfg.backupPull.enable {
+      description = "Periodic outbound SSH pull timer for Digital Commonwealth cold backups";
+      wantedBy = [ "timers.target" ];
+      timerConfig = {
+        OnCalendar = cfg.backupPull.schedule;
+        Persistent = cfg.backupPull.persistent;
+        RandomizedDelaySec = "10m";
+      };
     };
   };
 }

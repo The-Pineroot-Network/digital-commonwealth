@@ -24,6 +24,8 @@ Full validation requires at least three autonomous network operators across dist
 
 Each administrator provisions their host independently from public repository instructions. Operators exchange only public keys, numeric socket addresses, signed contact bundles and public state digests.
 
+At least two operators must expose un-NATted public IPv4 or IPv6 `HyperDHT` bootstrap sockets across distinct ASNs, such as a US VPS and a European VPS. A third co-steward and replica node may operate behind residential or satellite CGNAT (such as Starlink) using `operator_daemon.js --outbound-only` (`services.commonwealth-operator.outboundOnly = true`). That outbound-only node dials the public bootstraps directly and automatically fast-forwards missed `Hypercore` blocks and `Persistent = true` cold-backup pulls after intermittent power outages.
+
 ## 3. Provisioning, verification and DNS-free bootstrap
 
 1. **Out-of-band artifact verification:** Obtain runtime binaries, bootstrap pills or locked source archives during provisioning and verify exact SHA-256 digests and upstream license records against [component-licenses.md](../research/component-licenses.md) before starting any network service.

@@ -178,6 +178,8 @@ PY
         .#nixosConfigurations.commonwealth-operator.config.system.build.toplevel.drvPath >/dev/null
       nix eval --no-write-lock-file --raw \
         .#nixosConfigurations.commonwealth-operator-iso.config.system.build.isoImage.drvPath >/dev/null
+      nix eval --no-write-lock-file --raw \
+        .#nixosConfigurations.commonwealth-operator-starlink.config.system.build.toplevel.drvPath >/dev/null
     elif [[ "${CI:-}" == "true" ]]; then
       echo "nix binary required in CI" >&2
       exit 1

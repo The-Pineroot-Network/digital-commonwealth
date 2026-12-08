@@ -46,7 +46,7 @@ flowchart TD
 | [commonwealth/cli/](commonwealth/cli/cw.js) | `cw` CLI (Tier `0.2`) | Zero-dependency member, steward and operator CLI (`init-stewards`, `invite`, `onboard`, `recover`, `contact-verify`, `backup`, `restore`, `record-test12` and `drills`) |
 | [commonwealth/services/](commonwealth/services/index.js) | Tier 1 community services | `ChannelsService` (E2EE rooms and opt-in public knowledge archives), `MailService` (`[INTERNAL-E2EE]` anti-downgrade mail) and `GitExchangeService` (`git bundle` and `pear://` exchange) |
 | [commonwealth/bridges/](commonwealth/bridges/index.js) | Tier 2 companion bridges | Urbit `%commonwealth` Clay desk bridge (`@p` bidirectional Ed25519 attestations and `commonwealth-bridge.hoon`) and pure BIP-340 Schnorr NIP-01 Nostr public announcement exporter |
-| [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS operator flake (`ADR 0003`) | Declarative NixOS operator flake (`ADR 0003`): hermetic `importNpmLock` + `autoPatchelfHook` package, hardened `services.commonwealth-operator` module, `disko` layout and bootable ISO target |
+| [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS operator flake (`ADR 0003`) | Hermetic `importNpmLock` and `autoPatchelfHook` package, hardened `services.commonwealth-operator` module, `disko` layout, `commonwealth-operator` bootstrap, `commonwealth-operator-starlink` outbound-only CGNAT/backup profile and `commonwealth-operator-iso` target |
 | [deploy/](deploy/README.md) | Fallback operator packaging (`ADR 0003`) | Operator deployment runbook and zero-Docker `systemd` / `cloud-init` fallback (`deploy/` and `scripts/bootstrap-operator.sh`) |
 | [terraform/](terraform/README.md) | Repository guardrails (`ADR 0002` / `ADR 0003`) | GitHub repository guardrails (`ADR 0002` / `ADR 0003`): declarative `main` branch ruleset, secret scanning and push protection in `github.tf` |
 | [scripts/run-shard.sh](scripts/run-shard.sh) | Portable CI (`ADR 0002`) | Host-agnostic seven-shard verification runner wrapped by `.github/workflows/ci.yml` |
@@ -73,7 +73,7 @@ Project milestones follow the post-ratification execution plan in [09 — Commun
 | Tier 2 companion bridges: Urbit `%commonwealth` and Nostr NIP-01 | **Implemented and verified locally (`4/4` tests)** ([commonwealth/bridges/](commonwealth/bridges/index.js)) |
 | Live 3-operator public WAN and NAT survival drill | **Active next step** ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [08 — Reference Deployment](docs/digital-commonwealth-reference-deployment.md)) |
 | Consenting 3-participant Test 12 onboarding check | **Backlogged** ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2), [08 §6](docs/digital-commonwealth-reference-deployment.md)) |
-| Tier 3 community-built ecosystem extensions | **Open / Deferred:** external SMTP gateway, voice/video/Keet interop, `Hyperdrive` vaults, long-form publishing and Tor, I2P or Veilid privacy transports |
+| Tier 3 community-built ecosystem extensions | **Open / Deferred:** external SMTP gateway and vanity DNS ([Deferred Legacy Services](docs/future-legacy-services.md)), voice/video/Keet interop, `Hyperdrive` vaults, long-form publishing and Tor, I2P or Veilid privacy transports |
 
 ## Repository map and document index
 
@@ -99,7 +99,7 @@ Project milestones follow the post-ratification execution plan in [09 — Commun
 | [05 — Round 3 Experimental Research](research/digital-commonwealth-round-3-research.md) | Isolated multi-node experimental evidence and 12-test matrix |
 | [06 — Finalist Architecture Comparison](research/digital-commonwealth-finalist-comparison.md) | Three-finalist comparison, WAN/CGNAT analysis and Battle of the Bands record |
 | [Component License Inventory](research/component-licenses.md) | Gate 2 transitive license audit across candidate runtimes and SDKs |
-| [11 — Infrastructure Portability, Simplicity and Deployment Architecture Research](research/digital-commonwealth-infrastructure-portability-research.md) | Serverless, OCI container, commodity VPS and Kubernetes portability, UDP fidelity and cost analysis |
+| [11 — Infrastructure Portability, Simplicity and Deployment Architecture Research](research/digital-commonwealth-infrastructure-portability-research.md) | Gate 0 raw-UDP audit, NixOS versus container/VPS stack pros and cons and US, European and Starlink CGNAT hosting evaluation |
 | [Next Steps and Development Roadmap](research/digital-commonwealth-next-steps.md) | Project stage progression and post-ratification execution backlog |
 
 Active pull-request verification runs across seven parallel shards (`repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk`, `services-and-bridges` and `reference-phases`) via [scripts/run-shard.sh](scripts/run-shard.sh) and [.github/workflows/ci.yml](.github/workflows/ci.yml), with shard-by-shard PR reporting and verified owner-only automerge in [.github/workflows/pr-report-and-automerge.yml](.github/workflows/pr-report-and-automerge.yml). Candidate lab fixtures (`lab/`), experimental transcripts (`results/`), finalist-portable Phase 1–6 reference prototypes (`phases/`) and disabled manual-dispatch study workflows remain in place for historical reproducibility.
