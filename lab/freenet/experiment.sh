@@ -177,7 +177,8 @@ unset 'pids[founder]'
 if curl --silent --max-time 2 http://127.0.0.1:7501/ >/dev/null; then
   fail 'founder client API still reachable after shutdown'
 fi
-record 'Stopped the founding gateway and confirmed that its client port is unreachable.'
+rm -rf -- "$scratch/founder"
+record 'Stopped the founding gateway, confirmed its client port is unreachable and removed its disposable store.'
 wait_peer initial-peer 7503 31372 initial-peer-after-founder
 
 start_node replacement-peer 31374 7504 --gateway "127.0.0.1:31372,$survivor_key"

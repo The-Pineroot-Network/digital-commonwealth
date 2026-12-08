@@ -55,12 +55,16 @@ def verify_state(state_path, public_key_path, observed_asset_path):
         signature_file.write_bytes(signature)
         # DER SubjectPublicKeyInfo prefix for the Ed25519 object identifier.
         key_file.write_bytes(bytes.fromhex("302a300506032b6570032100") + public_key)
-        subprocess.run(
+        verification = subprocess.run(
             ["openssl", "pkeyutl", "-verify", "-pubin", "-keyform", "DER", "-rawin",
              "-inkey", key_file, "-in", message_file, "-sigfile", signature_file],
-            check=True,
-            stdout=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
         )
+        if verification.returncode == 1 and verification.stdout.strip() == "Signature Verification Failure":
+            raise SystemExit("Signature Verification Failure")
+        if verification.returncode:
+            raise SystemExit(verification.stderr.strip() or "OpenSSL could not verify the signature")
 
     with tarfile.open(fileobj=io.BytesIO(archive), mode="r:xz") as package:
         signed_asset = package.extractfile("hello.txt")
