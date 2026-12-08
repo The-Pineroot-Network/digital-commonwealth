@@ -1,6 +1,0 @@
-manifest_version: '0'
-name: commonwealth-hello
-roles:
-  - name: hello
-    dna:
-      path: ../dna/commonwealth-hello.dna

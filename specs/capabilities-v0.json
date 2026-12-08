@@ -1,0 +1,1101 @@
+{
+  "spec_version": "0.1.0",
+  "status": "active",
+  "runtime": "pear-hypercore",
+  "companion_bridges": [
+    "urbit",
+    "nostr"
+  ],
+  "source_document": "docs/specifications.md",
+  "notice": "Language-agnostic JSON capability contract for Digital Commonwealth applications running on Pear 3.8.0 and Hypercore 11.41.2 with the 2-of-3 Ed25519 charter. Long-term operator hosting diversity, legal structure and permanent member applications remain open.",
+  "envelope": {
+    "request_envelope": {
+      "required_fields": [
+        "protocol_version",
+        "request_id",
+        "capability",
+        "operation",
+        "timestamp_utc",
+        "actor_id",
+        "scope",
+        "nonce",
+        "payload",
+        "proof"
+      ],
+      "optional_fields": [
+        "grant_id",
+        "delegation_chain",
+        "correlation_id"
+      ],
+      "field_types": {
+        "protocol_version": "string (must equal '0.1.0')",
+        "request_id": "string (UUIDv4 or caller-unique opaque identifier)",
+        "capability": "string (one of the 8 capability ids)",
+        "operation": "string (operation name defined under capability)",
+        "timestamp_utc": "string (RFC 3339 UTC timestamp)",
+        "actor_id": "string (canonical public identity URI, e.g. ed25519:<hex>)",
+        "scope": "string (<capability>:<action>[:<resource>])",
+        "nonce": "string (at least 16 random bytes hex-encoded for replay defense)",
+        "payload": "object (operation-specific parameters)",
+        "proof": "object (detached signature or threshold attestation)"
+      }
+    },
+    "response_envelope": {
+      "required_fields": [
+        "protocol_version",
+        "request_id",
+        "capability",
+        "operation",
+        "timestamp_utc",
+        "status",
+        "result",
+        "error",
+        "attestation"
+      ],
+      "status_values": [
+        "ok",
+        "error"
+      ],
+      "field_types": {
+        "protocol_version": "string (must equal '0.1.0')",
+        "request_id": "string (echoed from request)",
+        "capability": "string",
+        "operation": "string",
+        "timestamp_utc": "string (RFC 3339 UTC timestamp)",
+        "status": "string ('ok' or 'error')",
+        "result": "object or null (non-null when status == 'ok')",
+        "error": "object or null ({code, message, retryable, details} when status == 'error')",
+        "attestation": "object or null (responder Ed25519 signature over canonical response)"
+      }
+    }
+  },
+  "cryptographic_proofs": {
+    "canonicalization": "RFC 8785 JSON Canonicalization Scheme (JCS) UTF-8 bytes",
+    "schemes": {
+      "ed25519-detached-v0": {
+        "purpose": "Authenticate request actor or responder attestation over canonical envelope bytes excluding the signature field.",
+        "algorithms": [
+          "Ed25519"
+        ],
+        "required_fields": [
+          "scheme",
+          "signer_key",
+          "signature"
+        ],
+        "replay_protection": "Bound to nonce + timestamp_utc within operator replay window (default 300s)."
+      },
+      "charter-threshold-v0": {
+        "purpose": "Prove m-of-n co-steward charter endorsement (for example 2-of-3) for membership admission, revocation or bootstrap rotation.",
+        "algorithms": [
+          "Ed25519"
+        ],
+        "required_fields": [
+          "scheme",
+          "threshold",
+          "charter_epoch",
+          "signatures"
+        ],
+        "replay_protection": "Bound to monotonic charter_epoch and operation nonce."
+      },
+      "aead-x25519-chacha20poly1305-v0": {
+        "purpose": "Provide end-to-end confidentiality for private payloads across untrusted storage replicas, relays or gateways.",
+        "algorithms": [
+          "X25519",
+          "HKDF-SHA256",
+          "ChaCha20-Poly1305"
+        ],
+        "required_fields": [
+          "scheme",
+          "ephemeral_x25519_pub",
+          "aead_nonce",
+          "ciphertext",
+          "outer_signature",
+          "inner_signature"
+        ],
+        "invariant": "Intermediary operators must fail decryption when tested with operator transport or storage keys."
+      },
+      "sha256-bundle-manifest-v0": {
+        "purpose": "Verify reproducible application or static portal artifacts independently of the original distributor.",
+        "algorithms": [
+          "SHA-256",
+          "Ed25519"
+        ],
+        "required_fields": [
+          "scheme",
+          "bundle_sha256",
+          "publisher_key",
+          "signature"
+        ]
+      }
+    }
+  },
+  "error_codes": {
+    "ERR_INVALID_REQUEST": {
+      "http_equivalent": 400,
+      "retryable": false,
+      "description": "Malformed envelope, unsupported protocol_version or missing required schema fields."
+    },
+    "ERR_INVALID_PROOF": {
+      "http_equivalent": 401,
+      "retryable": false,
+      "description": "Cryptographic signature, threshold attestation or content digest verification failed."
+    },
+    "ERR_REPLAY_DETECTED": {
+      "http_equivalent": 401,
+      "retryable": false,
+      "description": "Request nonce was already consumed or timestamp_utc fell outside the allowed window."
+    },
+    "ERR_UNAUTHORIZED": {
+      "http_equivalent": 403,
+      "retryable": false,
+      "description": "Actor is not authenticated or lacks a valid active grant."
+    },
+    "ERR_SCOPE_DENIED": {
+      "http_equivalent": 403,
+      "retryable": false,
+      "description": "Actor presented an otherwise valid credential whose scope does not cover the requested operation or resource."
+    },
+    "ERR_MEMBERSHIP_REVOKED": {
+      "http_equivalent": 403,
+      "retryable": false,
+      "description": "Actor membership has been revoked by charter due process; standalone cryptographic identity verification remains unaffected."
+    },
+    "ERR_NOT_FOUND": {
+      "http_equivalent": 404,
+      "retryable": false,
+      "description": "Requested identity, grant, object, event stream or manifest does not exist."
+    },
+    "ERR_CONFLICT": {
+      "http_equivalent": 409,
+      "retryable": false,
+      "description": "Monotonic sequence mismatch, duplicate identifier or stale state epoch."
+    },
+    "ERR_PAYLOAD_TOO_LARGE": {
+      "http_equivalent": 413,
+      "retryable": false,
+      "description": "Request or object payload exceeds local operator policy ceiling."
+    },
+    "ERR_DOWNGRADE_BLOCKED": {
+      "http_equivalent": 426,
+      "retryable": false,
+      "description": "Operation attempted a silent confidentiality downgrade (for example plaintext transmission where AEAD is required)."
+    },
+    "ERR_UNAVAILABLE": {
+      "http_equivalent": 503,
+      "retryable": true,
+      "description": "No reachable replica or peer could fulfill the operation within timeout."
+    }
+  },
+  "permission_scopes": {
+    "syntax": "<capability>:<action>[:<resource_selector>]",
+    "rules": [
+      "Scopes are deny-by-default and must be requested explicitly before use.",
+      "Every grant must carry an explicit expiration or revocation handle.",
+      "Sensitive data scopes (storage:read, communications:receive, identity:rotate) require explicit user approval.",
+      "Revoking a scope must leave unrelated granted scopes functional."
+    ],
+    "defined_scopes": [
+      "identity:read",
+      "identity:verify",
+      "identity:rotate",
+      "identity:export",
+      "authorization:grant",
+      "authorization:check",
+      "authorization:revoke",
+      "storage:read",
+      "storage:write",
+      "storage:export",
+      "communications:send",
+      "communications:receive",
+      "publishing:publish",
+      "publishing:subscribe",
+      "federation:peer",
+      "federation:sync",
+      "event:emit",
+      "event:subscribe",
+      "discovery:list",
+      "discovery:verify",
+      "discovery:install"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "identity",
+      "name": "Identity API",
+      "foundational_tier": "foundational",
+      "summary": "Authenticate members, verify federated identities, rotate keys and support portable multi-device export without binding identity survival to membership status.",
+      "permission_scopes": [
+        "identity:read",
+        "identity:verify",
+        "identity:rotate",
+        "identity:export"
+      ],
+      "isolation_and_export_invariants": [
+        "Revoking membership must not destroy the member's standalone cryptographic identity.",
+        "No mandatory legal name, phone number or external corporate account.",
+        "Identity portability export must work across unrelated compatible operators."
+      ],
+      "runtime_binding": "@commonwealth/sdk verifies standalone Ed25519 profile bundles and device subkeys against @commonwealth/charter state replicated over Hypercore.",
+      "operations": [
+        {
+          "name": "verify_identity",
+          "description": "Verify a signed challenge against a member's public identity key independently of active membership.",
+          "required_scopes": [
+            "identity:verify"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "subject_id",
+              "challenge"
+            ],
+            "properties": {
+              "subject_id": "string",
+              "challenge": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "verified",
+              "subject_id",
+              "key_epoch"
+            ],
+            "properties": {
+              "verified": "boolean",
+              "subject_id": "string",
+              "key_epoch": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_INVALID_PROOF",
+            "ERR_NOT_FOUND"
+          ]
+        },
+        {
+          "name": "rotate_device_key",
+          "description": "Authorize or retire a device subkey under a member's root identity or recovery quorum.",
+          "required_scopes": [
+            "identity:rotate"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "subject_id",
+              "new_device_pubkey",
+              "retire_device_pubkey"
+            ],
+            "properties": {
+              "subject_id": "string",
+              "new_device_pubkey": "string",
+              "retire_device_pubkey": "string or null"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "key_epoch",
+              "active_device_pubkeys"
+            ],
+            "properties": {
+              "key_epoch": "integer",
+              "active_device_pubkeys": "array<string>"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_INVALID_PROOF",
+            "ERR_REPLAY_DETECTED",
+            "ERR_CONFLICT"
+          ]
+        },
+        {
+          "name": "export_identity_bundle",
+          "description": "Export portable identity attestation and public key history for migration to another device or operator.",
+          "required_scopes": [
+            "identity:export"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "subject_id"
+            ],
+            "properties": {
+              "subject_id": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "subject_id",
+              "key_history",
+              "bundle_sha256"
+            ],
+            "properties": {
+              "subject_id": "string",
+              "key_history": "array<object>",
+              "bundle_sha256": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_UNAUTHORIZED",
+            "ERR_INVALID_PROOF",
+            "ERR_NOT_FOUND"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "authorization",
+      "name": "Authorization API",
+      "foundational_tier": "foundational",
+      "summary": "Issue, evaluate and revoke narrowly scoped, time-bounded permissions and charter membership admissions.",
+      "permission_scopes": [
+        "authorization:grant",
+        "authorization:check",
+        "authorization:revoke"
+      ],
+      "isolation_and_export_invariants": [
+        "No application may elevate its own scope without explicit member or charter consent.",
+        "Scope revocation must leave unrelated scopes functional."
+      ],
+      "runtime_binding": "@commonwealth/sdk evaluates scoped grants against the 2-of-3 co-steward @commonwealth/charter ledger stored in Hypercore.",
+      "operations": [
+        {
+          "name": "issue_grant",
+          "description": "Create a narrowly scoped, revocable permission grant for a member or application.",
+          "required_scopes": [
+            "authorization:grant"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "charter-threshold-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "grantee_id",
+              "granted_scopes",
+              "expires_at_utc"
+            ],
+            "properties": {
+              "grantee_id": "string",
+              "granted_scopes": "array<string>",
+              "expires_at_utc": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "grant_id",
+              "active",
+              "charter_epoch"
+            ],
+            "properties": {
+              "grant_id": "string",
+              "active": "boolean",
+              "charter_epoch": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_INVALID_PROOF",
+            "ERR_UNAUTHORIZED",
+            "ERR_MEMBERSHIP_REVOKED"
+          ]
+        },
+        {
+          "name": "check_grant",
+          "description": "Evaluate whether an actor holds an unrevoked grant covering a target scope.",
+          "required_scopes": [
+            "authorization:check"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "actor_id",
+              "target_scope"
+            ],
+            "properties": {
+              "actor_id": "string",
+              "target_scope": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "allowed",
+              "membership_active",
+              "grant_id"
+            ],
+            "properties": {
+              "allowed": "boolean",
+              "membership_active": "boolean",
+              "grant_id": "string or null"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_SCOPE_DENIED",
+            "ERR_MEMBERSHIP_REVOKED"
+          ]
+        },
+        {
+          "name": "revoke_grant",
+          "description": "Revoke an existing permission grant or membership credential without altering unrelated scopes.",
+          "required_scopes": [
+            "authorization:revoke"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "charter-threshold-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "grant_id",
+              "reason_code"
+            ],
+            "properties": {
+              "grant_id": "string",
+              "reason_code": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "grant_id",
+              "revoked",
+              "charter_epoch"
+            ],
+            "properties": {
+              "grant_id": "string",
+              "revoked": "boolean",
+              "charter_epoch": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_PROOF",
+            "ERR_UNAUTHORIZED",
+            "ERR_NOT_FOUND"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "Storage API",
+      "foundational_tier": "extension_point",
+      "summary": "Store, retrieve and export client-side encrypted application state with strict compartment isolation.",
+      "permission_scopes": [
+        "storage:read",
+        "storage:write",
+        "storage:export"
+      ],
+      "isolation_and_export_invariants": [
+        "Private objects must be encrypted client-side before leaving the member endpoint.",
+        "Every application compartment must support full member-initiated export."
+      ],
+      "runtime_binding": "@commonwealth/sdk writes client-encrypted ChaCha20-Poly1305 objects into isolated, exportable Hypercore namespaces.",
+      "operations": [
+        {
+          "name": "put_object",
+          "description": "Store an encrypted or explicitly public content-addressed object under a scoped namespace.",
+          "required_scopes": [
+            "storage:write"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "aead-x25519-chacha20poly1305-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "namespace",
+              "object_id",
+              "confidentiality",
+              "ciphertext_envelope"
+            ],
+            "properties": {
+              "namespace": "string",
+              "object_id": "string",
+              "confidentiality": "string ('aead-private' or 'public-signed')",
+              "ciphertext_envelope": "object"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "object_id",
+              "sha256",
+              "version"
+            ],
+            "properties": {
+              "object_id": "string",
+              "sha256": "string",
+              "version": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_MEMBERSHIP_REVOKED",
+            "ERR_DOWNGRADE_BLOCKED",
+            "ERR_PAYLOAD_TOO_LARGE"
+          ]
+        },
+        {
+          "name": "get_object",
+          "description": "Retrieve a stored object envelope and verify author provenance and integrity digest.",
+          "required_scopes": [
+            "storage:read"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "namespace",
+              "object_id"
+            ],
+            "properties": {
+              "namespace": "string",
+              "object_id": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "object_id",
+              "sha256",
+              "ciphertext_envelope"
+            ],
+            "properties": {
+              "object_id": "string",
+              "sha256": "string",
+              "ciphertext_envelope": "object"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_NOT_FOUND",
+            "ERR_UNAVAILABLE"
+          ]
+        },
+        {
+          "name": "export_namespace",
+          "description": "Export a portable, digest-verified archive of all objects within an authorized namespace.",
+          "required_scopes": [
+            "storage:export"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "namespace"
+            ],
+            "properties": {
+              "namespace": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "namespace",
+              "object_count",
+              "archive_sha256"
+            ],
+            "properties": {
+              "namespace": "string",
+              "object_count": "integer",
+              "archive_sha256": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_NOT_FOUND",
+            "ERR_UNAVAILABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "communications",
+      "name": "Communications API",
+      "foundational_tier": "extension_point",
+      "summary": "Deliver authorized messages and notifications with explicit confidentiality classification and zero silent downgrade.",
+      "permission_scopes": [
+        "communications:send",
+        "communications:receive"
+      ],
+      "isolation_and_export_invariants": [
+        "Private envelopes must be readable only by intended recipient endpoints.",
+        "Clear indicator required if an external gateway handles plaintext or metadata."
+      ],
+      "runtime_binding": "@commonwealth/sdk sends X25519 and ChaCha20-Poly1305 envelopes over Hyperswarm and blind Hypercore mailboxes with downgrade checks.",
+      "operations": [
+        {
+          "name": "send_message",
+          "description": "Submit an end-to-end encrypted envelope or explicitly marked notification to recipient endpoints.",
+          "required_scopes": [
+            "communications:send"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "aead-x25519-chacha20poly1305-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "recipient_ids",
+              "confidentiality_mode",
+              "aead_envelope"
+            ],
+            "properties": {
+              "recipient_ids": "array<string>",
+              "confidentiality_mode": "string ('e2ee-required')",
+              "aead_envelope": "object"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "message_id",
+              "accepted_at_utc"
+            ],
+            "properties": {
+              "message_id": "string",
+              "accepted_at_utc": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_MEMBERSHIP_REVOKED",
+            "ERR_DOWNGRADE_BLOCKED",
+            "ERR_INVALID_PROOF"
+          ]
+        },
+        {
+          "name": "receive_messages",
+          "description": "Poll or fetch encrypted message envelopes addressed to the authenticated actor.",
+          "required_scopes": [
+            "communications:receive"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "cursor"
+            ],
+            "properties": {
+              "cursor": "string or null"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "envelopes",
+              "next_cursor"
+            ],
+            "properties": {
+              "envelopes": "array<object>",
+              "next_cursor": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_UNAUTHORIZED",
+            "ERR_UNAVAILABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publishing",
+      "name": "Publishing API",
+      "foundational_tier": "extension_point",
+      "summary": "Publish explicitly public content, signed feeds and static site bundles with verifiable provenance.",
+      "permission_scopes": [
+        "publishing:publish",
+        "publishing:subscribe"
+      ],
+      "isolation_and_export_invariants": [
+        "Public archival must be an explicit opt-in property, never the default for private conversations.",
+        "Readers verify publisher signatures independently of hosting mirrors."
+      ],
+      "runtime_binding": "@commonwealth/sdk appends Ed25519-signed public feeds and SHA-256 static bundle manifests to replicated Hypercore logs.",
+      "operations": [
+        {
+          "name": "publish_entry",
+          "description": "Append a signed public article, feed item or static bundle revision.",
+          "required_scopes": [
+            "publishing:publish"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "sha256-bundle-manifest-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "feed_id",
+              "visibility",
+              "content_sha256",
+              "content_type"
+            ],
+            "properties": {
+              "feed_id": "string",
+              "visibility": "string ('public' or 'member-restricted')",
+              "content_sha256": "string",
+              "content_type": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "feed_id",
+              "sequence",
+              "content_sha256"
+            ],
+            "properties": {
+              "feed_id": "string",
+              "sequence": "integer",
+              "content_sha256": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_MEMBERSHIP_REVOKED",
+            "ERR_CONFLICT",
+            "ERR_INVALID_PROOF"
+          ]
+        },
+        {
+          "name": "fetch_feed",
+          "description": "Retrieve signed public entries from a feed starting at a sequence number.",
+          "required_scopes": [
+            "publishing:subscribe"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "feed_id",
+              "since_sequence"
+            ],
+            "properties": {
+              "feed_id": "string",
+              "since_sequence": "integer"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "feed_id",
+              "entries"
+            ],
+            "properties": {
+              "feed_id": "string",
+              "entries": "array<object>"
+            }
+          },
+          "error_codes": [
+            "ERR_NOT_FOUND",
+            "ERR_UNAVAILABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "federation",
+      "name": "Federation API",
+      "foundational_tier": "foundational",
+      "summary": "Discover autonomous operator endpoints, verify DNS-free contact bundles and replicate state without any single founding node.",
+      "permission_scopes": [
+        "federation:peer",
+        "federation:sync"
+      ],
+      "isolation_and_export_invariants": [
+        "Federation implies explicit revocable trust, never unrestricted cross-operator administrative access.",
+        "Bootstrap and steady-state peering must succeed with conventional DNS disabled."
+      ],
+      "runtime_binding": "@commonwealth/sdk verifies signed numeric contact bundles via @commonwealth/mesh and syncs Hypercore roots across HyperDHT and Hyperswarm.",
+      "operations": [
+        {
+          "name": "verify_contact_bundle",
+          "description": "Validate a signed DNS-free contact bundle listing surviving operators and numeric socket endpoints.",
+          "required_scopes": [
+            "federation:peer"
+          ],
+          "proof_requirements": [
+            "charter-threshold-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "contact_bundle"
+            ],
+            "properties": {
+              "contact_bundle": "object"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "valid",
+              "operator_endpoints",
+              "charter_epoch"
+            ],
+            "properties": {
+              "valid": "boolean",
+              "operator_endpoints": "array<object>",
+              "charter_epoch": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_INVALID_PROOF"
+          ]
+        },
+        {
+          "name": "sync_state",
+          "description": "Replicate signed state digests and missing blocks between autonomous operators.",
+          "required_scopes": [
+            "federation:sync"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "peer_endpoint",
+              "state_roots"
+            ],
+            "properties": {
+              "peer_endpoint": "string",
+              "state_roots": "array<object>"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "synced_objects",
+              "head_digest"
+            ],
+            "properties": {
+              "synced_objects": "integer",
+              "head_digest": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_UNAUTHORIZED",
+            "ERR_UNAVAILABLE",
+            "ERR_CONFLICT"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "event",
+      "name": "Event API",
+      "foundational_tier": "extension_point",
+      "summary": "Emit and subscribe to authorized state-change and governance notifications across decoupled modules.",
+      "permission_scopes": [
+        "event:emit",
+        "event:subscribe"
+      ],
+      "isolation_and_export_invariants": [
+        "Subscribers receive only event topics authorized by their active scope.",
+        "Revoking a grant terminates future event delivery on that subscription."
+      ],
+      "runtime_binding": "@commonwealth/sdk streams Hypercore append events to subscribers gated by active @commonwealth/charter grants.",
+      "operations": [
+        {
+          "name": "emit_event",
+          "description": "Publish an authorized signed event to a scoped topic.",
+          "required_scopes": [
+            "event:emit"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "topic",
+              "event_type",
+              "body"
+            ],
+            "properties": {
+              "topic": "string",
+              "event_type": "string",
+              "body": "object"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "event_id",
+              "sequence"
+            ],
+            "properties": {
+              "event_id": "string",
+              "sequence": "integer"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_MEMBERSHIP_REVOKED",
+            "ERR_INVALID_PROOF"
+          ]
+        },
+        {
+          "name": "subscribe_topic",
+          "description": "Open a scoped subscription stream for authorized events.",
+          "required_scopes": [
+            "event:subscribe"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "topic",
+              "from_sequence"
+            ],
+            "properties": {
+              "topic": "string",
+              "from_sequence": "integer"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "subscription_id",
+              "active"
+            ],
+            "properties": {
+              "subscription_id": "string",
+              "active": "boolean"
+            }
+          },
+          "error_codes": [
+            "ERR_SCOPE_DENIED",
+            "ERR_UNAUTHORIZED",
+            "ERR_UNAVAILABLE"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "application_discovery",
+      "name": "Application Discovery API",
+      "foundational_tier": "extension_point",
+      "summary": "Discover, cryptographically verify and authorize community applications without a central gatekeeper.",
+      "permission_scopes": [
+        "discovery:list",
+        "discovery:verify",
+        "discovery:install"
+      ],
+      "isolation_and_export_invariants": [
+        "Inclusion in any directory is not blanket endorsement.",
+        "Independent builders can publish compatible manifests without founding-team approval.",
+        "One-byte tampered bundles must fail SHA-256 or signature verification before execution."
+      ],
+      "runtime_binding": "@commonwealth/sdk fetches pear:// manifests from Hypercore directories and verifies publisher Ed25519 signatures and SHA-256 digests before install.",
+      "operations": [
+        {
+          "name": "list_manifests",
+          "description": "Query signed application manifests available from federated directories.",
+          "required_scopes": [
+            "discovery:list"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "capability_filter"
+            ],
+            "properties": {
+              "capability_filter": "array<string>"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "manifests"
+            ],
+            "properties": {
+              "manifests": "array<object>"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_REQUEST",
+            "ERR_UNAVAILABLE"
+          ]
+        },
+        {
+          "name": "verify_manifest",
+          "description": "Verify publisher signature, requested scopes and SHA-256 artifact tree before installation.",
+          "required_scopes": [
+            "discovery:verify"
+          ],
+          "proof_requirements": [
+            "sha256-bundle-manifest-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "manifest",
+              "bundle_sha256"
+            ],
+            "properties": {
+              "manifest": "object",
+              "bundle_sha256": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "verified",
+              "requested_scopes",
+              "bundle_sha256"
+            ],
+            "properties": {
+              "verified": "boolean",
+              "requested_scopes": "array<string>",
+              "bundle_sha256": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_PROOF",
+            "ERR_INVALID_REQUEST"
+          ]
+        },
+        {
+          "name": "authorize_install",
+          "description": "Record explicit member approval of an application's declared permission scopes and install bundle.",
+          "required_scopes": [
+            "discovery:install"
+          ],
+          "proof_requirements": [
+            "ed25519-detached-v0",
+            "sha256-bundle-manifest-v0"
+          ],
+          "request_schema": {
+            "required": [
+              "app_id",
+              "approved_scopes",
+              "bundle_sha256"
+            ],
+            "properties": {
+              "app_id": "string",
+              "approved_scopes": "array<string>",
+              "bundle_sha256": "string"
+            }
+          },
+          "response_schema": {
+            "required": [
+              "installed",
+              "grant_id"
+            ],
+            "properties": {
+              "installed": "boolean",
+              "grant_id": "string"
+            }
+          },
+          "error_codes": [
+            "ERR_INVALID_PROOF",
+            "ERR_SCOPE_DENIED",
+            "ERR_UNAVAILABLE"
+          ]
+        }
+      ]
+    }
+  ]
+}

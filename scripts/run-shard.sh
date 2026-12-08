@@ -16,7 +16,6 @@ SHARDS=(
   "mesh-and-drills"
   "sdk"
   "services-and-bridges"
-  "reference-phases"
 )
 
 usage() {
@@ -39,8 +38,7 @@ case "$1" in
   repo-integrity)
     python3 -B -m unittest discover -s tests/tools -p 'test_*.py' -v
     python3 -B tests/tools/check_markdown_links.py
-    python3 -B tests/tools/check_evidence_records.py
-    python3 -B phases/phase3-public-launch/launch_packager.py validate
+    python3 -B tests/tools/check_repo_docs.py
     ;;
 
   infra-and-operator)
@@ -202,19 +200,6 @@ PY
 
   services-and-bridges)
     (cd commonwealth && npm run test:services && npm run test:bridges)
-    ;;
-
-  reference-phases)
-    for phase_dir in \
-      phases/phase1-reference-deployment \
-      phases/phase2-membership \
-      phases/phase3-public-launch \
-      phases/phase4-founding-community \
-      phases/phase5-federation \
-      phases/phase6-applications; do
-      echo "=== ${phase_dir} ==="
-      python3 -B -m unittest discover -s "${phase_dir}" -p 'test_*.py' -v
-    done
     ;;
 
   *)
