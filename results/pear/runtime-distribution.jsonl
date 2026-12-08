@@ -1,20 +1,22 @@
 {"step":"provisioned-release-assets","pearVersion":"3.8.0","pearArchiveSha256":"1c496c52c1802dbcd9436b3d789f508aa36fc55740de0c4cd7f6d9a8f8ba063b","bareVersion":"1.40.0","bareArchiveSha256":"f1a693c4111f24d61301d4401c2b18ed739b71002b5fe3dde743260ea6269cbf"}
 {"step":"isolation","interfaces":["lo"],"ipv4Routes":0,"ipv6Routes":0}
 {"step":"bootstrap","address":"127.0.0.1:49739"}
-{"step":"staged","link":"pear://68m7x1x6oor9qaoyqzihrtfydsfyquatuxx3h9msm76pzpgaqgio","versionLink":"pear://0.4.68m7x1x6oor9qaoyqzihrtfydsfyquatuxx3h9msm76pzpgaqgio","sourceRemoved":true}
+{"step":"staged","link":"pear://zugjctkkqx9hdao8ipkwakuqs5ga9kmcqd5jb44scouenudibizo","versionLink":"pear://0.4.zugjctkkqx9hdao8ipkwakuqs5ga9kmcqd5jb44scouenudibizo","sourceRemoved":true}
 {"step":"publisher-announced"}
 {"step":"pear-runtime","versions":{"pear":"3.8.0","bare":"1.37.1"}}
 {"step":"warm-sidecar-control","activeBootstrap":"127.0.0.1:49740","requestedBootstrap":"127.0.0.1:49739","error":"ERR_NETWORK_TIMEOUT"}
-{"step":"clean-install","profile":"replica","initiallyEmpty":true,"versionLink":"pear://0.4.68m7x1x6oor9qaoyqzihrtfydsfyquatuxx3h9msm76pzpgaqgio","targets":["bare","commonwealth-hello.js"]}
+{"step":"clean-install","profile":"replica","initiallyEmpty":true,"versionLink":"pear://0.4.zugjctkkqx9hdao8ipkwakuqs5ga9kmcqd5jb44scouenudibizo","targets":["bare","commonwealth-hello.js"]}
 {"step":"verified-payload","profile":"replica","sha256Matched":true,"output":"Hello, Commonwealth. v1.40.0"}
 {"step":"publisher-retired","publisherStoreRemoved":true,"replicaInstalledFilesRemoved":true}
 {"step":"retained-replica-announced"}
-{"step":"clean-install","profile":"fresh","initiallyEmpty":true,"versionLink":"pear://0.4.68m7x1x6oor9qaoyqzihrtfydsfyquatuxx3h9msm76pzpgaqgio","targets":["bare","commonwealth-hello.js"]}
+{"step":"clean-install","profile":"fresh","initiallyEmpty":true,"versionLink":"pear://0.4.zugjctkkqx9hdao8ipkwakuqs5ga9kmcqd5jb44scouenudibizo","targets":["bare","commonwealth-hello.js"]}
+{"step":"modified-copy-control","profile":"fresh","target":"commonwealth-hello.js","mutatedBytes":1,"sha256CheckExitCode":1,"rejected":true}
 {"step":"verified-payload","profile":"fresh","sha256Matched":true,"output":"Hello, Commonwealth. v1.40.0"}
 {
   "step": "result",
   "cleanInstalls": 2,
   "originalPublisherRemoved": true,
+  "modifiedCopyRejected": true,
   "fileSha256": {
     "bare": "64695f55682e03565cef6f9ba41c870c3597170ba3e67f30b0df31b3b3f94778",
     "commonwealth-hello.js": "37e3439e926ddb2f86cb51025629f79523e55ec87c9a65bd289016bb0469cd18"

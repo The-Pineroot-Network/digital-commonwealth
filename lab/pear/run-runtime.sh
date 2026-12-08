@@ -8,12 +8,17 @@ trap 'rm -rf -- "$work"' EXIT
 
 pear_sha=1c496c52c1802dbcd9436b3d789f508aa36fc55740de0c4cd7f6d9a8f8ba063b
 bare_sha=f1a693c4111f24d61301d4401c2b18ed739b71002b5fe3dde743260ea6269cbf
-curl --fail --location --silent --show-error --retry 2 --max-time 60 \
-  https://github.com/holepunchto/pear/releases/download/v3.8.0/pear-linux-x64.zip \
-  --output "$work/pear.zip"
-curl --fail --location --silent --show-error --retry 2 --max-time 60 \
-  https://github.com/holepunchto/bare-runtime/releases/download/v1.40.0/bare-runtime-linux-x64-1.40.0.tgz \
-  --output "$work/bare.tgz"
+if [[ -n ${PEAR_ASSET_CACHE:-} && -f $PEAR_ASSET_CACHE/pear.zip && -f $PEAR_ASSET_CACHE/bare.tgz ]]; then
+  cp -- "$PEAR_ASSET_CACHE/pear.zip" "$work/pear.zip"
+  cp -- "$PEAR_ASSET_CACHE/bare.tgz" "$work/bare.tgz"
+else
+  curl --fail --location --silent --show-error --retry 2 --max-time 60 \
+    https://github.com/holepunchto/pear/releases/download/v3.8.0/pear-linux-x64.zip \
+    --output "$work/pear.zip"
+  curl --fail --location --silent --show-error --retry 2 --max-time 60 \
+    https://github.com/holepunchto/bare-runtime/releases/download/v1.40.0/bare-runtime-linux-x64-1.40.0.tgz \
+    --output "$work/bare.tgz"
+fi
 printf '%s  %s\n' "$pear_sha" "$work/pear.zip" "$bare_sha" "$work/bare.tgz" | sha256sum --check --status
 jq -nc --arg pear "$pear_sha" --arg bare "$bare_sha" \
   '{step:"provisioned-release-assets", pearVersion:"3.8.0", pearArchiveSha256:$pear, bareVersion:"1.40.0", bareArchiveSha256:$bare}'

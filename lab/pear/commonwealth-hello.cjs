@@ -28,6 +28,11 @@ function canonicalJson(value) {
   return JSON.stringify(canonicalValue(value))
 }
 
+function sha256Hex(value) {
+  const buf = Buffer.isBuffer(value) ? value : Buffer.from(canonicalJson(value), 'utf8')
+  return crypto.createHash('sha256').update(buf).digest('hex')
+}
+
 function generateIdentityProfile(label) {
   const ed = crypto.generateKeyPairSync('ed25519')
   const x = crypto.generateKeyPairSync('x25519')
@@ -176,24 +181,94 @@ function decryptEnvelope(envelope, recipientProfile, expectedSenderEd25519Pub) {
 // END SECTION: custom-identity-and-crypto
 
 // SECTION: custom-governance-and-authz
-function createSignedAuthorityRecord(seq, kind, body, founderProfile) {
-  const payload = { seq, kind, body }
-  const signature = signDomainPayload('commonwealth-hello:authority:v1', payload, founderProfile.ed25519Priv)
-  return { payload, signature }
+function buildGenesisCharter(charterId, stewards, threshold = 2) {
+  assert(stewards.length >= threshold && threshold >= 2, 'charter requires multi-steward threshold >= 2')
+  const sorted = [...stewards]
+    .map(s => ({ id: s.id, label: s.label, ed25519Pub: s.ed25519Pub, authorityFeedKey: s.authorityFeedKey }))
+    .sort((a, b) => a.id.localeCompare(b.id))
+  const charter = { charterId, threshold, stewards: sorted }
+  return { charter, charterHash: sha256Hex(charter) }
 }
 
-function reduceAuthorityState(records, founderEd25519Pub) {
+function signGenesisCharter(charter, stewardProfile) {
+  return signDomainPayload('commonwealth-hello:charter:v2', charter, stewardProfile.ed25519Priv)
+}
+
+function verifyGenesisCharter(charterBundle) {
+  const { charter, signatures } = charterBundle
+  assert(charter && Array.isArray(charter.stewards), 'missing charter stewards')
+  assert(charter.threshold >= 2 && charter.stewards.length >= charter.threshold, 'invalid charter threshold')
+  const stewardIds = new Set()
+  for (const steward of charter.stewards) {
+    assert(!stewardIds.has(steward.id), `duplicate steward ${steward.id}`)
+    stewardIds.add(steward.id)
+    const sig = signatures?.[steward.id]
+    assert(sig, `missing genesis signature for steward ${steward.id}`)
+    assert.equal(
+      verifyDomainPayload('commonwealth-hello:charter:v2', charter, sig, steward.ed25519Pub),
+      true,
+      `invalid genesis signature for steward ${steward.id}`
+    )
+  }
+  return { charter, charterHash: sha256Hex(charter) }
+}
+
+function createSignedAuthorityEndorsement(feedSeq, actionSeq, charterHash, kind, body, stewardProfile) {
+  const action = { charterHash, actionSeq, kind, body }
+  const endorsementPayload = { feedSeq, stewardId: stewardProfile.id, action }
+  const signature = signDomainPayload(
+    'commonwealth-hello:authority-endorsement:v2',
+    endorsementPayload,
+    stewardProfile.ed25519Priv
+  )
+  return { ...endorsementPayload, signature }
+}
+
+function reduceFederatedAuthorityState(charterBundle, recordsBySteward) {
+  const { charter, charterHash } = verifyGenesisCharter(charterBundle)
+  const stewardsById = new Map(charter.stewards.map(s => [s.id, s]))
+  const byActionSeq = new Map()
+
+  for (const steward of charter.stewards) {
+    const records = recordsBySteward.get(steward.id) || []
+    for (let index = 0; index < records.length; index++) {
+      const rec = records[index]
+      assert.equal(rec.feedSeq, index, `authority feedSeq mismatch for ${steward.id} at ${index}`)
+      assert.equal(rec.stewardId, steward.id, `stewardId mismatch at ${steward.id}:${index}`)
+      assert.equal(rec.action?.charterHash, charterHash, `charterHash mismatch at ${steward.id}:${index}`)
+      assert.equal(
+        verifyDomainPayload(
+          'commonwealth-hello:authority-endorsement:v2',
+          { feedSeq: rec.feedSeq, stewardId: rec.stewardId, action: rec.action },
+          rec.signature,
+          steward.ed25519Pub
+        ),
+        true,
+        `invalid steward signature at ${steward.id}:${index}`
+      )
+      assert(stewardsById.has(rec.stewardId), `unknown steward ${rec.stewardId}`)
+      const actionHash = sha256Hex(rec.action)
+      if (!byActionSeq.has(rec.action.actionSeq)) byActionSeq.set(rec.action.actionSeq, new Map())
+      const variants = byActionSeq.get(rec.action.actionSeq)
+      if (!variants.has(actionHash)) {
+        variants.set(actionHash, { action: rec.action, signers: new Set() })
+      }
+      variants.get(actionHash).signers.add(rec.stewardId)
+    }
+  }
+
   const members = new Map()
   const capabilities = new Map()
-  for (let index = 0; index < records.length; index++) {
-    const record = records[index]
-    assert.equal(record.payload.seq, index, `authority seq mismatch at ${index}`)
-    assert.equal(
-      verifyDomainPayload('commonwealth-hello:authority:v1', record.payload, record.signature, founderEd25519Pub),
-      true,
-      `invalid founder signature at authority seq ${index}`
+  const enactedActions = []
+  let nextSeq = 0
+  while (byActionSeq.has(nextSeq)) {
+    const quorumVariants = [...byActionSeq.get(nextSeq).values()].filter(
+      v => v.signers.size >= charter.threshold
     )
-    const { kind, body } = record.payload
+    if (quorumVariants.length === 0) break
+    assert.equal(quorumVariants.length, 1, `conflicting quorum variants at actionSeq ${nextSeq}`)
+    const { action, signers } = quorumVariants[0]
+    const { kind, body } = action
     if (kind === 'ADMIT_MEMBER') {
       members.set(body.member.id, {
         ...body.member,
@@ -215,10 +290,28 @@ function reduceAuthorityState(records, founderEd25519Pub) {
       assert(member, `cannot revoke unknown member ${body.memberId}`)
       member.revoked = true
     } else {
-      throw new Error(`Unknown authority record kind: ${kind}`)
+      throw new Error(`Unknown authority action kind: ${kind}`)
+    }
+    enactedActions.push({ actionSeq: nextSeq, kind, signers: [...signers].sort() })
+    nextSeq += 1
+  }
+
+  const pendingActions = []
+  for (const [actionSeq, variants] of byActionSeq.entries()) {
+    if (actionSeq < nextSeq) continue
+    for (const { action, signers } of variants.values()) {
+      if (signers.size < charter.threshold) {
+        pendingActions.push({
+          actionSeq,
+          kind: action.kind,
+          signers: [...signers].sort(),
+          threshold: charter.threshold
+        })
+      }
     }
   }
-  return { members, capabilities }
+
+  return { members, capabilities, enactedActions, pendingActions, charterHash }
 }
 
 function createSignedWrite(memberProfile, resource, content, nonce) {
@@ -349,22 +442,34 @@ async function runPeerProcess() {
   const role = process.argv[3]
   const state = {
     role,
+    storage: null,
     dht: null,
     swarm: null,
     rpcServer: null,
     replicateServer: null,
+    ownAuthCore: null,
+    authFeeds: new Map(),
     cores: new Map(),
     challenges: new Map(),
     profile: null,
-    founderEd25519Pub: null,
-    authorityState: { members: new Map(), capabilities: new Map() }
+    charterBundle: null,
+    charterHash: null,
+    authorityState: { members: new Map(), capabilities: new Map(), enactedActions: [], pendingActions: [] }
   }
 
   async function refreshAuthorityState() {
-    const authCore = state.cores.get('authority')
-    if (!authCore || authCore.length === 0) return state.authorityState
-    const records = await readAllBlocks(authCore, authCore.length, { wait: false })
-    state.authorityState = reduceAuthorityState(records, state.founderEd25519Pub)
+    if (!state.charterBundle || state.authFeeds.size === 0) return state.authorityState
+    const recordsBySteward = new Map()
+    for (const [stewardId, feed] of state.authFeeds.entries()) {
+      const items = []
+      for (let i = 0; i < feed.length; i++) {
+        const buf = await feed.get(i, { wait: false })
+        if (!buf) break
+        items.push(JSON.parse(buf.toString('utf8')))
+      }
+      recordsBySteward.set(stewardId, items)
+    }
+    state.authorityState = reduceFederatedAuthorityState(state.charterBundle, recordsBySteward)
     return state.authorityState
   }
 
@@ -416,6 +521,9 @@ async function runPeerProcess() {
       await state.dht.destroy()
       state.dht = null
     }
+    for (const feed of state.authFeeds.values()) await feed.close()
+    state.authFeeds.clear()
+    state.ownAuthCore = null
     for (const core of state.cores.values()) await core.close()
     state.cores.clear()
   }
@@ -429,10 +537,10 @@ async function runPeerProcess() {
         return { address: state.dht.address() }
       }
 
+      state.storage = cfg.storage
       await mkdir(cfg.storage, { recursive: true })
       const startedEmpty = (await readdir(cfg.storage)).length === 0
       state.profile = await loadOrCreateIdentity(cfg.storage, cfg.label || role)
-      state.founderEd25519Pub = cfg.founderEd25519Pub || state.profile.ed25519Pub
 
       state.dht = new HyperDHT({
         host: '127.0.0.1',
@@ -441,7 +549,7 @@ async function runPeerProcess() {
         ephemeral: true
       })
 
-      if (role === 'alice' || role === 'bob') {
+      if (role === 'alice' || role === 'bob' || role === 'charlie') {
         return {
           startedEmpty,
           address: state.dht.address(),
@@ -451,54 +559,39 @@ async function runPeerProcess() {
       }
 
       state.swarm = new Hyperswarm({ dht: state.dht })
+      const ownAuthCore = new Hypercore(join(cfg.storage, 'authority-core'))
+      await ownAuthCore.ready()
+      state.ownAuthCore = ownAuthCore
+      state.authFeeds.set(state.profile.id, ownAuthCore)
+
+      state.swarm.on('connection', socket => {
+        for (const feed of state.authFeeds.values()) feed.replicate(socket)
+        for (const core of state.cores.values()) core.replicate(socket)
+      })
 
       if (role === 'operator-a') {
-        const authCore = new Hypercore(join(cfg.storage, 'authority-core'))
-        await authCore.ready()
-        state.cores.set('authority', authCore)
-        state.swarm.on('connection', socket => authCore.replicate(socket))
-        const disc = state.swarm.join(authCore.discoveryKey, { server: true, client: false })
-        assert.equal(await disc.flushed(), true)
         return {
           startedEmpty,
           address: state.dht.address(),
           dhtPublicKey: state.dht.defaultKeyPair.publicKey.toString('hex'),
           swarmPublicKey: state.swarm.keyPair.publicKey.toString('hex'),
           identity: publicIdentityView(state.profile),
-          authorityFeedKey: authCore.key.toString('hex')
+          authorityFeedKey: ownAuthCore.key.toString('hex')
         }
       }
 
       if (role === 'operator-b') {
-        const authReplica = new Hypercore(
-          join(cfg.storage, 'authority-replica'),
-          Buffer.from(cfg.authorityFeedKey, 'hex')
-        )
         const publicCore = new Hypercore(join(cfg.storage, 'public-state-core'))
         const corrCore = new Hypercore(join(cfg.storage, 'correspondence-core'))
-        await Promise.all([authReplica.ready(), publicCore.ready(), corrCore.ready()])
-        state.cores.set('authority', authReplica)
+        await Promise.all([publicCore.ready(), corrCore.ready()])
         state.cores.set('publicState', publicCore)
         state.cores.set('correspondence', corrCore)
 
         const retainedLengths = {
-          authority: authReplica.length,
+          ownAuthority: ownAuthCore.length,
           publicState: publicCore.length,
           correspondence: corrCore.length
         }
-        if (authReplica.length > 0) await refreshAuthorityState()
-
-        state.swarm.on('connection', socket => {
-          authReplica.replicate(socket)
-          publicCore.replicate(socket)
-          corrCore.replicate(socket)
-        })
-        if (!cfg.offlineAuthority) {
-          state.swarm.join(authReplica.discoveryKey, { server: true, client: true })
-        }
-        const pubDisc = state.swarm.join(publicCore.discoveryKey, { server: true, client: false })
-        const corrDisc = state.swarm.join(corrCore.discoveryKey, { server: true, client: false })
-        await Promise.all([pubDisc.flushed(), corrDisc.flushed()])
 
         state.replicateServer = state.dht.createServer(socket => {
           corrCore.replicate(socket)
@@ -536,30 +629,24 @@ async function runPeerProcess() {
           rpcPublicKey: state.rpcServer.publicKey.toString('hex'),
           replicatePublicKey: state.replicateServer.publicKey.toString('hex'),
           identity: publicIdentityView(state.profile),
+          authorityFeedKey: ownAuthCore.key.toString('hex'),
           publicStateFeedKey: publicCore.key.toString('hex'),
           correspondenceFeedKey: corrCore.key.toString('hex')
         }
       }
 
       if (role === 'operator-c') {
-        const authReplica = new Hypercore(
-          join(cfg.storage, 'authority-replica'),
-          Buffer.from(cfg.authorityFeedKey, 'hex')
-        )
         const publicReplica = new Hypercore(
           join(cfg.storage, 'public-state-replica'),
           Buffer.from(cfg.publicStateFeedKey, 'hex')
         )
-        await Promise.all([authReplica.ready(), publicReplica.ready()])
-        state.cores.set('authority', authReplica)
+        await publicReplica.ready()
         state.cores.set('publicState', publicReplica)
 
-        state.swarm.on('connection', socket => {
-          authReplica.replicate(socket)
-          publicReplica.replicate(socket)
-        })
-        state.swarm.join(authReplica.discoveryKey, { server: true, client: true })
-        state.swarm.join(publicReplica.discoveryKey, { server: false, client: true })
+        const retainedLengths = {
+          ownAuthority: ownAuthCore.length,
+          publicState: publicReplica.length
+        }
 
         state.replicateServer = state.dht.createServer(socket => {
           publicReplica.replicate(socket)
@@ -581,32 +668,134 @@ async function runPeerProcess() {
 
         return {
           startedEmpty,
+          retainedLengths,
           address: state.dht.address(),
           dhtPublicKey: state.dht.defaultKeyPair.publicKey.toString('hex'),
           swarmPublicKey: state.swarm.keyPair.publicKey.toString('hex'),
           rpcPublicKey: state.rpcServer.publicKey.toString('hex'),
           replicatePublicKey: state.replicateServer.publicKey.toString('hex'),
-          identity: publicIdentityView(state.profile)
+          identity: publicIdentityView(state.profile),
+          authorityFeedKey: ownAuthCore.key.toString('hex')
         }
       }
 
       throw new Error(`Unsupported role: ${role}`)
     },
 
-    async appendAuthority({ kind, body }) {
-      const authCore = state.cores.get('authority')
-      const seq = authCore.length
-      const record = createSignedAuthorityRecord(seq, kind, body, state.profile)
-      await authCore.append(Buffer.from(JSON.stringify(record)))
-      return { seq, length: authCore.length }
+    async signCharter({ charter }) {
+      return {
+        stewardId: state.profile.id,
+        signature: signGenesisCharter(charter, state.profile)
+      }
+    },
+
+    async configureFederation({ charterBundle, retiredStewardIds = [] }) {
+      const charterFile = join(state.storage, 'charter.json')
+      let bundle = charterBundle
+      if (bundle) {
+        await writeFile(charterFile, JSON.stringify(bundle, null, 2), { mode: 0o600 })
+      } else {
+        bundle = JSON.parse(await readFile(charterFile, 'utf8'))
+      }
+      const { charter, charterHash } = verifyGenesisCharter(bundle)
+      state.charterBundle = bundle
+      state.charterHash = charterHash
+
+      const retiredSet = new Set(retiredStewardIds)
+      const retainedAuthorityLengths = {}
+      const flushPromises = []
+
+      for (const steward of charter.stewards) {
+        let feed = state.authFeeds.get(steward.id)
+        if (!feed) {
+          feed = new Hypercore(
+            join(state.storage, `authority-replica-${steward.id}`),
+            Buffer.from(steward.authorityFeedKey, 'hex')
+          )
+          await feed.ready()
+          state.authFeeds.set(steward.id, feed)
+        }
+        retainedAuthorityLengths[steward.id] = feed.length
+        if (steward.id === state.profile.id || retiredSet.has(steward.id)) {
+          flushPromises.push(state.swarm.join(feed.discoveryKey, { server: true, client: false }).flushed())
+        }
+      }
+
+      if (role === 'operator-b') {
+        flushPromises.push(
+          state.swarm.join(state.cores.get('publicState').discoveryKey, { server: true, client: false }).flushed(),
+          state.swarm.join(state.cores.get('correspondence').discoveryKey, { server: true, client: false }).flushed()
+        )
+      }
+
+      await Promise.all(flushPromises)
+      const authState = await refreshAuthorityState()
+      return {
+        charterHash,
+        retainedAuthorityLengths,
+        enactedCount: authState.enactedActions.length
+      }
+    },
+
+    async connectFederation({ retiredStewardIds = [] }) {
+      const retiredSet = new Set(retiredStewardIds)
+      for (const steward of state.charterBundle.charter.stewards) {
+        if (steward.id === state.profile.id || retiredSet.has(steward.id)) continue
+        const feed = state.authFeeds.get(steward.id)
+        state.swarm.join(feed.discoveryKey, { server: false, client: true })
+      }
+      if (role === 'operator-c') {
+        state.swarm.join(state.cores.get('publicState').discoveryKey, { server: false, client: true })
+      }
+      await state.swarm.flush()
+      return { connected: true }
+    },
+
+    async appendAuthority({ actionSeq, kind, body }) {
+      const feedSeq = state.ownAuthCore.length
+      const record = createSignedAuthorityEndorsement(
+        feedSeq,
+        actionSeq,
+        state.charterHash,
+        kind,
+        body,
+        state.profile
+      )
+      await state.ownAuthCore.append(Buffer.from(JSON.stringify(record)))
+      return {
+        stewardId: state.profile.id,
+        feedSeq,
+        ownFeedLength: state.ownAuthCore.length,
+        actionSeq
+      }
+    },
+
+    async syncAuthorityFeeds({ expectedLengths }) {
+      const feeds = {}
+      for (const [stewardId, targetLen] of Object.entries(expectedLengths)) {
+        const feed = state.authFeeds.get(stewardId)
+        assert(feed, `missing authority feed for steward ${stewardId}`)
+        if (targetLen > 0) {
+          await readAllBlocks(feed, targetLen, { wait: true, timeout: 15000 })
+        }
+        feeds[stewardId] = {
+          length: feed.length,
+          treeHash: (await feed.treeHash(feed.length)).toString('hex')
+        }
+      }
+      const authState = await refreshAuthorityState()
+      return {
+        feeds,
+        enactedCount: authState.enactedActions.length,
+        pendingCount: authState.pendingActions.length,
+        enactedActions: authState.enactedActions,
+        pendingActions: authState.pendingActions
+      }
     },
 
     async syncCores({ coreName, expectedLength }) {
       const core = state.cores.get(coreName)
       const items = await readAllBlocks(core, expectedLength, { wait: true, timeout: 15000 })
-      if (coreName === 'authority') {
-        state.authorityState = reduceAuthorityState(items, state.founderEd25519Pub)
-      }
       if (coreName === 'publicState') {
         await refreshAuthorityState()
         for (const item of items) {
@@ -690,17 +879,27 @@ async function runPeerProcess() {
       })
     },
 
-    async verifyPublicGreeting({ replicatePublicKey, storage, feedKey, expectedCount, expectedContent, aliceEd25519Pub }) {
+    async verifyPublicGreeting({
+      replicatePublicKey,
+      storage,
+      feedKey,
+      expectedCount,
+      entryIndex = 0,
+      expectedContent,
+      expectedResource,
+      signerEd25519Pub
+    }) {
       const rep = await replicateCoreOverDht(state.dht, replicatePublicKey, storage, feedKey, expectedCount)
-      const entry = rep.items[0]
+      const entry = rep.items[entryIndex]
       const sigOk = verifyDomainPayload(
         'commonwealth-hello:write:v1',
         entry.envelope.payload,
         entry.envelope.signature,
-        aliceEd25519Pub
+        signerEd25519Pub
       )
       assert.equal(sigOk, true)
       assert.equal(entry.envelope.payload.content, expectedContent)
+      if (expectedResource) assert.equal(entry.envelope.payload.resource, expectedResource)
       return {
         startedEmpty: rep.startedEmpty,
         length: rep.length,
@@ -878,6 +1077,15 @@ async function measureCodeSections() {
   }
 }
 
+async function coSignAndSync({ signers, allOperators, actionSeq, kind, body, counts }) {
+  for (const { op, stewardId } of signers) {
+    await op.call('appendAuthority', { actionSeq, kind, body })
+    counts[stewardId] += 1
+  }
+  const expectedLengths = { ...counts }
+  return Promise.all(allOperators.map(op => op.call('syncAuthorityFeeds', { expectedLengths })))
+}
+
 async function main() {
   await checkIsolation()
   report('versions', {
@@ -902,28 +1110,50 @@ async function main() {
     const dirAliceD1 = join(root, 'alice-d1')
     const dirAliceD2 = join(root, 'alice-d2')
     const dirBob = join(root, 'bob')
+    const dirCharlie = join(root, 'charlie-d')
 
     const opA = spawnRole('operator-a')
     const infoA = await opA.call('init', { storage: dirA, bootstrap: bootAInfo.address, label: 'operator-a' })
 
     const opB = spawnRole('operator-b')
-    const infoB = await opB.call('init', {
-      storage: dirB,
-      bootstrap: bootAInfo.address,
-      label: 'operator-b',
-      founderEd25519Pub: infoA.identity.ed25519Pub,
-      authorityFeedKey: infoA.authorityFeedKey
-    })
+    const infoB = await opB.call('init', { storage: dirB, bootstrap: bootAInfo.address, label: 'operator-b' })
 
     const opC = spawnRole('operator-c')
     const infoC = await opC.call('init', {
       storage: dirC,
       bootstrap: bootAInfo.address,
       label: 'operator-c',
-      founderEd25519Pub: infoA.identity.ed25519Pub,
-      authorityFeedKey: infoA.authorityFeedKey,
       publicStateFeedKey: infoB.publicStateFeedKey
     })
+
+    const stewards = [
+      { ...infoA.identity, authorityFeedKey: infoA.authorityFeedKey },
+      { ...infoB.identity, authorityFeedKey: infoB.authorityFeedKey },
+      { ...infoC.identity, authorityFeedKey: infoC.authorityFeedKey }
+    ]
+    const { charter, charterHash } = buildGenesisCharter(`charter-${runId}`, stewards, 2)
+    const charterSigs = await Promise.all([
+      opA.call('signCharter', { charter }),
+      opB.call('signCharter', { charter }),
+      opC.call('signCharter', { charter })
+    ])
+    const charterBundle = {
+      charter,
+      signatures: Object.fromEntries(charterSigs.map(s => [s.stewardId, s.signature]))
+    }
+    const [fedA, fedB, fedC] = await Promise.all([
+      opA.call('configureFederation', { charterBundle }),
+      opB.call('configureFederation', { charterBundle }),
+      opC.call('configureFederation', { charterBundle })
+    ])
+    await Promise.all([
+      opA.call('connectFederation', {}),
+      opB.call('connectFederation', {}),
+      opC.call('connectFederation', {})
+    ])
+    assert.equal(fedA.charterHash, charterHash)
+    assert.equal(fedB.charterHash, charterHash)
+    assert.equal(fedC.charterHash, charterHash)
 
     const aliceD1 = spawnRole('alice')
     const infoAlice = await aliceD1.call('init', { storage: dirAliceD1, bootstrap: bootAInfo.address, label: 'alice' })
@@ -936,39 +1166,88 @@ async function main() {
     assert.notEqual(infoA.identity.id, infoB.identity.id)
     assert.notEqual(infoAlice.identity.id, infoBob.identity.id)
 
+    const idA = infoA.identity.id
+    const idB = infoB.identity.id
+    const idC = infoC.identity.id
+    const counts = { [idA]: 0, [idB]: 0, [idC]: 0 }
+
     report('topology-initialized', {
-      operatorA: { id: infoA.identity.id, dhtPublicKey: infoA.dhtPublicKey, startedEmpty: infoA.startedEmpty },
-      operatorB: { id: infoB.identity.id, dhtPublicKey: infoB.dhtPublicKey, startedEmpty: infoB.startedEmpty },
-      operatorC: { id: infoC.identity.id, dhtPublicKey: infoC.dhtPublicKey, startedEmpty: infoC.startedEmpty },
+      charterHash,
+      threshold: charter.threshold,
+      operatorA: { id: idA, dhtPublicKey: infoA.dhtPublicKey, startedEmpty: infoA.startedEmpty },
+      operatorB: { id: idB, dhtPublicKey: infoB.dhtPublicKey, startedEmpty: infoB.startedEmpty },
+      operatorC: { id: idC, dhtPublicKey: infoC.dhtPublicKey, startedEmpty: infoC.startedEmpty },
       aliceD1: { id: infoAlice.identity.id, startedEmpty: infoAlice.startedEmpty },
       bob: { id: infoBob.identity.id, startedEmpty: infoBob.startedEmpty }
     })
 
-    // 07 & 09: Admit Alice with invitation + grant resource:alpha and resource:control
+    // Negative control: founder operator-a alone has no unilateral post-genesis monopoly
     const invitationId = `inv-${runId}`
     await opA.call('appendAuthority', {
+      actionSeq: 0,
       kind: 'ADMIT_MEMBER',
       body: { invitationId, member: infoAlice.identity }
     })
-    await opA.call('appendAuthority', {
-      kind: 'GRANT_CAPABILITY',
-      body: { memberId: infoAlice.identity.id, resource: 'resource:alpha', actions: ['read', 'write'] }
-    })
-    await opA.call('appendAuthority', {
-      kind: 'GRANT_CAPABILITY',
-      body: { memberId: infoAlice.identity.id, resource: 'resource:control', actions: ['read', 'write'] }
-    })
-    const [syncAuthB1, syncAuthC1] = await Promise.all([
-      opB.call('syncCores', { coreName: 'authority', expectedLength: 3 }),
-      opC.call('syncCores', { coreName: 'authority', expectedLength: 3 })
+    counts[idA] += 1
+    const [unilateralB, unilateralC] = await Promise.all([
+      opB.call('syncAuthorityFeeds', { expectedLengths: { ...counts } }),
+      opC.call('syncAuthorityFeeds', { expectedLengths: { ...counts } })
     ])
-    assert.equal(syncAuthB1.treeHash, syncAuthC1.treeHash)
+    assert.equal(unilateralB.enactedCount, 0)
+    assert.equal(unilateralB.pendingCount, 1)
+    assert.equal(unilateralC.enactedCount, 0)
+    const unilateralWrite = await aliceD1.call('submitWrite', {
+      rpcPublicKey: infoB.rpcPublicKey,
+      resource: 'resource:alpha',
+      content: 'Unilateral founder proposal check',
+      nonce: `uni-${runId}`
+    })
+    assert.deepEqual(unilateralWrite, { ok: false, operator: 'operator-b', code: 'NOT_ADMITTED' })
+    report('unilateral-founder-blocked', {
+      actionSeq: 0,
+      signaturesPresent: 1,
+      requiredThreshold: charter.threshold,
+      enactedCount: unilateralB.enactedCount,
+      pendingCount: unilateralB.pendingCount,
+      operatorBRejectCode: unilateralWrite.code
+    })
+
+    // 07 & 09: Co-sign Alice admission (A+B) and capability grants (A+B, A+C)
+    await coSignAndSync({
+      signers: [{ op: opB, stewardId: idB }],
+      allOperators: [opA, opB, opC],
+      actionSeq: 0,
+      kind: 'ADMIT_MEMBER',
+      body: { invitationId, member: infoAlice.identity },
+      counts
+    })
+    await coSignAndSync({
+      signers: [{ op: opA, stewardId: idA }, { op: opB, stewardId: idB }],
+      allOperators: [opA, opB, opC],
+      actionSeq: 1,
+      kind: 'GRANT_CAPABILITY',
+      body: { memberId: infoAlice.identity.id, resource: 'resource:alpha', actions: ['read', 'write'] },
+      counts
+    })
+    const [syncAuthA1, syncAuthB1, syncAuthC1] = await coSignAndSync({
+      signers: [{ op: opA, stewardId: idA }, { op: opC, stewardId: idC }],
+      allOperators: [opA, opB, opC],
+      actionSeq: 2,
+      kind: 'GRANT_CAPABILITY',
+      body: { memberId: infoAlice.identity.id, resource: 'resource:control', actions: ['read', 'write'] },
+      counts
+    })
+    assert.equal(syncAuthA1.enactedCount, 3)
+    assert.equal(syncAuthB1.enactedCount, 3)
+    assert.equal(syncAuthC1.enactedCount, 3)
+    assert.deepEqual(syncAuthB1.feeds, syncAuthC1.feeds)
     report('governance-admitted', {
       invitationId,
       aliceId: infoAlice.identity.id,
-      authorityFeedKey: infoA.authorityFeedKey,
-      authorityLength: 3,
-      authorityTreeHash: syncAuthB1.treeHash,
+      charterHash,
+      enactedCount: syncAuthB1.enactedCount,
+      authorityFeedLengths: { ...counts },
+      authorityFeeds: syncAuthB1.feeds,
       grantedResources: ['resource:alpha', 'resource:control']
     })
 
@@ -989,8 +1268,10 @@ async function main() {
       storage: join(dirBob, 'public-state-replica'),
       feedKey: infoB.publicStateFeedKey,
       expectedCount: 1,
+      entryIndex: 0,
       expectedContent: greetingText,
-      aliceEd25519Pub: infoAlice.identity.ed25519Pub
+      expectedResource: 'resource:alpha',
+      signerEd25519Pub: infoAlice.identity.ed25519Pub
     })
     assert.equal(bobGreeting.connectedPeerKey, infoC.replicatePublicKey)
     assert.notEqual(bobGreeting.connectedPeerKey, infoB.replicatePublicKey)
@@ -1060,15 +1341,17 @@ async function main() {
     assert.deepEqual(betaAtC, { ok: false, operator: 'operator-c', code: 'CAPABILITY_DENIED' })
     report('out-of-scope-denied', { resource: 'resource:beta', operatorB: betaAtB.code, operatorC: betaAtC.code })
 
-    // 09: Revoke resource:alpha; B and C replicate revocation, reject resource:alpha, permit resource:control
-    await opA.call('appendAuthority', {
+    // 09: Co-sign revoke resource:alpha (A+C); B and C replicate, reject resource:alpha, permit resource:control
+    const [, syncAuthB2] = await coSignAndSync({
+      signers: [{ op: opA, stewardId: idA }, { op: opC, stewardId: idC }],
+      allOperators: [opA, opB, opC],
+      actionSeq: 3,
       kind: 'REVOKE_CAPABILITY',
-      body: { memberId: infoAlice.identity.id, resource: 'resource:alpha' }
+      body: { memberId: infoAlice.identity.id, resource: 'resource:alpha' },
+      counts
     })
-    await Promise.all([
-      opB.call('syncCores', { coreName: 'authority', expectedLength: 4 }),
-      opC.call('syncCores', { coreName: 'authority', expectedLength: 4 })
-    ])
+    assert.equal(syncAuthB2.enactedCount, 4)
+
     const revokedAlphaAtB = await aliceD1.call('submitWrite', {
       rpcPublicKey: infoB.rpcPublicKey,
       resource: 'resource:alpha',
@@ -1102,7 +1385,7 @@ async function main() {
     const syncPubC2 = await opC.call('syncCores', { coreName: 'publicState', expectedLength: 2 })
     report('capability-revoked', {
       revokedResource: 'resource:alpha',
-      authorityLength: 4,
+      enactedCount: syncAuthB2.enactedCount,
       operatorBRejected: revokedAlphaAtB.code,
       operatorCRejected: revokedAlphaAtC.code,
       operatorCPermittedControl: controlAtC.ok,
@@ -1110,15 +1393,17 @@ async function main() {
       publicStateLength: syncPubC2.length
     })
 
-    // 07: Revoke Alice's membership; C rejects member operation while standalone Ed25519 identity still verifies
-    await opA.call('appendAuthority', {
+    // 07: Co-sign revoke Alice's membership (A+B); C rejects member write while standalone Ed25519 verifies
+    const [, , syncAuthC3] = await coSignAndSync({
+      signers: [{ op: opA, stewardId: idA }, { op: opB, stewardId: idB }],
+      allOperators: [opA, opB, opC],
+      actionSeq: 4,
       kind: 'REVOKE_MEMBER',
-      body: { memberId: infoAlice.identity.id }
+      body: { memberId: infoAlice.identity.id },
+      counts
     })
-    await Promise.all([
-      opB.call('syncCores', { coreName: 'authority', expectedLength: 5 }),
-      opC.call('syncCores', { coreName: 'authority', expectedLength: 5 })
-    ])
+    assert.equal(syncAuthC3.enactedCount, 5)
+
     const postRevokeMemberOp = await aliceD1.call('submitWrite', {
       rpcPublicKey: infoC.rpcPublicKey,
       resource: 'resource:control',
@@ -1131,7 +1416,7 @@ async function main() {
     assert.equal(standaloneProofAtC.membershipRevoked, true)
     assert.equal(standaloneProofAtC.ed25519Pub, infoAlice.identity.ed25519Pub)
     report('membership-revoked', {
-      authorityLength: 5,
+      enactedCount: syncAuthC3.enactedCount,
       operatorCMemberOpCode: postRevokeMemberOp.code,
       operatorCStandaloneIdentityVerified: standaloneProofAtC.ok,
       membershipRevokedFlag: standaloneProofAtC.membershipRevoked
@@ -1160,14 +1445,32 @@ async function main() {
     const infoSurvivingB = await survivingB.call('init', {
       storage: dirB,
       bootstrap: bootBInfo.address,
-      label: 'operator-b',
-      founderEd25519Pub: infoA.identity.ed25519Pub,
-      authorityFeedKey: infoA.authorityFeedKey,
-      offlineAuthority: true
+      label: 'operator-b'
     })
+    const survivingC = spawnRole('operator-c')
+    const infoSurvivingC = await survivingC.call('init', {
+      storage: dirC,
+      bootstrap: bootBInfo.address,
+      label: 'operator-c',
+      publicStateFeedKey: infoB.publicStateFeedKey
+    })
+    const [fedSurvivingB, fedSurvivingC] = await Promise.all([
+      survivingB.call('configureFederation', { retiredStewardIds: [idA] }),
+      survivingC.call('configureFederation', { retiredStewardIds: [idA] })
+    ])
+    await Promise.all([
+      survivingB.call('connectFederation', { retiredStewardIds: [idA] }),
+      survivingC.call('connectFederation', { retiredStewardIds: [idA] })
+    ])
     assert.equal(infoSurvivingB.startedEmpty, false)
-    assert.equal(infoSurvivingB.retainedLengths.authority, 5)
     assert.equal(infoSurvivingB.retainedLengths.publicState, 2)
+    assert.equal(infoSurvivingB.retainedLengths.correspondence, 1)
+    assert.deepEqual(fedSurvivingB.retainedAuthorityLengths, counts)
+    assert.equal(fedSurvivingB.enactedCount, 5)
+    assert.equal(infoSurvivingC.startedEmpty, false)
+    assert.equal(infoSurvivingC.retainedLengths.publicState, 2)
+    assert.deepEqual(fedSurvivingC.retainedAuthorityLengths, counts)
+    assert.equal(fedSurvivingC.enactedCount, 5)
 
     const aliceD2 = spawnRole('alice')
     const infoAliceD2 = await aliceD2.call('init', {
@@ -1186,20 +1489,112 @@ async function main() {
       d1Deleted: true,
       founderAKilledAndDeleted: true,
       replacementBootstrap: bootBInfo.address,
-      survivingOperatorBRetainedLengths: infoSurvivingB.retainedLengths,
+      survivingOperatorBRetainedLengths: {
+        ...infoSurvivingB.retainedLengths,
+        federatedAuthority: fedSurvivingB.retainedAuthorityLengths
+      },
       aliceD2IdentityId: infoAliceD2.identity.id,
       originalPublicKeyMatched: d2ChallengeProof.ed25519Pub === infoAlice.identity.ed25519Pub,
       survivingOperatorBVerifiedChallenge: d2ChallengeProof.ok
     })
 
+    // 03 & 04: Post-founder admission and write continuity via surviving co-stewards B and C
+    const charlie = spawnRole('charlie')
+    const infoCharlie = await charlie.call('init', {
+      storage: dirCharlie,
+      bootstrap: bootBInfo.address,
+      label: 'charlie'
+    })
+    assert.equal(infoCharlie.startedEmpty, true)
+
+    const postFounderInvitationId = `inv-post-${runId}`
+    await coSignAndSync({
+      signers: [{ op: survivingB, stewardId: idB }, { op: survivingC, stewardId: idC }],
+      allOperators: [survivingB, survivingC],
+      actionSeq: 5,
+      kind: 'ADMIT_MEMBER',
+      body: { invitationId: postFounderInvitationId, member: infoCharlie.identity },
+      counts
+    })
+    const [postSyncB, postSyncC] = await coSignAndSync({
+      signers: [{ op: survivingB, stewardId: idB }, { op: survivingC, stewardId: idC }],
+      allOperators: [survivingB, survivingC],
+      actionSeq: 6,
+      kind: 'GRANT_CAPABILITY',
+      body: { memberId: infoCharlie.identity.id, resource: 'resource:post-founder', actions: ['read', 'write'] },
+      counts
+    })
+    assert.equal(postSyncB.enactedCount, 7)
+    assert.equal(postSyncC.enactedCount, 7)
+    assert.deepEqual(postSyncB.feeds, postSyncC.feeds)
+    const expectedSurvivorSigners = [idB, idC].sort()
+    assert.deepEqual(postSyncB.enactedActions[5].signers, expectedSurvivorSigners)
+    assert.deepEqual(postSyncB.enactedActions[6].signers, expectedSurvivorSigners)
+
+    const postFounderGreeting = `Hello after founder loss, Commonwealth. run=${runId}`
+    const charlieWriteRes = await charlie.call('submitWrite', {
+      rpcPublicKey: infoSurvivingB.rpcPublicKey,
+      resource: 'resource:post-founder',
+      content: postFounderGreeting,
+      nonce: `post-${runId}`
+    })
+    assert.equal(charlieWriteRes.ok, true)
+    assert.equal(charlieWriteRes.seq, 2)
+    assert.equal(charlieWriteRes.length, 3)
+
+    const syncPubSurvivingC = await survivingC.call('syncCores', { coreName: 'publicState', expectedLength: 3 })
+    const bobSurviving = spawnRole('bob')
+    await bobSurviving.call('init', {
+      storage: dirBob,
+      bootstrap: bootBInfo.address,
+      label: 'bob'
+    })
+    const bobVerifiedCharlie = await bobSurviving.call('verifyPublicGreeting', {
+      replicatePublicKey: infoSurvivingC.replicatePublicKey,
+      storage: join(dirBob, 'post-founder-public-state'),
+      feedKey: infoB.publicStateFeedKey,
+      expectedCount: 3,
+      entryIndex: 2,
+      expectedContent: postFounderGreeting,
+      expectedResource: 'resource:post-founder',
+      signerEd25519Pub: infoCharlie.identity.ed25519Pub
+    })
+    assert.equal(bobVerifiedCharlie.startedEmpty, true)
+    assert.equal(bobVerifiedCharlie.connectedPeerKey, infoSurvivingC.replicatePublicKey)
+    assert.equal(bobVerifiedCharlie.signatureVerified, true)
+    assert.equal(bobVerifiedCharlie.contentMatched, true)
+    assert.equal(bobVerifiedCharlie.resource, 'resource:post-founder')
+    report('post-founder-continuity', {
+      founderAKilledAndDeleted: true,
+      replacementBootstrap: bootBInfo.address,
+      charlieStartedEmpty: infoCharlie.startedEmpty,
+      charlieId: infoCharlie.identity.id,
+      postFounderInvitationId,
+      coSigners: expectedSurvivorSigners,
+      enactedCount: postSyncB.enactedCount,
+      authorityFeedLengths: { ...counts },
+      publishedAt: 'operator-b',
+      replicatedAndVerifiedAt: 'operator-c',
+      publicStateSeq: charlieWriteRes.seq,
+      publicStateTreeHash: syncPubSurvivingC.treeHash,
+      bobReadStartedEmpty: bobVerifiedCharlie.startedEmpty,
+      bobConnectedPeerKey: bobVerifiedCharlie.connectedPeerKey,
+      bobVerifiedCharlieSignature: bobVerifiedCharlie.signatureVerified,
+      bobContentMatched: bobVerifiedCharlie.contentMatched,
+      resource: bobVerifiedCharlie.resource
+    })
+
+    await bobSurviving.stop()
+    await charlie.stop()
     await aliceD2.stop()
+    await survivingC.stop()
     await survivingB.stop()
     await bootstrapB.stop('SIGKILL')
 
     const metrics = await measureCodeSections()
     report('code-composition-metrics', metrics)
     report('result', {
-      testsExercised: ['05', '06', '07', '08', '09'],
+      testsExercised: ['03', '04', '05', '06', '07', '08', '09'],
       allAssertionsPassed: true,
       customProtocolLines: metrics.totalCustomProtocolLines,
       holepunchWrapperLines: metrics.holepunchTransportAndReplicationLines

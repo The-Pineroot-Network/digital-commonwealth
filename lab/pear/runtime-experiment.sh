@@ -46,8 +46,34 @@ wait_for_log() {
   return 1
 }
 
+verify_tamper_control() {
+  local profile=$1 destination=$2 target=$3
+  local copy_dir="$work/tampered-$profile"
+  rm -rf -- "$copy_dir"
+  cp -a -- "$destination" "$copy_dir"
+  node -e '
+    const fs = require("node:fs");
+    const p = process.argv[1];
+    const buf = fs.readFileSync(p);
+    buf[0] ^= 0x01;
+    fs.writeFileSync(p, buf);
+  ' "$copy_dir/$target"
+  local tamper_rc=0
+  (
+    cd -- "$copy_dir"
+    sha256sum --check --status "$work/expected.sha256"
+  ) || tamper_rc=$?
+  rm -rf -- "$copy_dir"
+  if (( tamper_rc == 0 )); then
+    printf 'Modified-copy verification control unexpectedly passed\n' >&2
+    exit 1
+  fi
+  jq -nc --arg profile "$profile" --arg target "$target" --argjson exitCode "$tamper_rc" \
+    '{step:"modified-copy-control", profile:$profile, target:$target, mutatedBytes:1, sha256CheckExitCode:$exitCode, rejected:true}'
+}
+
 check_install() {
-  local profile=$1 destination=$2 transcript=$3
+  local profile=$1 destination=$2 transcript=$3 tamper_control=${4:-false}
   [[ -z $(find "$work/$profile" -mindepth 1 -print -quit) ]]
   [[ -z $(find "$destination" -mindepth 1 -print -quit) ]]
   pear_cli "$profile" install "$link" --dht-bootstrap "$bootstrap" \
@@ -61,6 +87,9 @@ check_install() {
     | select($final == [{success:true, installed:2, exists:[]}])
     | {step:"clean-install", profile:$profile, initiallyEmpty:true, versionLink:$versionLink, targets:$names}
   ' "$transcript"
+  if [[ $tamper_control == true ]]; then
+    verify_tamper_control "$profile" "$destination" commonwealth-hello.js
+  fi
   (
     cd -- "$destination"
     sha256sum --check --status "$work/expected.sha256"
@@ -115,6 +144,6 @@ printf '%s\n' '{"step":"publisher-retired","publisherStoreRemoved":true,"replica
 pear_cli replica seed "$link" --no-tty --json > replica-seed.jsonl 2>&1 &
 wait_for_log replica-seed.jsonl '"tag":"announced"'
 printf '%s\n' '{"step":"retained-replica-announced"}'
-check_install fresh "$work/installed-fresh" "$work/install-fresh.jsonl"
-jq -Rn '[inputs | split("  ") | {key:.[1], value:.[0]}] | from_entries | {step:"result", cleanInstalls:2, originalPublisherRemoved:true, fileSha256:.}' \
+check_install fresh "$work/installed-fresh" "$work/install-fresh.jsonl" true
+jq -Rn '[inputs | split("  ") | {key:.[1], value:.[0]}] | from_entries | {step:"result", cleanInstalls:2, originalPublisherRemoved:true, modifiedCopyRejected:true, fileSha256:.}' \
   < "$work/expected.sha256"
