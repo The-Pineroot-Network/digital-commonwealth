@@ -23,4 +23,12 @@ jobs:
       - name: Run offline record exchanges
         env:
           RUSTUP_TOOLCHAIN: 1.100.0
-        run: lab/veilid/run.sh
+        run: |
+          set -o pipefail
+          bash lab/veilid/run.sh 2>&1 | tee "$RUNNER_TEMP/veilid-bootstrap.log"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: veilid-bootstrap
+          path: ${{ runner.temp }}/veilid-bootstrap.log
+          if-no-files-found: ignore
