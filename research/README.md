@@ -66,7 +66,7 @@ The Digital Commonwealth study narrowed nine Round 2 candidate platforms to one 
 
 ## 3. Isolated candidate labs and evidence records
 
-All six candidate lab harnesses and reproducible evidence records from Rounds 3–4 remain preserved under `lab/` and `results/`. The nine historical study CI/CD workflows under [`../.github/workflows/`](../.github/workflows/pear.yml) (`freenet.yml`, `holochain.yml`, `nostr.yml`, `pages.yml`, `pear.yml`, `phases.yml`, `research.yml`, `urbit.yml` and `veilid.yml`) stay in disabled manual-dispatch (`workflow_dispatch`) archival mode after ADR 0001 ratification.
+All six candidate lab harnesses and reproducible evidence records from Rounds 3–4 remain preserved under `lab/` and `results/`. The eight historical study CI/CD workflows under [`../.github/workflows/`](../.github/workflows/pear.yml) (`freenet.yml`, `holochain.yml`, `nostr.yml`, `pear.yml`, `phases.yml`, `research.yml`, `urbit.yml` and `veilid.yml`) stay in disabled manual-dispatch (`workflow_dispatch`) archival mode after ADR 0001 ratification.
 
 | Candidate | Finalist or archive status | Isolated lab harness | Evidence record | Measured scope |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ All six candidate lab harnesses and reproducible evidence records from Rounds 3�
 | **Veilid `0.5.8`** | **Optional Privacy-Routing Candidate** | [`lab/veilid/`](../lab/veilid/README.md) | [`results/veilid/`](../results/veilid/README.md) | Six-node DNS-denied DHT on dual-stack synthetic `PublicInternet` addresses, `B01T` bootstrap, VLD0 key portability and `cached_dh`/`encrypt_aead` routing |
 | **Nostr (`nak 0.22.3` + NIP-42)** | **Ratified Optional Public Feed Export** | [`lab/nostr/`](../lab/nostr/README.md) | [`results/nostr/`](../results/nostr/README.md) | DNS-denied `nak` baseline + `160`-line SQLite NIP-42 authorizing relays demonstrating cold-restart persistence, scoped tag revocation and post-founder enrollment |
 
-## Phase 1–6 Reference Prototypes (Three-Finalist Portable)
+## 4. Phase 1–6 reference prototypes (three-finalist portable)
 
 These disposable Python and OpenSSL reference prototypes validated cross-finalist portability across Freenet, Pear / Hypercore and Urbit prior to ADR 0001 ratification and directly informed the active JavaScript / Holepunch workspace in [`commonwealth/`](../commonwealth/README.md).
 
@@ -85,7 +85,7 @@ These disposable Python and OpenSSL reference prototypes validated cross-finalis
 |---|---|---|
 | Phase 1: Reference deployment | [`phases/phase1-reference-deployment/`](../phases/phase1-reference-deployment/README.md) | Credential-isolated 5-role topology generator (`freenet`, `pear`, `urbit`), Ed25519 DNS-free contact bundles, `scrypt`+ChaCha20-Poly1305 cold backup/restore and founder-decommissioning preflight |
 | Phase 2: Membership infrastructure | [`phases/phase2-membership/`](../phases/phase2-membership/README.md) | 2-of-3 threshold `CharterLedger`, steward rotation, single-use zero-PII invitations, multi-device subkeys, GF(256) Shamir 2-of-3 social key recovery and Freenet/Pear/Urbit jam state serializers |
-| Phase 3: Public project launch | [`site/`](../site/index.html) · [`phases/phase3-public-launch/`](../phases/phase3-public-launch/README.md) | Offline zero-external-asset HTML5 launch portal, machine-readable 8-API specification (`capabilities-v0.json`) and deterministic SHA-256 packager for Freenet, Pear/Bare and Urbit Clay |
+| Phase 3: Public project launch | [`phases/phase3-public-launch/`](../phases/phase3-public-launch/README.md) | Markdown-first monorepo launch validation (`README.md` replacing retired `site/`), machine-readable 8-API specification (`capabilities-v0.json`) and deterministic SHA-256 packager for Freenet, Pear/Bare and Urbit Clay |
 | Phase 4: Founding community | [`phases/phase4-founding-community/`](../phases/phase4-founding-community/README.md) | Portable `cw-invite:v0:...` onboarding packets, unlinkable HKDF persona derivation, dissent-protected `DueProcessLedger`, one-page Test 12 member quickstarts and PII-free usability recorder |
 | Phase 5: Independent federation | [`phases/phase5-federation/`](../phases/phase5-federation/README.md) | 6-operator partial-service manifests, selective non-universal peering, Byzantine `Operator X` quarantine, live member/bundle migration and permanent `Founder A` decommissioning across all 3 finalist adapters |
 | Phase 6: Application ecosystem | [`phases/phase6-applications/`](../phases/phase6-applications/README.md) | Disposable 8-API Builder SDK (`cw_sdk.py`) across all 3 finalist adapters plus `cw_mail` (E2EE anti-downgrade), `cw_channels` (private vs opt-in public archives) and `cw_git_publish` (decentralized `git bundle` exchange) |

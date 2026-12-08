@@ -9,6 +9,7 @@
 - [03 — Round 2 Foundational Technology Assessment](digital-commonwealth-round-2-research.md)
 - [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md)
 - [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md)
+- [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md)
 
 The founding documents and Round 3–4 experiments established a progression from institutional philosophy to technical requirements, multi-candidate survival trials and formal architecture ratification.
 
@@ -212,7 +213,7 @@ The autonomous network operators use independent hosting providers, hardware, ju
 | Round 3 | Experimental validation | **Completed** across all six candidates in single-host isolated namespaces ([05](digital-commonwealth-round-3-research.md)) |
 | Round 4 | Finalist comparison and Gate 2 audit | **Completed** across Freenet, Pear / Hypercore and Urbit ([06](digital-commonwealth-finalist-comparison.md) and [component-licenses.md](component-licenses.md)) |
 | Round 5 | Architecture decision ([07 — ADR 0001](../adr/0001-foundational-architecture-decision.md)) | **Completed (Ratified 2026-12-07):** Pear / Hypercore + portable Ed25519 charter + optional Urbit `%commonwealth` bridge and Nostr public interop |
-| Phases 1–6 | [Portable reference prototypes](README.md#phase-16-reference-prototypes-three-finalist-portable) | **Completed and verified in CI** (`40` unit tests across deployment, membership, offline portal, cohort, federation and 8-API SDK) |
+| Phases 1–6 | [Portable reference prototypes](README.md) | **Completed and verified in CI** (`40` unit tests across deployment, membership, Markdown launch packaging, cohort, federation and 8-API SDK) |
 | **Tier 0** | **Core founding substrate ([09 §3](../docs/digital-commonwealth-services-roadmap.md) · [commonwealth/](../commonwealth/README.md))** | **Implemented in code (`24/24` Tier 0 tests passing):** `@commonwealth/charter`, `@commonwealth/mesh` (including 4 live `HyperDHT`/`Hyperswarm` survival drills and `BlindMirrorStore`), `@commonwealth/sdk` and `cw` CLI; live multi-ASN human WAN drill and 3-person consenting Test 12 check remain before cohort launch |
 | **Tier 1** | **Founding cohort services ([09 §3](../docs/digital-commonwealth-services-roadmap.md) · [commonwealth/services/](../commonwealth/services/index.js))** | **Implemented in code (`4/4` multi-node tests passing):** Commonwealth Channels and Opt-In Archives, Internal Federated E2EE Mail and Decentralized Git / `pear://` Builder Exchange |
 | **Tier 2** | **Interoperability bridges ([09 §3](../docs/digital-commonwealth-services-roadmap.md) · [commonwealth/bridges/](../commonwealth/bridges/index.js))** | **Implemented in code (`4/4` bridge and BIP-340 tests passing):** Urbit `%commonwealth` `@p` + raw Ed25519 clubhouse bridge ([commonwealth-bridge.hoon](../commonwealth/bridges/urbit/desk/app/commonwealth-bridge.hoon)) and Nostr NIP-01 BIP-340 Schnorr public announcement exporter |
@@ -220,9 +221,9 @@ The autonomous network operators use independent hosting providers, hardware, ju
 
 First-party work stays tightly bounded to Tier 0 and small Tier 1 and Tier 2 reference tooling in accordance with [02 §IV–§VII](../docs/digital-commonwealth-platform-requirements.md).
 
-## 9. The core research and architecture documents (`04`–`09`)
+## 9. The core research and architecture documents (`04`–`10`)
 
-The original three founding documents (`01`–`03`) are now accompanied by six Round 3–5 research, decision and service-architecture documents:
+The original three founding documents (`01`–`03`) are now accompanied by seven Round 3–5 research, decision and service-architecture documents:
 
 | Document | Purpose |
 |---|---|
@@ -232,6 +233,7 @@ The original three founding documents (`01`–`03`) are now accompanied by six R
 | [07 — Foundational Architecture Decision Record](../adr/0001-foundational-architecture-decision.md) | Record the ratified Pear / Hypercore primary foundation, companion bridges and accepted compromises. |
 | [08 — Reference Deployment Specification](../docs/digital-commonwealth-reference-deployment.md) | Specify multi-operator WAN validation drills (`Profile B1` primary) and Test 12 usability protocol. |
 | [09 — Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) | Chart the post-ratification Bare/Hypercore capability mapping and Tier 0–3 community service rollout. |
+| [10 — Monorepo, Portable CI and Replaceable Bootstrap Infrastructure Decision Record](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md) | Ratify the core recovery monorepo boundary, `README.md` front page, portable `scripts/run-shard.sh` CI runner and replaceable GitHub plus Cloudflare bootstrap layer. |
 
 ## 10. Immediate project backlog
 
@@ -248,6 +250,7 @@ The original three founding documents (`01`–`03`) are now accompanied by six R
 - [x] Chart the post-ratification [Community Services Architecture and Implementation Roadmap](../docs/digital-commonwealth-services-roadmap.md) (`09`).
 - [x] Implement Tier 0 `@commonwealth/charter`, `@commonwealth/mesh`, `@commonwealth/sdk` and `cw` CLI in [commonwealth/](../commonwealth/README.md) on locked `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`.
 - [x] Implement Tier 1 founding cohort services ([commonwealth/services/](../commonwealth/services/index.js): Channels and Opt-In Archives, Internal E2EE Mail and Git / `pear://` Exchange) and Tier 2 companion bridges ([commonwealth/bridges/](../commonwealth/bridges/index.js): Urbit `%commonwealth` bridge desk and Nostr BIP-340 NIP-01 public exporter).
+- [x] Ratify [10 — ADR 0002](../adr/0002-monorepo-portable-ci-and-bootstrap-infrastructure.md): enact the core recovery monorepo boundary, retire `site/` and GitHub Pages in favor of `README.md`, standardize the portable `scripts/run-shard.sh` seven-shard CI runner and add replaceable GitHub plus Cloudflare (`terraform/` and `edge/discovery-worker/`) bootstrap IaC.
 - [ ] Execute the live three-operator public WAN + NAT survival drill across two temporary VPS hosts and local host ([Issue #1](https://github.com/a-schaefers/digital-commonwealth/issues/1), [08](../docs/digital-commonwealth-reference-deployment.md)).
 - [ ] *(Backlogged)* Conduct the three-participant consenting Test 12 human usability check when convenient ([Issue #2](https://github.com/a-schaefers/digital-commonwealth/issues/2), [08 §6](../docs/digital-commonwealth-reference-deployment.md)).
 

@@ -1,0 +1,5 @@
+bucket = "commonwealth-tfstate"
+
+endpoints = {
+  s3 = "https://<cloudflare-account-id>.r2.cloudflarestorage.com"
+}

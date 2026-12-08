@@ -1,0 +1,12 @@
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+.terraform/
+.terraform.lock.hcl.bak
+crash.log
+crash.*.log
+generated.tf
+*.tfplan
+*.auto.tfvars
+backend.hcl
+.env

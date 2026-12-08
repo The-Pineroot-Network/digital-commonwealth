@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Phase 3 public launch validator and reproducible multi-finalist packager.
 
-Uses Python 3 standard library modules only. Validates the self-contained static
-website in ``site/``, validates the 8-capability draft contract specification in
-``specs/capabilities-v0.json`` and builds deterministic SHA-256-manifested
-distribution layouts for all three approved finalists (Freenet, Pear / Hypercore
-and Urbit).
+Uses Python 3 standard library modules only. Validates the canonical Markdown
+launch documents at the repository root (README.md, docs/ and adr/), validates
+the 8-capability draft contract specification in specs/capabilities-v0.json and
+builds deterministic SHA-256-manifested distribution layouts for Freenet,
+Pear / Hypercore and Urbit.
 """
 
 from __future__ import annotations
@@ -20,18 +20,19 @@ import shutil
 import sys
 import tarfile
 from dataclasses import dataclass
-from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
-EXPECTED_SITE_FILES = (
-    "index.html",
-    "charter.html",
-    "finalists.html",
-    "builders.html",
-    "operators.html",
-    "style.css",
+EXPECTED_LAUNCH_DOCS = (
+    "README.md",
+    "adr/README.md",
+    "adr/0001-foundational-architecture-decision.md",
+    "docs/digital-commonwealth-foundation.md",
+    "docs/digital-commonwealth-platform-requirements.md",
+    "docs/digital-commonwealth-threat-model.md",
+    "docs/digital-commonwealth-reference-deployment.md",
+    "docs/digital-commonwealth-services-roadmap.md",
 )
 
 EXPECTED_CAPABILITY_IDS = (
@@ -45,243 +46,171 @@ EXPECTED_CAPABILITY_IDS = (
     "application_discovery",
 )
 
-HTML5_VOID_ELEMENTS = frozenset(
-    {
-        "area",
-        "base",
-        "br",
-        "col",
-        "embed",
-        "hr",
-        "img",
-        "input",
-        "link",
-        "meta",
-        "param",
-        "source",
-        "track",
-        "wbr",
-    }
+FENCE_PATTERN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+INLINE_CODE_PATTERN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+H1_PATTERN = re.compile(r"^#\s+(.+?)\s*$")
+DESTINATION = r"(?:<(?P<angled>[^<>\n]+)>|(?P<plain>(?:\\[^\n]|[^\s()\\<>]|\([^\s()]*\))+))"
+INLINE_LINK_PATTERN = re.compile(r"(?<!\\)\[[^\]\n]*\]\(\s*" + DESTINATION + r"(?=[\s)])")
+REFERENCE_LINK_PATTERN = re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*" + DESTINATION)
+HTML_COMMENT_PATTERN = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+ESCAPE_PATTERN = re.compile(r"\\([^\w\s])")
+
+FORBIDDEN_HTML_PATTERNS = (
+    re.compile(r"<(?:script|iframe|object|embed)\b", re.IGNORECASE),
+    re.compile(r"<link\b[^>]*\bhref\s*=\s*[\"']https?://", re.IGNORECASE),
+    re.compile(r"<img\b[^>]*\bsrc\s*=\s*[\"']https?://", re.IGNORECASE),
 )
 
-EXTERNAL_URL_PREFIXES = ("http://", "https://", "//")
-EXTERNAL_CSS_PATTERN = re.compile(r"@import\b|https?://|url\(\s*['\"]?//", re.IGNORECASE)
 OPEN_SCOPE_NOTICE_PATTERN = re.compile(
-    r"no\s+hosting\s+provider,\s+legal\s+structure\s+or\s+permanent\s+member\s+application\s+has\s+been\s+selected",
+    r"\b(?:remain(?:s)? open|no (?:exclusive |permanent )?(?:hosting provider|legal structure|permanent member application)[^.\n]*has been selected)\b",
     re.IGNORECASE,
 )
-UNSELECTED_FOUNDATION_PATTERN = OPEN_SCOPE_NOTICE_PATTERN
 
 
 class ValidationError(Exception):
-    """Raised when HTML, capability spec or packaging validation fails."""
+    """Raised when Markdown, capability spec or packaging validation fails."""
 
 
 @dataclass(frozen=True)
-class ParsedHtmlSummary:
-    """Structured observations collected while parsing one HTML5 file."""
+class ParsedMarkdownSummary:
+    """Structured observations collected while parsing one Markdown file."""
 
     title: str
-    text: str
-    relative_links: tuple[tuple[str, int, str], ...]
+    relative_links: tuple[tuple[int, str], ...]
 
 
-class _StrictSiteHtmlParser(HTMLParser):
-    """HTML5 structural and zero-external-asset validator built on stdlib HTMLParser."""
-
-    def __init__(self, source_name: str) -> None:
-        super().__init__(convert_charrefs=True)
-        self.source_name = source_name
-        self.errors: list[str] = []
-        self.has_doctype = False
-        self.seen_tags: set[str] = set()
-        self.stack: list[tuple[str, int]] = []
-        self.in_title = False
-        self.in_style = False
-        self.title_chunks: list[str] = []
-        self.style_chunks: list[str] = []
-        self.text_chunks: list[str] = []
-        self.relative_links: list[tuple[str, int, str]] = []
-
-    def handle_decl(self, decl: str) -> None:
-        if decl.strip().lower() == "doctype html":
-            self.has_doctype = True
-
-    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        tag_l = tag.lower()
-        line, _ = self.getpos()
-        self.seen_tags.add(tag_l)
-        if tag_l not in HTML5_VOID_ELEMENTS:
-            self.stack.append((tag_l, line))
-
-        if tag_l == "title":
-            self.in_title = True
-        elif tag_l == "style":
-            self.in_style = True
-
-        attr_map = {k.lower(): (v or "") for k, v in attrs}
-        self._inspect_attributes(tag_l, line, attr_map)
-
-    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-        tag_l = tag.lower()
-        line, _ = self.getpos()
-        self.seen_tags.add(tag_l)
-        if tag_l not in HTML5_VOID_ELEMENTS:
-            self.errors.append(
-                f"{self.source_name}:{line}: self-closing syntax not allowed on non-void <{tag_l}>"
-            )
-        attr_map = {k.lower(): (v or "") for k, v in attrs}
-        self._inspect_attributes(tag_l, line, attr_map)
-
-    def handle_endtag(self, tag: str) -> None:
-        tag_l = tag.lower()
-        line, _ = self.getpos()
-        if tag_l in HTML5_VOID_ELEMENTS:
-            self.errors.append(f"{self.source_name}:{line}: void element <{tag_l}> must not have </{tag_l}>")
-            return
-        if tag_l == "title":
-            self.in_title = False
-        elif tag_l == "style":
-            self.in_style = False
-
-        if not self.stack:
-            self.errors.append(f"{self.source_name}:{line}: unexpected closing tag </{tag_l}>")
-            return
-        open_tag, open_line = self.stack.pop()
-        if open_tag != tag_l:
-            self.errors.append(
-                f"{self.source_name}:{line}: mismatched closing tag </{tag_l}> for <{open_tag}> opened at line {open_line}"
-            )
-
-    def handle_data(self, data: str) -> None:
-        if self.in_title:
-            self.title_chunks.append(data)
-        if self.in_style:
-            self.style_chunks.append(data)
-        else:
-            self.text_chunks.append(data)
-
-    def _inspect_attributes(self, tag_l: str, line: int, attrs: dict[str, str]) -> None:
-        style_val = attrs.get("style", "")
-        if style_val and EXTERNAL_CSS_PATTERN.search(style_val):
-            self.errors.append(
-                f"{self.source_name}:{line}: external URL forbidden in inline style on <{tag_l}>"
-            )
-
-        asset_attrs: list[tuple[str, str]] = []
-        if tag_l in {"script", "img", "source", "iframe", "video", "audio", "embed", "track"} and "src" in attrs:
-            asset_attrs.append(("src", attrs["src"]))
-        if tag_l in {"img", "source"} and "srcset" in attrs:
-            for item in attrs["srcset"].split(","):
-                candidate = item.strip().split()[0] if item.strip() else ""
-                if candidate:
-                    asset_attrs.append(("srcset", candidate))
-        if tag_l in {"link", "a", "area", "base"} and "href" in attrs:
-            asset_attrs.append(("href", attrs["href"]))
-        if tag_l == "object" and "data" in attrs:
-            asset_attrs.append(("data", attrs["data"]))
-
-        for attr_name, value in asset_attrs:
-            stripped = value.strip()
-            if not stripped:
-                self.errors.append(f"{self.source_name}:{line}: empty {attr_name} on <{tag_l}>")
-                continue
-            lowered = stripped.lower()
-            if lowered.startswith(EXTERNAL_URL_PREFIXES):
-                self.errors.append(
-                    f"{self.source_name}:{line}: external dependency forbidden in <{tag_l} {attr_name}={stripped!r}>"
-                )
-                continue
-            if tag_l in {"a", "link", "script", "img", "source", "iframe", "video", "audio", "embed", "track", "area", "base", "object"}:
-                if not lowered.startswith(("data:", "mailto:", "#")):
-                    self.relative_links.append((tag_l, line, stripped))
-
-    def finalize(self) -> ParsedHtmlSummary:
-        if not self.has_doctype:
-            self.errors.append(f"{self.source_name}: missing <!DOCTYPE html> declaration")
-        for required in ("html", "head", "title", "body"):
-            if required not in self.seen_tags:
-                self.errors.append(f"{self.source_name}: missing required <{required}> element")
-        for open_tag, open_line in self.stack:
-            self.errors.append(f"{self.source_name}:{open_line}: unclosed <{open_tag}> element")
-
-        title = " ".join("".join(self.title_chunks).split())
-        if not title:
-            self.errors.append(f"{self.source_name}: <title> must not be empty")
-
-        style_text = "\n".join(self.style_chunks)
-        if style_text and EXTERNAL_CSS_PATTERN.search(style_text):
-            self.errors.append(f"{self.source_name}: external URL or @import forbidden inside <style>")
-
-        text = " ".join("".join(self.text_chunks).split())
-        if not OPEN_SCOPE_NOTICE_PATTERN.search(text):
-            self.errors.append(
-                f"{self.source_name}: missing explicit notice that no hosting provider, legal structure or permanent member application has been selected"
-            )
-
-        return ParsedHtmlSummary(
-            title=title,
-            text=text,
-            relative_links=tuple(self.relative_links),
-        )
+def _collect_launch_doc_relpaths(docs_root: Path) -> list[str]:
+    """Return expected launch Markdown relative paths plus any additional adr/*.md."""
+    relpaths = list(EXPECTED_LAUNCH_DOCS)
+    seen = set(relpaths)
+    adr_dir = docs_root / "adr"
+    if adr_dir.is_dir():
+        for extra in sorted(adr_dir.glob("*.md")):
+            rel = f"adr/{extra.name}"
+            if rel not in seen:
+                relpaths.append(rel)
+                seen.add(rel)
+    return relpaths
 
 
-def validate_html_file(html_path: Path, site_dir: Path) -> ParsedHtmlSummary:
-    """Validate one HTML5 file for structure, offline purity, links and selection notice."""
-    content = html_path.read_text(encoding="utf-8")
-    rel_name = html_path.relative_to(site_dir).as_posix()
-    parser = _StrictSiteHtmlParser(rel_name)
-    parser.feed(content)
-    parser.close()
-    summary = parser.finalize()
+def validate_markdown_file(
+    md_path: Path,
+    docs_root: Path,
+    *,
+    require_open_scope_notice: bool = False,
+) -> ParsedMarkdownSummary:
+    """Validate one Markdown file for UTF-8, H1 title, offline purity and relative links."""
+    rel_name = md_path.relative_to(docs_root).as_posix()
+    try:
+        content = md_path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValidationError(f"{rel_name}: invalid UTF-8 encoding: {exc}") from exc
 
-    site_root = site_dir.resolve()
-    for tag_l, line, target in summary.relative_links:
-        parsed = urlsplit(target)
-        if parsed.scheme or parsed.netloc:
-            parser.errors.append(f"{rel_name}:{line}: non-relative URL {target!r} on <{tag_l}>")
-            continue
-        if parsed.path.startswith("/"):
-            parser.errors.append(f"{rel_name}:{line}: root-relative URL {target!r} breaks offline mirrors")
-            continue
-        if not parsed.path:
-            continue
-        resolved = (html_path.parent / parsed.path).resolve()
-        if not resolved.is_relative_to(site_root) or not resolved.exists():
-            parser.errors.append(
-                f"{rel_name}:{line}: unresolved relative path {target!r} on <{tag_l}>"
-            )
-
-    if parser.errors:
-        raise ValidationError("\n".join(parser.errors))
-    return summary
-
-
-def validate_site(site_dir: Path) -> dict[str, Any]:
-    """Validate the complete static website directory for Phase 3 launch readiness."""
-    if not site_dir.is_dir():
-        raise ValidationError(f"site directory does not exist: {site_dir}")
+    if not content.strip():
+        raise ValidationError(f"{rel_name}: Markdown document must not be empty")
 
     errors: list[str] = []
-    for filename in EXPECTED_SITE_FILES:
-        if not (site_dir / filename).is_file():
-            errors.append(f"missing required site file: {filename}")
+    title = ""
+    relative_links: list[tuple[int, str]] = []
 
-    css_path = site_dir / "style.css"
-    if css_path.is_file():
-        css_text = css_path.read_text(encoding="utf-8")
-        if EXTERNAL_CSS_PATTERN.search(css_text):
-            errors.append("style.css: external @import or http(s) URL is forbidden")
+    sanitized = HTML_COMMENT_PATTERN.sub(
+        lambda match: re.sub(r"[^\n]", " ", match.group(0)),
+        content,
+    )
 
-    html_files = sorted(site_dir.rglob("*.html"))
-    if not html_files:
-        errors.append(f"no HTML files found in {site_dir}")
+    fence = ""
+    for lineno, raw_line in enumerate(sanitized.splitlines(), start=1):
+        fence_match = FENCE_PATTERN.match(raw_line)
+        if fence:
+            if fence_match and fence_match.group(1).startswith(fence) and not fence_match.group(2).strip():
+                fence = ""
+            continue
+        if fence_match:
+            fence = fence_match.group(1)
+            continue
 
-    page_titles: dict[str, str] = {}
-    for html_path in html_files:
+        if not title:
+            h1_match = H1_PATTERN.match(raw_line)
+            if h1_match:
+                title = h1_match.group(1).strip()
+
+        line = INLINE_CODE_PATTERN.sub(lambda match: " " * len(match.group(0)), raw_line)
+
+        for forbidden_pattern in FORBIDDEN_HTML_PATTERNS:
+            if forbidden_pattern.search(line):
+                errors.append(
+                    f"{rel_name}:{lineno}: external dependency or active HTML tag forbidden"
+                )
+                break
+
+        if raw_line.startswith(("    ", "\t")):
+            continue
+
+        ref_match = REFERENCE_LINK_PATTERN.match(line)
+        matches = (ref_match,) if ref_match else INLINE_LINK_PATTERN.finditer(line)
+        for match in matches:
+            raw_dest = match.group("angled") or match.group("plain")
+            dest = ESCAPE_PATTERN.sub(r"\1", raw_dest)
+            relative_links.append((lineno, dest))
+
+    if not title:
+        errors.append(f"{rel_name}: missing '# ' H1 title")
+
+    docs_root_resolved = docs_root.resolve()
+    for lineno, target in relative_links:
+        parsed = urlsplit(target)
+        scheme = parsed.scheme.lower()
+        if scheme in ("http", "https", "mailto"):
+            continue
+        path = unquote(parsed.path)
+        if not path and not scheme:
+            continue
+        if path.startswith("/"):
+            errors.append(f"{rel_name}:{lineno}: root-relative URL {target!r} breaks offline mirrors")
+            continue
+        if scheme or parsed.netloc:
+            errors.append(f"{rel_name}:{lineno}: non-relative URL {target!r}")
+            continue
         try:
-            summary = validate_html_file(html_path, site_dir)
-            page_titles[html_path.relative_to(site_dir).as_posix()] = summary.title
+            resolved = (md_path.parent / path).resolve()
+            if not resolved.is_relative_to(docs_root_resolved) or not resolved.exists():
+                errors.append(f"{rel_name}:{lineno}: unresolved relative path {target!r}")
+        except (OSError, RuntimeError, ValueError):
+            errors.append(f"{rel_name}:{lineno}: unresolved relative path {target!r}")
+
+    if require_open_scope_notice and not OPEN_SCOPE_NOTICE_PATTERN.search(content):
+        errors.append(
+            f"{rel_name}: missing explicit notice that hosting providers, legal structure and permanent member applications remain open"
+        )
+
+    if errors:
+        raise ValidationError("\n".join(errors))
+
+    return ParsedMarkdownSummary(title=title, relative_links=tuple(relative_links))
+
+
+def validate_launch_docs(docs_root: Path) -> dict[str, Any]:
+    """Validate canonical Markdown launch documents for Phase 3 readiness."""
+    if not docs_root.is_dir():
+        raise ValidationError(f"launch docs root does not exist: {docs_root}")
+
+    errors: list[str] = []
+    for rel_path in EXPECTED_LAUNCH_DOCS:
+        if not (docs_root / rel_path).is_file():
+            errors.append(f"missing required launch document: {rel_path}")
+
+    titles: dict[str, str] = {}
+    for rel_path in _collect_launch_doc_relpaths(docs_root):
+        md_path = docs_root / rel_path
+        if not md_path.is_file():
+            continue
+        try:
+            summary = validate_markdown_file(
+                md_path,
+                docs_root,
+                require_open_scope_notice=(rel_path == "README.md"),
+            )
+            titles[rel_path] = summary.title
         except ValidationError as exc:
             errors.append(str(exc))
 
@@ -289,10 +218,13 @@ def validate_site(site_dir: Path) -> dict[str, Any]:
         raise ValidationError("\n".join(errors))
 
     return {
-        "site_dir": str(site_dir),
-        "html_pages": sorted(page_titles),
-        "titles": page_titles,
+        "docs_root": str(docs_root),
+        "markdown_docs": sorted(titles),
+        "titles": titles,
     }
+
+
+validate_site = validate_launch_docs
 
 
 def validate_capabilities_spec(spec_path: Path) -> dict[str, Any]:
@@ -419,17 +351,19 @@ def _write_json(path: Path, data: Any) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _copy_payload_tree(site_dir: Path, spec_path: Path, target_web_dir: Path) -> None:
-    target_web_dir.mkdir(parents=True, exist_ok=True)
-    for src in sorted(site_dir.rglob("*")):
-        rel = src.relative_to(site_dir)
-        dst = target_web_dir / rel
-        if src.is_dir():
-            dst.mkdir(parents=True, exist_ok=True)
-        else:
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
-    spec_dst = target_web_dir / "specs" / spec_path.name
+def _copy_payload_tree(
+    docs_root: Path,
+    spec_path: Path,
+    rel_paths: list[str],
+    target_dir: Path,
+) -> None:
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for rel in sorted(rel_paths):
+        src = docs_root / rel
+        dst = target_dir / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+    spec_dst = target_dir / "specs" / spec_path.name
     spec_dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(spec_path, spec_dst)
 
@@ -485,14 +419,19 @@ def _write_bundle_manifest(bundle_dir: Path, finalist_id: str, layout: str) -> d
     return manifest
 
 
-def _build_freenet_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dict[str, Any]:
+def _build_freenet_bundle(
+    docs_root: Path,
+    spec_path: Path,
+    rel_paths: list[str],
+    bundle_dir: Path,
+) -> dict[str, Any]:
     web_dir = bundle_dir / "web"
-    _copy_payload_tree(site_dir, spec_path, web_dir)
+    _copy_payload_tree(docs_root, spec_path, rel_paths, web_dir)
     freenet_toml = "\n".join(
         [
             'name = "digital-commonwealth-launch"',
             'version = "0.1.0-draft"',
-            'entrypoint = "index.html"',
+            'entrypoint = "README.md"',
             'foundation_selected = "pear-hypercore"',
             'archive = "website-archive.tar.xz"',
             'specs_entrypoint = "specs/capabilities-v0.json"',
@@ -504,13 +443,18 @@ def _build_freenet_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> 
     return _write_bundle_manifest(bundle_dir, "freenet", "freenet-website-contract")
 
 
-def _build_pear_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dict[str, Any]:
+def _build_pear_bundle(
+    docs_root: Path,
+    spec_path: Path,
+    rel_paths: list[str],
+    bundle_dir: Path,
+) -> dict[str, Any]:
     assets_dir = bundle_dir / "assets"
-    _copy_payload_tree(site_dir, spec_path, assets_dir)
+    _copy_payload_tree(docs_root, spec_path, rel_paths, assets_dir)
     package_json = {
         "name": "digital-commonwealth-launch",
         "version": "0.1.0-draft",
-        "description": "Self-contained Digital Commonwealth Phase 3 public launch portal (ADR 0001 ratified Pear / Hypercore foundation).",
+        "description": "Self-contained Digital Commonwealth Phase 3 Markdown launch bundle (ADR 0001 ratified Pear / Hypercore foundation).",
         "license": "CC0-1.0",
         "main": "index.js",
         "pear": {
@@ -525,14 +469,14 @@ def _build_pear_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dic
         "commonwealth": {
             "foundation_selected": "pear-hypercore",
             "assets_dir": "assets",
-            "entrypoint": "assets/index.html",
+            "entrypoint": "assets/README.md",
             "capabilities_spec": "assets/specs/capabilities-v0.json"
         }
     }
     _write_json(bundle_dir / "package.json", package_json)
 
     index_js = """'use strict'
-// Offline static asset launcher for Bare / Node.js compatible Pear bundles.
+// Offline loopback Markdown and JSON asset server for Bare / Node.js Pear bundles.
 // Serves local assets/ strictly on 127.0.0.1 with zero external network calls.
 const http = require('node:http')
 const fs = require('node:fs')
@@ -540,15 +484,14 @@ const path = require('node:path')
 
 const ASSETS_ROOT = path.resolve(__dirname, 'assets')
 const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
   '.json': 'application/json; charset=utf-8'
 }
 
 function startStaticServer (port = 0) {
   const server = http.createServer((req, res) => {
     const cleanPath = (req.url || '/').split('?')[0].split('#')[0]
-    const rel = cleanPath === '/' ? 'index.html' : cleanPath.replace(/^\\/+/, '')
+    const rel = cleanPath === '/' ? 'README.md' : cleanPath.replace(/^\\/+/, '')
     const target = path.resolve(ASSETS_ROOT, rel)
     if (!target.startsWith(ASSETS_ROOT + path.sep) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
@@ -558,7 +501,7 @@ function startStaticServer (port = 0) {
     const ext = path.extname(target)
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Content-Security-Policy': "default-src 'self'; style-src 'self'; img-src 'self'; script-src 'none'; connect-src 'none'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'none'; connect-src 'none'"
     })
     fs.createReadStream(target).pipe(res)
   })
@@ -578,9 +521,14 @@ module.exports = { startStaticServer, ASSETS_ROOT }
     return _write_bundle_manifest(bundle_dir, "pear-hypercore", "pear-bare-static-bundle")
 
 
-def _build_urbit_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> dict[str, Any]:
+def _build_urbit_bundle(
+    docs_root: Path,
+    spec_path: Path,
+    rel_paths: list[str],
+    bundle_dir: Path,
+) -> dict[str, Any]:
     web_dir = bundle_dir / "web"
-    _copy_payload_tree(site_dir, spec_path, web_dir)
+    _copy_payload_tree(docs_root, spec_path, rel_paths, web_dir)
     # Standard static Clay desk markers without committing a foundation-specific Gall app.
     (bundle_dir / "desk.bill").write_text("~\n", encoding="utf-8")
     (bundle_dir / "sys.kelvin").write_text("[%zuse 412]\n", encoding="utf-8")
@@ -588,26 +536,26 @@ def _build_urbit_bundle(site_dir: Path, spec_path: Path, bundle_dir: Path) -> di
 
 
 def build_all_bundles(
-    site_dir: Path,
+    docs_root: Path,
     spec_path: Path,
     output_dir: Path,
 ) -> dict[str, Any]:
     """Validate Phase 3 inputs and build reproducible packages for all 3 finalists."""
-    site_report = validate_site(site_dir)
+    docs_report = validate_launch_docs(docs_root)
     spec_report = validate_capabilities_spec(spec_path)
+    rel_paths = docs_report["markdown_docs"]
 
     if output_dir.exists():
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    freenet_manifest = _build_freenet_bundle(site_dir, spec_path, output_dir / "freenet-website")
-    pear_manifest = _build_pear_bundle(site_dir, spec_path, output_dir / "pear-bare")
-    urbit_manifest = _build_urbit_bundle(site_dir, spec_path, output_dir / "urbit-clay-desk")
+    freenet_manifest = _build_freenet_bundle(docs_root, spec_path, rel_paths, output_dir / "freenet-website")
+    pear_manifest = _build_pear_bundle(docs_root, spec_path, rel_paths, output_dir / "pear-bare")
+    urbit_manifest = _build_urbit_bundle(docs_root, spec_path, rel_paths, output_dir / "urbit-clay-desk")
 
     source_digests = {
-        f"site/{p.relative_to(site_dir).as_posix()}": _sha256_file(p)
-        for p in sorted(site_dir.rglob("*"))
-        if p.is_file()
+        rel: _sha256_file(docs_root / rel)
+        for rel in sorted(rel_paths)
     }
     source_digests[f"specs/{spec_path.name}"] = _sha256_file(spec_path)
 
@@ -616,7 +564,7 @@ def build_all_bundles(
         "spec_version": spec_report["spec_version"],
         "foundation_selected": "pear-hypercore",
         "approved_finalists": ["freenet", "pear-hypercore", "urbit"],
-        "site_validation": site_report,
+        "docs_validation": docs_report,
         "capabilities_validation": spec_report,
         "source_digests": source_digests,
         "bundles": {
@@ -647,21 +595,21 @@ def build_all_bundles(
 def _default_paths() -> tuple[Path, Path]:
     phase_dir = Path(__file__).resolve().parent
     repo_root = phase_dir.parents[1]
-    return repo_root / "site", phase_dir / "specs" / "capabilities-v0.json"
+    return repo_root, phase_dir / "specs" / "capabilities-v0.json"
 
 
 def main(argv: list[str] | None = None) -> int:
-    default_site, default_spec = _default_paths()
+    default_docs_root, default_spec = _default_paths()
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    val_p = subparsers.add_parser("validate", help="Validate site/ HTML and specs/capabilities-v0.json")
-    val_p.add_argument("--site-dir", type=Path, default=default_site)
+    val_p = subparsers.add_parser("validate", help="Validate Markdown launch docs and specs/capabilities-v0.json")
+    val_p.add_argument("--docs-root", "--site-dir", dest="docs_root", type=Path, default=default_docs_root)
     val_p.add_argument("--spec-path", type=Path, default=default_spec)
     val_p.add_argument("--json", action="store_true")
 
     build_p = subparsers.add_parser("build", help="Validate and build 3-finalist distribution bundles")
-    build_p.add_argument("--site-dir", type=Path, default=default_site)
+    build_p.add_argument("--docs-root", "--site-dir", dest="docs_root", type=Path, default=default_docs_root)
     build_p.add_argument("--spec-path", type=Path, default=default_spec)
     build_p.add_argument("--output-dir", type=Path, required=True)
     build_p.add_argument("--json", action="store_true")
@@ -670,11 +618,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "validate":
             result = {
-                "site": validate_site(args.site_dir),
+                "docs": validate_launch_docs(args.docs_root),
                 "capabilities": validate_capabilities_spec(args.spec_path),
             }
         else:
-            result = build_all_bundles(args.site_dir, args.spec_path, args.output_dir)
+            result = build_all_bundles(args.docs_root, args.spec_path, args.output_dir)
     except ValidationError as exc:
         print(f"VALIDATION FAILED:\n{exc}", file=sys.stderr)
         return 1
@@ -684,7 +632,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         if args.command == "validate":
             print(
-                f"Validated {len(result['site']['html_pages'])} HTML pages and "
+                f"Validated {len(result['docs']['markdown_docs'])} Markdown launch docs and "
                 f"{result['capabilities']['capability_count']} capabilities ({result['capabilities']['spec_version']})."
             )
         else:
