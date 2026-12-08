@@ -1,0 +1,47 @@
+{
+  "timestamp_utc": "2026-12-08T01:14:00Z",
+  "run_token": "20261208T011238Z-154babd8",
+  "vere_version": "vere-v4.6",
+  "mode": "fake-key loopback (-F) inside unshare --net",
+  "nonfake_comet_offline": {
+    "exit_code": 1,
+    "duration_s": 5.31,
+    "blocked_on": "https://bootstrap.urbit.org/comet-stars.jam"
+  },
+  "timings_s": {
+    "concurrent_initial_boot": 62.49,
+    "pre_move_ames": 0.92,
+    "migrated_restart": 0.38,
+    "post_move_verification": 1.17
+  },
+  "ships": {
+    "zod": {
+      "operator_dir": "operator-a/zod",
+      "ames_port": 31337,
+      "lens_port": 12321,
+      "lens_identity": "~zod"
+    },
+    "nec_pre": {
+      "operator_dir": "operator-b/nec",
+      "ames_port": 31338,
+      "lens_port": 12322,
+      "lens_identity": "~nec",
+      "boot_event": 34
+    },
+    "nec_post": {
+      "operator_dir": "operator-c/nec",
+      "ames_port": 31338,
+      "lens_port": 12322,
+      "boot_event": 89
+    }
+  },
+  "checks": {
+    "pre_move_ames_hi": true,
+    "stopped_peer_no_immediate_ack": true,
+    "pier_migrated_between_operator_dirs": true,
+    "state_marker_persisted": true,
+    "queued_while_stopped_delivered_on_restart": true,
+    "post_move_nec_to_zod_hi": true,
+    "post_move_zod_to_nec_hi": true
+  }
+}

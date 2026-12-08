@@ -1,6 +1,6 @@
 # Urbit sponsorship and independent infrastructure
 
-**Status:** Layer 1 contract exercise completed on 2026-12-07 Mountain time. Network operations and a live sponsorship change remain untested.
+**Status:** Layer 1 contract exercise completed on 2026-12-07 Mountain time. Network operations and a live sponsorship change remain untested. See the [Vere continuity and pier portability record](README.md) for separate isolated fake-ship (`-F`) runtime and loopback Ames observations.
 
 ## 1. Reproduce the contract observation
 

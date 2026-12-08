@@ -1,4 +1,4 @@
-name: Urbit sponsorship
+name: Urbit sponsorship and ship continuity
 on:
   workflow_dispatch:
   push:
@@ -21,3 +21,29 @@ jobs:
           "$RUNNER_TEMP/urbit-venv/bin/pip" install -r lab/urbit/requirements.txt
       - name: Exercise Layer 1 sponsorship on an in-memory ledger
         run: PATH="$RUNNER_TEMP/urbit-venv/bin:$PATH" lab/urbit/run.sh
+  vere-continuity:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run isolated Vere ships without external routes or DNS
+        run: bash lab/urbit/ship-continuity.sh "$RUNNER_TEMP/urbit-evidence"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        if: always()
+        with:
+          name: urbit-evidence
+          path: |
+            ${{ runner.temp }}/urbit-evidence/downloads.log
+            ${{ runner.temp }}/urbit-evidence/run.log
+            ${{ runner.temp }}/urbit-evidence/dns.log
+            ${{ runner.temp }}/urbit-evidence/egress.log
+            ${{ runner.temp }}/urbit-evidence/ipv4-route.log
+            ${{ runner.temp }}/urbit-evidence/ipv6-route.log
+            ${{ runner.temp }}/urbit-evidence/nonfake-comet.log
+            ${{ runner.temp }}/urbit-evidence/zod.log
+            ${{ runner.temp }}/urbit-evidence/nec-pre.log
+            ${{ runner.temp }}/urbit-evidence/nec-post.log
+            ${{ runner.temp }}/urbit-evidence/summary.json
+          if-no-files-found: ignore
