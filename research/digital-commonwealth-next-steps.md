@@ -88,9 +88,9 @@ A candidate should not compensate for a fundamental architectural failure simply
 
 ## 4. Build a Common Experimental Laboratory
 
-The next repository should be a research and validation repository, not the Digital Commonwealth platform itself.
+The [public research repository](https://github.com/a-schaefers/digital-commonwealth) now uses the layout below for Round 3 validation.
 
-Suggested structure:
+Research repository structure:
 
 ```text
 digital-commonwealth/
@@ -238,9 +238,9 @@ The existing three documents should be followed by:
 
 ## 10. Immediate Project Backlog
 
-- [ ] Establish the public research repository.
-- [ ] Commit the three existing foundational documents.
-- [ ] Write the threat model and architectural invariants.
+- [x] Establish the public research repository.
+- [x] Commit the three existing foundational documents.
+- [x] Write the threat model and architectural invariants.
 - [ ] Approve the proposed candidate eliminations.
 - [ ] Create the common acceptance testing specification.
 - [ ] Deploy an isolated Freenet test network.
