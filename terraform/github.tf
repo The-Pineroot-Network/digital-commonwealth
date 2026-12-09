@@ -120,6 +120,23 @@ resource "github_actions_variable" "cloudflare_zone_id" {
   value         = var.cloudflare_zone_id
 }
 
+# Asymmetrically sealed with libsodium crypto_box_seal against the repository
+# Actions Curve25519 public key (key_id 3380204578043523366); only GitHub's
+# Actions secret vault holds the matching private key.
+resource "github_actions_secret" "resend_api_key" {
+  repository      = github_repository.monorepo.name
+  secret_name     = "RESEND_API_KEY"
+  key_id          = "3380204578043523366"
+  value_encrypted = "qSvDHtHJwyOe8nlgelPGPoTbrFBgyPqtTlGBhf+y8GoyDG0/AsVj7YIR+V4duap6j1zOT72Bl1TsIAMKFacHrtjJPV75j2XkDc7ScIM/WbI6umoW"
+}
+
+resource "github_actions_secret" "resend_send_api_key" {
+  repository      = github_repository.monorepo.name
+  secret_name     = "RESEND_SEND_API_KEY"
+  key_id          = "3380204578043523366"
+  value_encrypted = "H30pt7oIJNUeu8vwmpwuvek7fMaXF2POOcwMnXXiWUFnSa4MzCycBrqUbW1+MzmfiCY7NeglWGZpiz4Aes3dXxwcX+SKVmCE2iQyqKc6+9woD800"
+}
+
 resource "github_repository_environment" "terraform_production" {
   repository          = github_repository.monorepo.name
   environment         = "terraform-production"

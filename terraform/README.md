@@ -6,7 +6,7 @@ This directory holds declarative Terraform configuration for **The Pineroot Netw
 
 1. **Branch protection on `main`:** Enforces pull requests, blocks deletion and non-fast-forward pushes and requires both `Commonwealth CI Gate` and `plan` status checks.
 2. **Organization and repository Actions:** Requires commit-SHA pinning across organization and repository workflows and restricts runs to GitHub-owned, verified and Nix installer actions.
-3. **Secrets and Dependabot:** Enables secret scanning, push protection, Dependabot vulnerability alerts and automated security updates while keeping `prevent_destroy = true` on the repository.
+3. **Secrets and Dependabot:** Enables secret scanning, push protection, Dependabot vulnerability alerts and automated security updates, stores libsodium sealed-box Actions secrets (`RESEND_API_KEY` and `RESEND_SEND_API_KEY`) and keeps `prevent_destroy = true` on the repository.
 4. **Deployment gate (`terraform-production`):** Requires explicit reviewer approval before applying merged `terraform/` changes from `main` and blocks destructive plans without manual dispatch.
 5. **GitHub Pages and profile links:** Enables workflow-built GitHub Pages (`github_repository_pages.docs`) on `pineroot.net`, sets `https://pineroot.net` on the organization profile (`blog`) and repository About sidebar (`homepage_url`) and restricts `github-pages` deployments to `main`.
 
