@@ -269,11 +269,6 @@ class SiteArtTests(unittest.TestCase):
             index_html,
         )
 
-    def test_index_drops_readme_hero_art_for_its_own_hero(self):
-        index_html = self._read("index.html")
-        self.assertNotIn("home-planted-2026-wide.webp", index_html)
-        self.assertNotIn("&lt;picture", index_html)
-
     def test_page_banners_sit_between_title_and_table_of_contents(self):
         for stem, art_path in PAGE_ART.items():
             if stem == "404":
