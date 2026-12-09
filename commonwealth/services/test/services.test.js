@@ -915,11 +915,18 @@ test('GitExchangeService: multi-chunk git bundle publish, clone, mid-upload refe
     const bobGit = new GitExchangeService(bobGitCtx);
     const clonedDir = join(root, 'chunked-cloned-repo');
 
-    const cloned = await bobGit.cloneRepositoryFromFeed({
-      feedKeyHex: bundlePub.feedKeyHex,
-      targetDir: clonedDir,
-      minBlocks: bundlePub.seq + 1
-    });
+    const prevCwd = process.cwd();
+    let cloned;
+    try {
+      process.chdir(root);
+      cloned = await bobGit.cloneRepositoryFromFeed({
+        feedKeyHex: bundlePub.feedKeyHex,
+        targetDir: clonedDir,
+        minBlocks: bundlePub.seq + 1
+      });
+    } finally {
+      process.chdir(prevCwd);
+    }
     assert.equal(cloned.repoSlug, 'large-repo');
     assert.equal(cloned.headCommit, bundlePub.headCommit);
     assert.equal(cloned.bundleSha256, bundlePub.bundleSha256);
