@@ -1,12 +1,12 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="images/brand/wordmark-dark.webp"><img src="images/brand/wordmark.webp" alt="The Pineroot Network" width="420"></picture>
 
-**`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
-
-**Root access to your own identity.** A free network for free people.
-
 <!-- readme-only -->
 <picture><source media="(prefers-color-scheme: dark)" srcset="images/heroes/dark/home-planted-2026-wide.webp"><img src="images/heroes/home-planted-2026-wide.webp" alt="A white pine on a grassy rise with its roots spread through the soil below, a white pine-tree flag beside it and an amber star in a sage sky." width="100%"></picture>
 <!-- /readme-only -->
+
+**`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
+
+**Root access to your own identity.** A free network for free people.
 
 ## Abstract (TL;DR)
 
