@@ -74,13 +74,14 @@ ADVERTISE_HOST="${CW_ADVERTISE_HOST:-${BIND_HOST}}"
 OPERATOR_ID="${CW_OPERATOR_ID:-$(hostname -s 2>/dev/null || echo operator-node)}"
 COMMONWEALTH_ID="${CW_COMMONWEALTH_ID:-digital-commonwealth}"
 UDP_PORT="${CW_UDP_PORT:-49737}"
+SWARM_PORT="${CW_SWARM_PORT:-49738}"
 PEER_BOOTSTRAPS="${CW_PEER_BOOTSTRAPS:-}"
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[dry-run] Verified required source files in ${REPO_ROOT}"
   echo "[dry-run] Would ensure system user '${OPERATOR_USER}' and data directory '${DATA_DIR}' (0700)"
   echo "[dry-run] Would sync repository payload to '${INSTALL_DIR}' and install production dependencies with npm ci --ignore-scripts --omit=dev"
-  echo "[dry-run] Would write '${ENV_FILE}' (0600) if absent with CW_BIND_HOST=${BIND_HOST}, CW_UDP_PORT=${UDP_PORT}"
+  echo "[dry-run] Would write '${ENV_FILE}' (0600) if absent with CW_BIND_HOST=${BIND_HOST}, CW_UDP_PORT=${UDP_PORT}, CW_SWARM_PORT=${SWARM_PORT}"
   echo "[dry-run] Would install '${SERVICE_DEST}' and run systemctl enable --now commonwealth-operator.service"
   exit 0
 fi
@@ -134,6 +135,7 @@ CW_COMMONWEALTH_ID=${COMMONWEALTH_ID}
 CW_BIND_HOST=${BIND_HOST}
 CW_ADVERTISE_HOST=${ADVERTISE_HOST}
 CW_UDP_PORT=${UDP_PORT}
+CW_SWARM_PORT=${SWARM_PORT}
 CW_PEER_BOOTSTRAPS=${PEER_BOOTSTRAPS}
 CW_DATA_DIR=${DATA_DIR}
 EOF

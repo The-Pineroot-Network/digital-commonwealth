@@ -2,6 +2,7 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const dgram = require('node:dgram')
 const { spawn } = require('node:child_process')
 const { mkdtemp, readdir, readFile, rm, stat } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
@@ -153,6 +154,23 @@ function runDaemonExpectFailure(args, envOverrides = {}) {
     child.once('exit', (code, signal) => {
       clearTimeout(timer)
       resolveExit({ code, signal, stderr })
+    })
+  })
+}
+
+function allocateFreeUdpPort() {
+  return new Promise((resolvePort, rejectPort) => {
+    const socket = dgram.createSocket('udp4')
+    socket.once('error', (err) => {
+      socket.close()
+      rejectPort(err)
+    })
+    socket.bind(0, '127.0.0.1', () => {
+      const { port } = socket.address()
+      socket.close((closeErr) => {
+        if (closeErr) rejectPort(closeErr)
+        else resolvePort(port)
+      })
     })
   })
 }
@@ -445,6 +463,91 @@ test('3-node topology: 2 public bootstraps + 1 outbound-only CGNAT node survives
     if (procC) await procC.stop().catch(() => {})
     if (procB) await procB.stop().catch(() => {})
     if (procA) await procA.stop().catch(() => {})
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('public operator_daemon binds explicit --swarm-port and replicates BlindMirrorStore to an --outbound-only peer', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cw-swarm-port-test-'))
+  const dirPub = join(root, 'op-pub')
+  const dirOut = join(root, 'op-out')
+  const dirConflict = join(root, 'op-conflict')
+
+  let procPub = null
+  let procOut = null
+
+  try {
+    const udpPort = await allocateFreeUdpPort()
+    let swarmPort = await allocateFreeUdpPort()
+    while (swarmPort === udpPort) {
+      swarmPort = await allocateFreeUdpPort()
+    }
+
+    const conflictResult = await runDaemonExpectFailure([
+      '--udp-port',
+      String(udpPort),
+      '--swarm-port',
+      String(udpPort),
+      '--data-dir',
+      dirConflict
+    ])
+    assert.notEqual(conflictResult.code, 0)
+    assert.match(conflictResult.stderr, /swarm-port must differ from udp-port/)
+
+    procPub = spawnDaemon([
+      '--operator-id',
+      'op-pub',
+      '--commonwealth-id',
+      'cw-swarm-port-test',
+      '--data-dir',
+      dirPub,
+      '--bind-host',
+      '127.0.0.1',
+      '--udp-port',
+      String(udpPort),
+      '--swarm-port',
+      String(swarmPort)
+    ])
+    const readyPub = await procPub.readyPromise
+    assert.equal(readyPub.event, 'operator_ready')
+    assert.equal(readyPub.outboundOnly, false)
+    assert.equal(readyPub.bindEndpoint, `127.0.0.1:${udpPort}`)
+    assert.equal(readyPub.swarmEndpoint, `127.0.0.1:${swarmPort}`)
+
+    procOut = spawnDaemon([
+      '--operator-id',
+      'op-out',
+      '--commonwealth-id',
+      'cw-swarm-port-test',
+      '--data-dir',
+      dirOut,
+      '--outbound-only',
+      '--peers',
+      readyPub.bindEndpoint,
+      '--mirror-feeds',
+      readyPub.heartbeatFeedKeyHex
+    ])
+    const readyOut = await procOut.readyPromise
+    assert.equal(readyOut.event, 'operator_ready')
+    assert.equal(readyOut.outboundOnly, true)
+    assert.equal(readyOut.swarmEndpoint, null)
+
+    const mirrorDir = join(dirOut, 'mesh', 'mirrors', readyPub.heartbeatFeedKeyHex)
+    const replicated = await pollUntil(() =>
+      directoryContainsBytes(mirrorDir, Buffer.from(readyPub.operatorPubHex, 'utf8'))
+    )
+    assert.equal(replicated, true, 'expected outbound-only peer to replicate BlindMirrorStore over fixed swarmPort')
+
+    const exitOut = await procOut.stop()
+    procOut = null
+    assert.equal(exitOut.code, 0)
+
+    const exitPub = await procPub.stop()
+    procPub = null
+    assert.equal(exitPub.code, 0)
+  } finally {
+    if (procOut) await procOut.stop().catch(() => {})
+    if (procPub) await procPub.stop().catch(() => {})
     await rm(root, { recursive: true, force: true })
   }
 })

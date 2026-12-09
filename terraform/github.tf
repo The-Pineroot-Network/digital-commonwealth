@@ -79,6 +79,40 @@ resource "github_repository_vulnerability_alerts" "monorepo" {
   repository = github_repository.monorepo.name
 }
 
+resource "github_repository" "ops_notes" {
+  name        = "ops-notes"
+  description = "Private infrastructure topology, live operator inventory and operational runbooks for The Pineroot Network (no secrets stored)."
+  visibility  = "private"
+
+  has_issues      = true
+  has_discussions = false
+  has_projects    = false
+  has_wiki        = false
+  is_template     = false
+
+  allow_auto_merge            = true
+  allow_squash_merge          = true
+  allow_merge_commit          = true
+  allow_rebase_merge          = true
+  allow_update_branch         = true
+  archived                    = false
+  auto_init                   = true
+  delete_branch_on_merge      = true
+  merge_commit_message        = "PR_TITLE"
+  merge_commit_title          = "MERGE_MESSAGE"
+  squash_merge_commit_message = "COMMIT_MESSAGES"
+  squash_merge_commit_title   = "COMMIT_OR_PR_TITLE"
+  web_commit_signoff_required = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+resource "github_repository_vulnerability_alerts" "ops_notes" {
+  repository = github_repository.ops_notes.name
+}
+
 resource "github_actions_organization_permissions" "org" {
   allowed_actions      = "selected"
   enabled_repositories = "all"
