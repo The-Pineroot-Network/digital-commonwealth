@@ -1,5 +1,96 @@
-# Defensive anti-spoofing DNS records until the pineroot.net static gatehouse
-# and you@pineroot.net X25519 + Amazon SES mail bridge go live.
+# GitHub Pages apex A/AAAA and www CNAME records for pineroot.net, plus
+# defensive anti-spoofing mail records until the you@pineroot.net X25519
+# and Amazon SES mail bridge goes live.
+
+resource "cloudflare_dns_record" "pages_a_108" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "A"
+  content = "185.199.108.153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv4 anycast address 1"
+}
+
+resource "cloudflare_dns_record" "pages_a_109" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "A"
+  content = "185.199.109.153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv4 anycast address 2"
+}
+
+resource "cloudflare_dns_record" "pages_a_110" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "A"
+  content = "185.199.110.153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv4 anycast address 3"
+}
+
+resource "cloudflare_dns_record" "pages_a_111" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "A"
+  content = "185.199.111.153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv4 anycast address 4"
+}
+
+resource "cloudflare_dns_record" "pages_aaaa_8000" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "AAAA"
+  content = "2606:50c0:8000::153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv6 anycast address 1"
+}
+
+resource "cloudflare_dns_record" "pages_aaaa_8001" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "AAAA"
+  content = "2606:50c0:8001::153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv6 anycast address 2"
+}
+
+resource "cloudflare_dns_record" "pages_aaaa_8002" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "AAAA"
+  content = "2606:50c0:8002::153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv6 anycast address 3"
+}
+
+resource "cloudflare_dns_record" "pages_aaaa_8003" {
+  zone_id = var.cloudflare_zone_id
+  name    = "pineroot.net"
+  type    = "AAAA"
+  content = "2606:50c0:8003::153"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages IPv6 anycast address 4"
+}
+
+resource "cloudflare_dns_record" "www" {
+  zone_id = var.cloudflare_zone_id
+  name    = "www.pineroot.net"
+  type    = "CNAME"
+  content = "the-pineroot-network.github.io"
+  ttl     = 1
+  proxied = false
+  comment = "GitHub Pages www subdomain CNAME"
+}
 
 resource "cloudflare_dns_record" "null_mx" {
   zone_id  = var.cloudflare_zone_id
