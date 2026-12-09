@@ -1,8 +1,12 @@
-# The Pineroot Network
+# <picture><source media="(prefers-color-scheme: dark)" srcset="images/brand/wordmark-dark.webp"><img src="images/brand/wordmark.webp" alt="The Pineroot Network" width="420"></picture>
 
 **`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
 
 **Root access to your own identity.** A free network for free people.
+
+<!-- readme-only -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/heroes/dark/home-planted-2026-wide.webp"><img src="images/heroes/home-planted-2026-wide.webp" alt="A white pine on a grassy rise with its roots spread through the soil below, a white pine-tree flag beside it and an amber star in a sage sky." width="100%"></picture>
+<!-- /readme-only -->
 
 ## Abstract (TL;DR)
 
@@ -63,5 +67,9 @@ npm test
 npm run drills
 node cli/cw.js --help
 ```
+
+<!-- readme-only -->
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/brand/seal-dark.webp"><img src="images/brand/seal.webp" alt="The Pineroot seal: a pine with roots over a crossed key and quill, ringed by THE PINEROOT NETWORK and PLANTED 2026." width="160"></picture></p>
+<!-- /readme-only -->
 
 **Deep roots. Your keys. Rooted in liberty.**

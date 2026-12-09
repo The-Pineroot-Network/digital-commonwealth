@@ -43,6 +43,50 @@ PAGE_ART: dict[str, str] = {
 INDEX_HERO_ART = "heroes/home-planted-2026.webp"
 SEAL_ART = "brand/seal.webp"
 WORDMARK_ART = "brand/wordmark.webp"
+
+# Per-page share metadata: the description for search and link previews, and the
+# 1200x630 social card (images/social/, made from each page's painting).
+PAGE_SOCIAL: dict[str, tuple[str, str]] = {
+    "index": (
+        "Pineroot is an invitation-only, noncommercial peer-to-peer digital commonwealth. "
+        "Members hold their own keys and talk directly with end-to-end encryption.",
+        "decor/social-card.png",
+    ),
+    "foundation": (
+        "The Pineroot charter: five sovereignty pillars, three operating rules and "
+        "every member's right to fork the network with one command.",
+        "social/foundation.png",
+    ),
+    "architecture": (
+        "How Pineroot runs: a four-layer Holepunch stack on one $5 VPS and a home NixOS server, "
+        "growing to a three-node multi-region topology.",
+        "social/architecture.png",
+    ),
+    "specifications": (
+        "Pineroot wire formats: the Ed25519 and X25519 key lifecycle, the 1-of-1 to 2-of-3 "
+        "charter ledger, --fork-from and eight app capabilities.",
+        "social/specifications.png",
+    ),
+    "security-and-drills": (
+        "The Pineroot security model: trust boundaries, Sybil resistance and four survival "
+        "drills that prove the network outlives any host or founder.",
+        "social/security-and-drills.png",
+    ),
+    "future-legacy-services": (
+        "The pineroot.net gatehouse and you@pineroot.net mail bridge: outside mail is encrypted "
+        "in memory to the member's X25519 key, with zero plaintext on disk.",
+        "social/future-legacy-services.png",
+    ),
+    "README": (
+        "The Pineroot documentation map: every document, the current test baseline and the "
+        "active roadmap for builders and operators.",
+        "social/README.png",
+    ),
+    "404": (
+        "This trail leads nowhere. Every sign points somewhere else.",
+        "social/404.png",
+    ),
+}
 CHARTER_CLOSING_HTML = "<p><strong>Root access to your own identity. Deep roots. Your keys.</strong></p>"
 
 FOUNDATION_SPOTS: dict[str, str] = {
@@ -73,6 +117,16 @@ SINGLE_COL_TABLE_SEP_RE = re.compile(r"^ {0,3}\|\s*:?-{1,}:?\s*\|\s*$")
 EXTERNAL_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 SIBLING_MD_RE = re.compile(r"^(?:\./)?([^/#]+)\.md$")
 TAG_RE = re.compile(r"<[^>]+>")
+# README-only art in docs/index.md (GitHub shows it; the site has its own hero, wordmark and seal)
+README_ONLY_RE = re.compile(r"^<!-- readme-only -->\n.*?^<!-- /readme-only -->\n?", re.M | re.S)
+# An H1 made of an image (the README wordmark) becomes a plain H1 of its alt text on the site
+IMAGE_H1_RE = re.compile(r'^# [^\n]*?<img [^>]*?alt="([^"]+)"[^\n]*$', re.M)
+
+
+def _site_markdown(markdown: str) -> str:
+    """Drop README-only blocks and turn an image H1 into a text H1 of its alt text."""
+    markdown = README_ONLY_RE.sub("", markdown)
+    return IMAGE_H1_RE.sub(lambda m: "# " + html.unescape(m[1]), markdown, count=1)
 
 
 def _strip_html_comments_outside_fences(markdown: str) -> str:
@@ -1158,7 +1212,7 @@ def _render_themed_document(
     base_href: str | None = None,
 ) -> str:
     manifest = image_manifest or {}
-    cleaned = _strip_html_comments_outside_fences(markdown)
+    cleaned = _strip_html_comments_outside_fences(_site_markdown(markdown))
     lines = cleaned.splitlines()
     h1_text = _extract_title(lines, fallback_title)
     h1_raw = _extract_h1_raw(lines)
@@ -1172,7 +1226,9 @@ def _render_themed_document(
     else:
         page_title = f"{h1_text} \u00b7 {SITE_NAME}"
 
-    description = _extract_description(desc_lines, page_title)
+    social = PAGE_SOCIAL.get(stem or "")
+    description = social[0] if social else _extract_description(desc_lines, page_title)
+    social_card = social[1] if social else PAGE_SOCIAL["index"][1]
     canonical_url = SITE_URL if stem == "index" else f"{SITE_URL}{stem or 'index'}.html"
 
     recorded_links: list[str] = []
@@ -1255,7 +1311,9 @@ def _render_themed_document(
     attr_css = html.escape(css_href, quote=True)
     attr_site_name = html.escape(SITE_NAME, quote=True)
     base_html = f'<base href="{html.escape(base_href, quote=True)}">\n' if base_href is not None else ""
-    attr_social_card = html.escape(f"{SITE_URL}images/decor/social-card.png", quote=True)
+    attr_social_card = html.escape(f"{SITE_URL}images/{social_card}", quote=True)
+    card_alt = (manifest.get(social_card) or {}).get("alt") or f"{page_title}."
+    attr_card_alt = html.escape(str(card_alt), quote=True)
 
     main_parts = [top_html]
     if toc_html:
@@ -1276,6 +1334,7 @@ def _render_themed_document(
         '<link rel="icon" href="images/brand/favicon/favicon.svg" type="image/svg+xml">\n'
         '<link rel="icon" href="images/brand/favicon/favicon.ico" sizes="48x48">\n'
         '<link rel="apple-touch-icon" href="images/brand/favicon/apple-touch-icon.png">\n'
+        '<link rel="manifest" href="site.webmanifest">\n'
         '<meta name="color-scheme" content="light dark">\n'
         '<meta name="theme-color" content="#fefaf0" media="(prefers-color-scheme: light)">\n'
         '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">\n'
@@ -1289,11 +1348,12 @@ def _render_themed_document(
         f'<meta property="og:image" content="{attr_social_card}">\n'
         '<meta property="og:image:width" content="1200">\n'
         '<meta property="og:image:height" content="630">\n'
-        '<meta property="og:image:alt" content="The Pineroot Network: root access to your own identity.">\n'
+        f'<meta property="og:image:alt" content="{attr_card_alt}">\n'
         '<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta name="twitter:title" content="{attr_title}">\n'
         f'<meta name="twitter:description" content="{attr_desc}">\n'
         f'<meta name="twitter:image" content="{attr_social_card}">\n'
+        f'<meta name="twitter:image:alt" content="{attr_card_alt}">\n'
         "</head>\n"
         "<body>\n"
         f"{preamble_html}\n"
@@ -1389,7 +1449,7 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
 
     for path in md_files:
         md_text = path.read_text(encoding="utf-8")
-        cleaned = _strip_html_comments_outside_fences(md_text)
+        cleaned = _strip_html_comments_outside_fences(_site_markdown(md_text))
         lines = cleaned.splitlines()
         stem = path.stem
         h1_title = _extract_title(lines, stem)
@@ -1458,8 +1518,33 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
     )
     (out_dir / "404.html").write_text(not_found_html, encoding="utf-8")
 
+    _write_root_icons(out_dir, repo_root)
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return rendered
+
+
+WEB_MANIFEST = {
+    "name": "The Pineroot Network",
+    "short_name": "Pineroot",
+    "start_url": "/",
+    "display": "browser",
+    "background_color": "#fefaf0",
+    "theme_color": "#265c3b",
+    "icons": [
+        {"src": "/images/brand/favicon/icon-192.png", "sizes": "192x192", "type": "image/png"},
+        {"src": "/images/brand/favicon/icon-512.png", "sizes": "512x512", "type": "image/png"},
+        {"src": "/images/brand/favicon/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+    ],
+}
+
+
+def _write_root_icons(out_dir: Path, repo_root: Path | None) -> None:
+    """Put favicon.ico at the site root, where browsers and crawlers look first, and write site.webmanifest."""
+    if repo_root is not None:
+        ico = repo_root / "images" / "brand" / "favicon" / "favicon.ico"
+        if ico.is_file():
+            shutil.copyfile(ico, out_dir / "favicon.ico")
+    (out_dir / "site.webmanifest").write_text(json.dumps(WEB_MANIFEST, indent=2) + "\n", encoding="utf-8")
 
 
 def main(argv=None) -> int:
