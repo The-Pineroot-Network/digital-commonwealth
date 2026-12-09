@@ -9,7 +9,7 @@
     "gold": "#b9822a",
     "ink": "#2a2733",
     "dark": {
-      "paper": "#141c18",
+      "paper": "#2d3a33",
       "ink": "#ece5d5",
       "pine": "#8bd4a4",
       "teal": "#79c0b8",
@@ -24,7 +24,7 @@
     ]
   },
   "style_prompt": "STYLE: hand-painted watercolor and ink illustration on warm cream paper (#fefaf0), loose transparent watercolor washes over confident brown-black ink linework (#2b2118), with fine 18th-century copper-engraving cross-hatching in the shadows, like an early American 1770s broadside engraving hand-tinted with watercolor. Soft deckled cream paper margin around the painting, the paint fading out unevenly at the edges like a vintage 1898 chromolithograph booklet plate. Friendly, warm, storybook charm.\nPALETTE, strictly limited: deep pine green (#265c3b) with pale sage washes (#e6efe8), muted teal (#3d7c77), amber gold (#b9822a), warm browns for wood and trunks, cream paper showing through. Light is painted with amber washes and fine ink rays, never a glow.\nAVOID: purple, violet, lavender, magenta, navy blue, red, neon colors, glow effects, lens flare, airbrush gradients, photorealism, 3D render, digital painting look, text, letters, words, watermark, signature.",
-  "made": "2026-12-08 with VidLab (Nano Banana Pro and Flux 2 Pro); cutting, transparency, favicons and the social card text with ImageMagick, potrace and rsvg-convert.",
+  "made": "2026-12-08 with VidLab (Nano Banana Pro and Flux 2 Pro); cutting, transparency, favicons and the social card text with ImageMagick, potrace and rsvg-convert. 2026-12-09: stars painted out and lighter dusk dark twins, VidLab Nano Banana Pro.",
   "kinds": [
     "divider",
     "favicon",
@@ -130,23 +130,29 @@
       "mode": "light"
     },
     {
-      "path": "brand/flag-flat.webp",
+      "path": "unused/brand/flag-flat.webp",
       "width": 1600,
       "height": 1073,
       "kind": "flag",
       "title": "The Pineroot flag",
-      "alt": "A cream-white flag with a pine and its roots, \"DEEP ROOTS. YOUR KEYS.\" arched above and an amber star in the top-left corner.",
+      "alt": "A cream-white flag with a pine and its roots, \"DEEP ROOTS. YOUR KEYS.\" arched above.",
       "use": "Brand flag, flat front view.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_2vfUuKUpYYieRJBfB9i4tecU",
+        "vidlab_generation": "gen_BTGaSJTZe0L6vgffTIRy69og",
         "cost_usd": 0.04,
-        "prompt": "A flat front view of a rectangular flag filling the frame: a white field, in the center a deep pine green tiered pine tree with its roots showing below a small ground line, above the tree arched bold dark serif capitals reading exactly \"DEEP ROOTS. YOUR KEYS.\" in the manner of the 1775 Appeal to Heaven flag, and a single small amber gold five-pointed star in the top left corner like the 1901 Maine flag. Crisp, printed-textile look with slight watercolor tint."
+        "prompt": "Edit this exact illustration: remove the amber gold five-pointed star in the top-left corner of the flag. Where each star was, continue the surrounding plain white flag field so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_2vfUuKUpYYieRJBfB9i4tecU",
+          "prompt": "A flat front view of a rectangular flag filling the frame: a white field, in the center a deep pine green tiered pine tree with its roots showing below a small ground line, above the tree arched bold dark serif capitals reading exactly \"DEEP ROOTS. YOUR KEYS.\" in the manner of the 1775 Appeal to Heaven flag, and a single small amber gold five-pointed star in the top left corner like the 1901 Maine flag. Crisp, printed-textile look with slight watercolor tint."
+        }
       },
       "mode": "both"
     },
     {
-      "path": "brand/flag-waving-cutout.webp",
+      "path": "unused/brand/flag-waving-cutout.webp",
       "width": 1029,
       "height": 975,
       "kind": "flag",
@@ -155,14 +161,21 @@
       "use": "The waving flag with its paper removed, for light and dark pages.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_eqGxI2hozfTXgrNHN2mI92Ti",
+        "vidlab_generation": "gen_iP4vI9gtii0ZYgztMOTlqMvc",
         "cost_usd": 0.04,
-        "prompt": "A white flag rippling in the wind on a plain wooden pole, drawn as a hand-tinted 18th-century copper engraving with fine cross-hatching, exactly like the waving Appeal to Heaven engraving reference. On the flag a green pine tree with roots showing, and lettering that follows the wave of the cloth reading exactly \"DEEP ROOTS. YOUR KEYS.\", and a small amber star near the hoist. Cream paper background, nothing else."
+        "prompt": "Edit this exact illustration: remove the small amber star near the hoist of the flag. Where each star was, continue the surrounding plain white flag cloth so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_eqGxI2hozfTXgrNHN2mI92Ti",
+          "prompt": "A white flag rippling in the wind on a plain wooden pole, drawn as a hand-tinted 18th-century copper engraving with fine cross-hatching, exactly like the waving Appeal to Heaven engraving reference. On the flag a green pine tree with roots showing, and lettering that follows the wave of the cloth reading exactly \"DEEP ROOTS. YOUR KEYS.\", and a small amber star near the hoist. Cream paper background, nothing else."
+        },
+        "cut_from": "unused/brand/flag-waving.webp (old cut-out mask, ImageMagick)"
       },
       "mode": "both"
     },
     {
-      "path": "brand/flag-waving.webp",
+      "path": "unused/brand/flag-waving.webp",
       "width": 1600,
       "height": 1195,
       "kind": "flag",
@@ -171,14 +184,20 @@
       "use": "Brand flag in the 1775 engraving style.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_eqGxI2hozfTXgrNHN2mI92Ti",
+        "vidlab_generation": "gen_iP4vI9gtii0ZYgztMOTlqMvc",
         "cost_usd": 0.04,
-        "prompt": "A white flag rippling in the wind on a plain wooden pole, drawn as a hand-tinted 18th-century copper engraving with fine cross-hatching, exactly like the waving Appeal to Heaven engraving reference. On the flag a green pine tree with roots showing, and lettering that follows the wave of the cloth reading exactly \"DEEP ROOTS. YOUR KEYS.\", and a small amber star near the hoist. Cream paper background, nothing else."
+        "prompt": "Edit this exact illustration: remove the small amber star near the hoist of the flag. Where each star was, continue the surrounding plain white flag cloth so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_eqGxI2hozfTXgrNHN2mI92Ti",
+          "prompt": "A white flag rippling in the wind on a plain wooden pole, drawn as a hand-tinted 18th-century copper engraving with fine cross-hatching, exactly like the waving Appeal to Heaven engraving reference. On the flag a green pine tree with roots showing, and lettering that follows the wave of the cloth reading exactly \"DEEP ROOTS. YOUR KEYS.\", and a small amber star near the hoist. Cream paper background, nothing else."
+        }
       },
       "mode": "both"
     },
     {
-      "path": "brand/logo-mark-cream.svg",
+      "path": "unused/brand/logo-mark-cream.svg",
       "kind": "logo",
       "title": "Logo mark (cream)",
       "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
@@ -193,7 +212,7 @@
       "mode": "dark"
     },
     {
-      "path": "brand/logo-mark-cream.webp",
+      "path": "unused/brand/logo-mark-cream.webp",
       "width": 512,
       "height": 512,
       "kind": "logo",
@@ -210,7 +229,7 @@
       "mode": "dark"
     },
     {
-      "path": "brand/logo-mark-ink.svg",
+      "path": "unused/brand/logo-mark-ink.svg",
       "kind": "logo",
       "title": "Logo mark (ink)",
       "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
@@ -225,7 +244,7 @@
       "mode": "light"
     },
     {
-      "path": "brand/logo-mark-ink.webp",
+      "path": "unused/brand/logo-mark-ink.webp",
       "width": 512,
       "height": 512,
       "kind": "logo",
@@ -258,7 +277,7 @@
       "light_variant": "brand/logo-mark-pine.svg"
     },
     {
-      "path": "brand/logo-mark-pine-dark.webp",
+      "path": "unused/brand/logo-mark-pine-dark.webp",
       "width": 512,
       "height": 512,
       "kind": "logo",
@@ -273,7 +292,7 @@
       },
       "color": "#8bd4a4",
       "mode": "dark",
-      "light_variant": "brand/logo-mark-pine.webp"
+      "light_variant": "unused/brand/logo-mark-pine.webp"
     },
     {
       "path": "brand/logo-mark-pine.svg",
@@ -292,7 +311,7 @@
       "dark_variant": "brand/logo-mark-pine-dark.svg"
     },
     {
-      "path": "brand/logo-mark-pine.webp",
+      "path": "unused/brand/logo-mark-pine.webp",
       "width": 512,
       "height": 512,
       "kind": "logo",
@@ -307,21 +326,27 @@
       },
       "color": "#265c3b",
       "mode": "light",
-      "dark_variant": "brand/logo-mark-pine-dark.webp"
+      "dark_variant": "unused/brand/logo-mark-pine-dark.webp"
     },
     {
       "path": "brand/seal-dark.webp",
-      "width": 1197,
+      "width": 1200,
       "height": 1200,
       "kind": "seal",
       "title": "The Pineroot seal (dark)",
-      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\". Dark disc with cream lettering.",
+      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\", a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\". Dark disc with cream lettering.",
       "use": "Site emblem for dark mode. Transparent outside the ring.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_oTSBGnj7EuckKj6Q7b0GqQzq",
+        "vidlab_generation": "gen_2dKgpaWTfnUhCE05zwgsubVE",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_oTSBGnj7EuckKj6Q7b0GqQzq",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "brand/seal.webp"
@@ -332,30 +357,42 @@
       "height": 1200,
       "kind": "seal",
       "title": "The Pineroot seal",
-      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\", a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
       "use": "Site emblem (the .logo frame in docs/site.css), footer, about pages. Transparent outside the ring.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+        "vidlab_generation": "gen_VNTBLiqWR1WOUiUd01ZxE99N",
         "cost_usd": 0.04,
-        "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\"."
+        "prompt": "Edit this exact illustration: remove the small amber gold five-pointed stars on the outer ring between the words. Where each star was, continue the surrounding pale sage green ring wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+          "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\"."
+        }
       },
       "mode": "light",
       "dark_variant": "brand/seal-dark.webp"
     },
     {
-      "path": "brand/seal.png",
+      "path": "unused/brand/seal.png",
       "width": 500,
       "height": 500,
       "kind": "seal",
       "title": "The Pineroot seal",
-      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\", a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
       "use": "500x500 PNG copy of seal.webp, kept under GitHub's 1 MB limit for the organization avatar. Transparent outside the ring.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+        "vidlab_generation": "gen_VNTBLiqWR1WOUiUd01ZxE99N",
         "cost_usd": 0.04,
-        "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+        "prompt": "Edit this exact illustration: remove the small amber gold five-pointed stars on the outer ring between the words. Where each star was, continue the surrounding pale sage green ring wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+          "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\"."
+        },
         "converted_from": "brand/seal.webp"
       },
       "mode": "light"
@@ -378,7 +415,7 @@
       "light_variant": "brand/wordmark.webp"
     },
     {
-      "path": "brand/wordmark-on-paper.webp",
+      "path": "unused/brand/wordmark-on-paper.webp",
       "width": 1600,
       "height": 893,
       "kind": "wordmark",
@@ -428,7 +465,7 @@
       "dark_variant": "decor/dark/404-lost-in-the-pines.webp"
     },
     {
-      "path": "decor/corner-sprig-bottom-left.webp",
+      "path": "unused/decor/corner-sprig-bottom-left.webp",
       "width": 600,
       "height": 586,
       "kind": "ornament",
@@ -444,7 +481,7 @@
       "mode": "both"
     },
     {
-      "path": "decor/corner-sprig-bottom-right.webp",
+      "path": "unused/decor/corner-sprig-bottom-right.webp",
       "width": 600,
       "height": 586,
       "kind": "ornament",
@@ -460,7 +497,7 @@
       "mode": "both"
     },
     {
-      "path": "decor/corner-sprig-top-left.webp",
+      "path": "unused/decor/corner-sprig-top-left.webp",
       "width": 600,
       "height": 586,
       "kind": "ornament",
@@ -476,7 +513,7 @@
       "mode": "both"
     },
     {
-      "path": "decor/corner-sprig-top-right.webp",
+      "path": "unused/decor/corner-sprig-top-right.webp",
       "width": 600,
       "height": 586,
       "kind": "ornament",
@@ -497,36 +534,48 @@
       "height": 1195,
       "kind": "illustration",
       "title": "Lost in the pines (dark)",
-      "alt": "A hiker with a lantern looking puzzled at a trail post whose blank signs point every way, empty space on the left for text. At night.",
-      "use": "404 page. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A hiker with a lantern looking puzzled at a trail post whose blank signs point every way, empty space on the left for text. At dusk.",
+      "use": "404 page. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_dDozxVieZEyhsMNFtMo9bu7p",
+        "vidlab_generation": "gen_Jgo5im0KGHu6avOMAPHHg4Iz",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The three trail signs stay completely blank wooden boards with no lettering, letters or marks of any kind.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_dDozxVieZEyhsMNFtMo9bu7p",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "decor/404-lost-in-the-pines.webp"
     },
     {
-      "path": "decor/dark/growth-of-the-network.webp",
+      "path": "unused/decor/dark/growth-of-the-network.webp",
       "width": 1600,
       "height": 1195,
       "kind": "illustration",
       "title": "Growth of the network (dark)",
-      "alt": "An engraved pine with roots before amber sun rays, three pine flags with one, three and many stars, and a blank ribbon banner, after the 1885 flag history poster. At night.",
-      "use": "Roadmap (docs/README.md): one VPS plus home, then US and Europe, then many. Captions go in HTML. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An engraved pine with roots before amber sun rays, three white pine flags growing larger from left to right, and a blank ribbon banner, after the 1885 flag history poster. At dusk.",
+      "use": "Roadmap (docs/README.md): one VPS plus home, then US and Europe, then many. Captions go in HTML. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_38r9DrfCs3vcXjmnPZtdfGU5",
+        "vidlab_generation": "gen_LViiHeMmYhkEd8DYEyagVtnp",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The ribbon banner at the top stays completely blank with no lettering at all."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The ribbon banner at the top stays completely blank with no lettering at all, and the flags carry no stars.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_38r9DrfCs3vcXjmnPZtdfGU5",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The ribbon banner at the top stays completely blank with no lettering at all."
+        }
       },
       "mode": "dark",
-      "light_variant": "decor/growth-of-the-network.webp"
+      "light_variant": "unused/decor/growth-of-the-network.webp"
     },
     {
-      "path": "decor/divider-pine-branch.webp",
+      "path": "unused/decor/divider-pine-branch.webp",
       "width": 2000,
       "height": 910,
       "kind": "divider",
@@ -558,21 +607,27 @@
       "mode": "both"
     },
     {
-      "path": "decor/growth-of-the-network.webp",
+      "path": "unused/decor/growth-of-the-network.webp",
       "width": 1600,
       "height": 1195,
       "kind": "illustration",
       "title": "Growth of the network",
-      "alt": "An engraved pine with roots before amber sun rays, three pine flags with one, three and many stars, and a blank ribbon banner, after the 1885 flag history poster.",
+      "alt": "An engraved pine with roots before amber sun rays, three white pine flags growing larger from left to right, and a blank ribbon banner, after the 1885 flag history poster.",
       "use": "Roadmap (docs/README.md): one VPS plus home, then US and Europe, then many. Captions go in HTML.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_oTdpUbvpI38vg4jzF37jR2Mx",
+        "vidlab_generation": "gen_sBWxngPkB1N20q87l3wXYxl7",
         "cost_usd": 0.04,
-        "prompt": "An engraved poster in the manner of the 1885 History of US Flags reference, hand-tinted: at the center a large engraved pine tree with its roots showing, behind it a sunburst of fine ink rays in amber, and three small flags on poles fanning out from beside the tree, each a white flag with a green pine, getting larger from left to right: the first with one star, the second with three stars, the third with many stars. A blank ribbon banner across the top with no lettering. Below, empty cream space. No eagle, no red, no blue, no text."
+        "prompt": "Edit this exact illustration: remove every star on all three flags, so each flag carries only its green pine tree on a plain white field. Where each star was, continue the surrounding plain white flag cloth so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_oTdpUbvpI38vg4jzF37jR2Mx",
+          "prompt": "An engraved poster in the manner of the 1885 History of US Flags reference, hand-tinted: at the center a large engraved pine tree with its roots showing, behind it a sunburst of fine ink rays in amber, and three small flags on poles fanning out from beside the tree, each a white flag with a green pine, getting larger from left to right: the first with one star, the second with three stars, the third with many stars. A blank ribbon banner across the top with no lettering. Below, empty cream space. No eagle, no red, no blue, no text."
+        }
       },
       "mode": "light",
-      "dark_variant": "decor/dark/growth-of-the-network.webp"
+      "dark_variant": "unused/decor/dark/growth-of-the-network.webp"
     },
     {
       "path": "decor/paper-tile-dark.webp",
@@ -580,7 +635,7 @@
       "height": 512,
       "kind": "texture",
       "title": "Paper tile (dark)",
-      "alt": "A faint seamless pine-black paper grain around #141c18.",
+      "alt": "A faint seamless slate-pine paper grain around #2d3a33.",
       "use": "Tiling page background for dark mode. Made with ImageMagick, not generated.",
       "mode": "dark",
       "light_variant": "decor/paper-tile.webp"
@@ -602,13 +657,19 @@
       "height": 630,
       "kind": "social",
       "title": "Social card",
-      "alt": "A pine with roots, a white pine flag and an amber star on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
+      "alt": "A pine with roots and a white pine flag on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
       "use": "1200x630 Open Graph and Twitter card in PNG, the format every link preview reads; og:image and twitter:image on every page point here. 1200x630 Open Graph and Twitter card. Text set in P052 with ImageMagick.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+        "vidlab_generation": "gen_NIM9rEj0Tr5yaySlCjWkiJkC",
         "cost_usd": 0.04,
-        "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+        "prompt": "Edit this exact picture: remove the amber gold five-pointed star. Where the star was, continue the surrounding teal watercolor sky wash so no trace, outline or gap is left. Change nothing else: keep every other mark, colour and the paper exactly the same. Same hand-painted watercolor style. Do not add stars, sparkles, dots of light, a moon or any new element.",
+        "made": "2026-12-09: the star painted out of a 240x160 patch, composited back with ImageMagick; lettering untouched",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+          "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+        }
       },
       "mode": "both"
     },
@@ -718,23 +779,30 @@
       "mode": "light"
     },
     {
-      "path": "decor/social-card.webp",
+      "path": "unused/decor/social-card.webp",
       "width": 1200,
       "height": 630,
       "kind": "social",
       "title": "Social card",
-      "alt": "A pine with roots, a white pine flag and an amber star on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
+      "alt": "A pine with roots and a white pine flag on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
       "use": "1200x630 Open Graph and Twitter card. Text set in P052 with ImageMagick.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+        "vidlab_generation": "gen_NIM9rEj0Tr5yaySlCjWkiJkC",
         "cost_usd": 0.04,
-        "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+        "prompt": "Edit this exact picture: remove the amber gold five-pointed star. Where the star was, continue the surrounding teal watercolor sky wash so no trace, outline or gap is left. Change nothing else: keep every other mark, colour and the paper exactly the same. Same hand-painted watercolor style. Do not add stars, sparkles, dots of light, a moon or any new element.",
+        "made": "2026-12-09: the star painted out of a 240x160 patch, composited back with ImageMagick; lettering untouched",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+          "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+        },
+        "converted_from": "decor/social-card.png"
       },
       "mode": "both"
     },
     {
-      "path": "decor/stamp-planted-2026.webp",
+      "path": "unused/decor/stamp-planted-2026.webp",
       "width": 1200,
       "height": 804,
       "kind": "illustration",
@@ -750,7 +818,7 @@
       "mode": "both"
     },
     {
-      "path": "decor/title-page-charter.webp",
+      "path": "unused/decor/title-page-charter.webp",
       "width": 1073,
       "height": 1600,
       "kind": "illustration",
@@ -766,7 +834,7 @@
       "mode": "both"
     },
     {
-      "path": "heroes/alternates/fellowship-campfire-flux.webp",
+      "path": "unused/heroes/alternates/fellowship-campfire-flux.webp",
       "width": 1600,
       "height": 1200,
       "kind": "hero-alternate",
@@ -782,23 +850,28 @@
       "mode": "light"
     },
     {
-      "path": "heroes/alternates/home-planted-2026-flux.webp",
+      "path": "unused/heroes/alternates/home-planted-2026-flux.webp",
       "width": 1600,
       "height": 1200,
       "kind": "hero-alternate",
       "title": "Planted 2026 (Flux take)",
-      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it, under a teal sky with fine ink sun rays.",
       "use": "A softer, more painterly alternate of the same hero made by Flux.",
       "generated": {
-        "engine": "VidLab flux-2-pro",
-        "vidlab_generation": "gen_y6kFrcssOX4JeSsrnw2cYKdZ",
-        "cost_usd": 0.08,
-        "prompt": null
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_Pe8FoTM8dZBbsBFtqRGzUeHP",
+        "cost_usd": 0.04,
+        "prompt": "Edit this exact illustration: remove the pale five-pointed star in the sky. Where each star was, continue the surrounding sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab flux-2-pro",
+          "vidlab_generation": "gen_y6kFrcssOX4JeSsrnw2cYKdZ"
+        }
       },
       "mode": "light"
     },
     {
-      "path": "heroes/alternates/keys-kite-and-key-flux.webp",
+      "path": "unused/heroes/alternates/keys-kite-and-key-flux.webp",
       "width": 1600,
       "height": 1200,
       "kind": "hero-alternate",
@@ -814,7 +887,7 @@
       "mode": "light"
     },
     {
-      "path": "heroes/alternates/network-signal-lanterns-flux.webp",
+      "path": "unused/heroes/alternates/network-signal-lanterns-flux.webp",
       "width": 1600,
       "height": 1200,
       "kind": "hero-alternate",
@@ -822,10 +895,16 @@
       "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
       "use": "A softer, more painterly alternate of the same hero made by Flux.",
       "generated": {
-        "engine": "VidLab flux-2-pro",
-        "vidlab_generation": "gen_70N3Y8CnZENKb8Eq0lGWhqIs",
-        "cost_usd": 0.08,
-        "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_mLmmQKywVrsten64Ab34VYoA",
+        "cost_usd": 0.04,
+        "prompt": "Edit this exact illustration: remove every amber star in the sky. Where each star was, continue the surrounding even teal sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab flux-2-pro",
+          "vidlab_generation": "gen_70N3Y8CnZENKb8Eq0lGWhqIs",
+          "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+        }
       },
       "mode": "light"
     },
@@ -847,7 +926,7 @@
       "dark_variant": "heroes/dark/charter-writing-desk-wide.webp"
     },
     {
-      "path": "heroes/charter-writing-desk.webp",
+      "path": "unused/heroes/charter-writing-desk.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -861,157 +940,211 @@
         "prompt": "Thomas Jefferson's portable mahogany writing desk (a lap desk with a hinged sloped writing board), open on a table, no person. On the desk a parchment sheet headed in elegant copperplate script with exactly the words \"In Fellowship, Planted 2026.\" and below it wavy illegible lines of script and a block of looping illegible signature flourishes, like the Declaration of Independence reference. A goose quill standing in a pewter inkwell, an amber gold wax seal stamped with a small pine tree on the parchment corner, a sprig of pine needles and one pine cone lying on the desk. Behind, a small paned window showing pine trees in soft teal wash."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/charter-writing-desk.webp"
+      "dark_variant": "unused/heroes/dark/charter-writing-desk.webp"
     },
     {
       "path": "heroes/dark/charter-writing-desk-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "The charter on a writing desk (wide, dark)",
-      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone. At night.",
-      "use": "Charter page hero (docs/foundation.md). 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone. At dusk.",
+      "use": "Charter page hero (docs/foundation.md). 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_7eMwcbYWM1jNhXjIo5naxDfS",
+        "vidlab_generation": "gen_fGXlefqUqSf0BJsghhcTQBnh",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_7eMwcbYWM1jNhXjIo5naxDfS",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/charter-writing-desk-wide.webp"
     },
     {
-      "path": "heroes/dark/charter-writing-desk.webp",
+      "path": "unused/heroes/dark/charter-writing-desk.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "The charter on a writing desk (dark)",
-      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone. At night.",
-      "use": "Charter page hero (docs/foundation.md). Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone. At dusk.",
+      "use": "Charter page hero (docs/foundation.md). Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_zaOjYDjHdzWMs1ifwXaIOGIq",
+        "vidlab_generation": "gen_dEC0PGUntxhu6pa6I17Vcd7l",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_zaOjYDjHdzWMs1ifwXaIOGIq",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/charter-writing-desk.webp"
+      "light_variant": "unused/heroes/charter-writing-desk.webp"
     },
     {
       "path": "heroes/dark/fellowship-campfire-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "Fellowship under the pines (wide, dark)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At night.",
-      "use": "Who belongs section, community pages. 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At dusk.",
+      "use": "Who belongs section, community pages. 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_soOZnVgKOKeHkZkhaIdejAlz",
+        "vidlab_generation": "gen_y9fCJYl4Khxt3OzU8GJU4MTB",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_soOZnVgKOKeHkZkhaIdejAlz",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/fellowship-campfire-wide.webp"
     },
     {
-      "path": "heroes/dark/fellowship-campfire.webp",
+      "path": "unused/heroes/dark/fellowship-campfire.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "Fellowship under the pines (dark)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At night.",
-      "use": "Who belongs section, community pages. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At dusk.",
+      "use": "Who belongs section, community pages. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_Qn713d5X1jOtE4c5tgv9YQUs",
+        "vidlab_generation": "gen_Y0N7kBLU13RoBcyTlKZE5Hmt",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_Qn713d5X1jOtE4c5tgv9YQUs",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/fellowship-campfire.webp"
+      "light_variant": "unused/heroes/fellowship-campfire.webp"
     },
     {
       "path": "heroes/dark/fork-seedling-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "Plant a new commonwealth (wide, dark)",
-      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind. At night.",
-      "use": "The 10-minute member fork (cw init-stewards --fork-from). 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind. At dusk.",
+      "use": "The 10-minute member fork (cw init-stewards --fork-from). 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_iY1Bkxt63C8JjZLNE8EcQ83X",
+        "vidlab_generation": "gen_4KwNYRZA6Emc1SgnR8m9Y1xb",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The two hands keep natural warm human skin tones, lit warmly by amber light, not green.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_iY1Bkxt63C8JjZLNE8EcQ83X",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/fork-seedling-wide.webp"
     },
     {
-      "path": "heroes/dark/fork-seedling.webp",
+      "path": "unused/heroes/dark/fork-seedling.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "Plant a new commonwealth (dark)",
-      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind. At night.",
-      "use": "The 10-minute member fork (cw init-stewards --fork-from). Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind. At dusk.",
+      "use": "The 10-minute member fork (cw init-stewards --fork-from). Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_HAehcJI3nvd1Y9z4Bq8PEvd0",
+        "vidlab_generation": "gen_zTa8zvu8d6VNWyg0r1QmMXgF",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The two hands keep natural warm human skin tones, lit warmly by amber light, not green."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The two hands keep natural warm human skin tones, lit warmly by amber light, not green.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_HAehcJI3nvd1Y9z4Bq8PEvd0",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. The two hands keep natural warm human skin tones, lit warmly by amber light, not green."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/fork-seedling.webp"
+      "light_variant": "unused/heroes/fork-seedling.webp"
     },
     {
-      "path": "heroes/dark/gatehouse-in-the-pines-wide.webp",
+      "path": "unused/heroes/dark/gatehouse-in-the-pines-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "The gatehouse (wide, dark)",
-      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\". At night.",
-      "use": "pineroot.net gatehouse landing page. 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\". At dusk.",
+      "use": "pineroot.net gatehouse landing page. 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_150dgulviQlryL2FcVCcOvTR",
+        "vidlab_generation": "gen_wN2UzQoAjtkfHr9U2pB2mIoB",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_150dgulviQlryL2FcVCcOvTR",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/gatehouse-in-the-pines-wide.webp"
+      "light_variant": "unused/heroes/gatehouse-in-the-pines-wide.webp"
     },
     {
-      "path": "heroes/dark/gatehouse-in-the-pines.webp",
+      "path": "unused/heroes/dark/gatehouse-in-the-pines.webp",
       "width": 1600,
-      "height": 1178,
+      "height": 1195,
       "kind": "hero",
       "title": "The gatehouse (dark)",
-      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\". At night.",
-      "use": "pineroot.net gatehouse landing page. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\". At dusk.",
+      "use": "pineroot.net gatehouse landing page. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_5VcQ9O8xZSw3nHeYEuax9JFQ",
+        "vidlab_generation": "gen_sqerTQVcGKp4swIMFZKjOQEK",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_5VcQ9O8xZSw3nHeYEuax9JFQ",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/gatehouse-in-the-pines.webp"
+      "light_variant": "unused/heroes/gatehouse-in-the-pines.webp"
     },
     {
       "path": "heroes/dark/home-planted-2026-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "Planted 2026 (wide, dark)",
-      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays. At night.",
-      "use": "Front page hero (docs/index.md, pineroot.net). 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it, under a teal sky with fine ink sun rays. At dusk.",
+      "use": "Front page hero (docs/index.md, pineroot.net). 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_rxrMwNUMVrPTLwr93RQzMrfz",
+        "vidlab_generation": "gen_cYCwM5Q9jdzRMS5U8AWC43cQ",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree, and nothing hangs from the pine tree."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree, and nothing hangs from the pine tree.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_rxrMwNUMVrPTLwr93RQzMrfz",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree, and nothing hangs from the pine tree."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/home-planted-2026-wide.webp"
@@ -1022,13 +1155,19 @@
       "height": 1195,
       "kind": "hero",
       "title": "Planted 2026 (dark)",
-      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays. At night.",
-      "use": "Front page hero (docs/index.md, pineroot.net). Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it, under a teal sky with fine ink sun rays. At dusk.",
+      "use": "Front page hero (docs/index.md, pineroot.net). Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_O10ethDSG1bqUxXtN1Ps3vit",
+        "vidlab_generation": "gen_EdyammmkcTVVaD4121gxuMpg",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_O10ethDSG1bqUxXtN1Ps3vit",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering. There is no lettering anywhere in the picture; the small flag carries only a green pine tree."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/home-planted-2026.webp"
@@ -1036,104 +1175,140 @@
     {
       "path": "heroes/dark/keys-kite-and-key-wide.webp",
       "width": 2000,
-      "height": 1055,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "Your keys (wide, dark)",
-      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key. At night.",
-      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key. At dusk.",
+      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_2Kba2lTKlbEmip3TDAY9W1kP",
+        "vidlab_generation": "gen_ED9Xk59vMddWicmCwg6UNRub",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_2Kba2lTKlbEmip3TDAY9W1kP",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/keys-kite-and-key-wide.webp"
     },
     {
-      "path": "heroes/dark/keys-kite-and-key.webp",
+      "path": "unused/heroes/dark/keys-kite-and-key.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "Your keys (dark)",
-      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key. At night.",
-      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key. At dusk.",
+      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_L6tcc55watGVkiAM23Xygmo2",
+        "vidlab_generation": "gen_VbBc5ykMQY5AM2PziIoGi7HW",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_L6tcc55watGVkiAM23Xygmo2",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/keys-kite-and-key.webp"
+      "light_variant": "unused/heroes/keys-kite-and-key.webp"
     },
     {
       "path": "heroes/dark/mail-post-rider-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "you@pineroot.net (wide, dark)",
-      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\". At night.",
-      "use": "Member mail (docs/future-legacy-services.md). 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\". At dusk.",
+      "use": "Member mail (docs/future-legacy-services.md). 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_Z3Xdlgh86XSBAWNOszM2zXK5",
+        "vidlab_generation": "gen_BryHuHkBrIIeCWMg8rhoxVzv",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_Z3Xdlgh86XSBAWNOszM2zXK5",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/mail-post-rider-wide.webp"
     },
     {
-      "path": "heroes/dark/mail-post-rider.webp",
+      "path": "unused/heroes/dark/mail-post-rider.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "you@pineroot.net (dark)",
-      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\". At night.",
-      "use": "Member mail (docs/future-legacy-services.md). Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\". At dusk.",
+      "use": "Member mail (docs/future-legacy-services.md). Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_GzseDHOHD7WpUm8qcA7KR6qR",
+        "vidlab_generation": "gen_V1D5XL0WTENV7H2MxCxYAjk9",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_GzseDHOHD7WpUm8qcA7KR6qR",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/mail-post-rider.webp"
+      "light_variant": "unused/heroes/mail-post-rider.webp"
     },
     {
       "path": "heroes/dark/network-signal-lanterns-wide.webp",
       "width": 2000,
-      "height": 1116,
+      "height": 1125,
       "kind": "hero-wide",
       "title": "Signal lanterns (wide, dark)",
-      "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water. At night.",
-      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 16:9. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water. At dusk.",
+      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_FmSxa17046XQckLlDvc6H1iX",
+        "vidlab_generation": "gen_9RcNQIcNFzVlOq1eiGTtZH2D",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_FmSxa17046XQckLlDvc6H1iX",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "heroes/network-signal-lanterns-wide.webp"
     },
     {
-      "path": "heroes/dark/network-signal-lanterns.webp",
+      "path": "unused/heroes/dark/network-signal-lanterns.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
       "title": "Signal lanterns (dark)",
-      "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water. At night.",
-      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water. At dusk.",
+      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_6EQXNg8pElSP4Q5zltEWxtm6",
+        "vidlab_generation": "gen_mCghfXHGJVxpZriM1W3AUUHP",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its evening dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a soft deep dusk just after sunset, not a black night: a dim but clearly readable scene in mid-dark slate-pine and teal watercolor washes (#2e3d36, #34504a, #4a7a70), every subject easy to see with gentle value contrast, like the light picture seen at twilight. Pine greens (#3d7a55 with light needle highlights #8bd4a4), warm amber gold (#e3b45a) only for lanterns, lit windows, fire, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The sky is a plain, even dusky teal wash with no stars, no moon, no sparkles and no dots of light anywhere. The paper is dark slate-pine watercolor paper (#2e3d36) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: stars, starry sky, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_6EQXNg8pElSP4Q5zltEWxtm6",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
-      "light_variant": "heroes/network-signal-lanterns.webp"
+      "light_variant": "unused/heroes/network-signal-lanterns.webp"
     },
     {
       "path": "heroes/fellowship-campfire-wide.webp",
@@ -1153,7 +1328,7 @@
       "dark_variant": "heroes/dark/fellowship-campfire-wide.webp"
     },
     {
-      "path": "heroes/fellowship-campfire.webp",
+      "path": "unused/heroes/fellowship-campfire.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1167,7 +1342,7 @@
         "prompt": "Dusk in a clearing under tall eastern white pines. Four friends in modern casual clothes (a wool coat, a flannel shirt, a hoodie, a knit cap) sit on logs around a small campfire, each with an open laptop on their knees, seen from a little distance, faces small and simple. A punched-tin colonial lantern hangs from a pine branch, its light painted as amber dots. A small home server box sits on a tree stump with a tiny pine tree sticker on it. Teal dusk sky, amber firelight washes, cozy fellowship mood."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/fellowship-campfire.webp"
+      "dark_variant": "unused/heroes/dark/fellowship-campfire.webp"
     },
     {
       "path": "heroes/fork-seedling-wide.webp",
@@ -1187,7 +1362,7 @@
       "dark_variant": "heroes/dark/fork-seedling-wide.webp"
     },
     {
-      "path": "heroes/fork-seedling.webp",
+      "path": "unused/heroes/fork-seedling.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1201,10 +1376,10 @@
         "prompt": "Close view at ground level: two hands gently press a small pine seedling into dark soil. Beside it lies a pine cone split open with winged pine seeds scattered on the moss. An open brass pocket watch lies on the moss, its hands at about ten minutes past twelve. Behind, slightly out of focus, a tall grown pine tree with its roots showing over a bank. Morning teal sky, amber light on the brass watch."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/fork-seedling.webp"
+      "dark_variant": "unused/heroes/dark/fork-seedling.webp"
     },
     {
-      "path": "heroes/gatehouse-in-the-pines-wide.webp",
+      "path": "unused/heroes/gatehouse-in-the-pines-wide.webp",
       "width": 2000,
       "height": 1125,
       "kind": "hero-wide",
@@ -1218,10 +1393,10 @@
         "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/gatehouse-in-the-pines-wide.webp"
+      "dark_variant": "unused/heroes/dark/gatehouse-in-the-pines-wide.webp"
     },
     {
-      "path": "heroes/gatehouse-in-the-pines.webp",
+      "path": "unused/heroes/gatehouse-in-the-pines.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1235,7 +1410,7 @@
         "prompt": "A sturdy log gatehouse on a fieldstone base at the edge of a deep pine forest, a wooden gate standing half open, a dirt path leading through it into tall pines. On a pole on the gatehouse roof flies a white flag bearing a green pine tree, like the Appeal to Heaven flag reference but with no lettering. A punched-tin lantern hangs by the gate. A small carved wooden sign beside the gate reads exactly \"Pineroot\". Teal sky, late afternoon amber light."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/gatehouse-in-the-pines.webp"
+      "dark_variant": "unused/heroes/dark/gatehouse-in-the-pines.webp"
     },
     {
       "path": "heroes/home-planted-2026-wide.webp",
@@ -1243,13 +1418,19 @@
       "height": 1125,
       "kind": "hero-wide",
       "title": "Planted 2026 (wide)",
-      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it, under a teal sky with fine ink sun rays.",
       "use": "Front page hero (docs/index.md, pineroot.net). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_RcnYZMEFmRXcXakh7C6B1QWc",
+        "vidlab_generation": "gen_23J4t3SES8uEDyyLg897HoaJ",
         "cost_usd": 0.04,
-        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+        "prompt": "Edit this exact illustration: remove the amber gold five-pointed star in the teal sky. Where each star was, continue the surrounding sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_RcnYZMEFmRXcXakh7C6B1QWc",
+          "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+        }
       },
       "mode": "light",
       "dark_variant": "heroes/dark/home-planted-2026-wide.webp"
@@ -1260,13 +1441,18 @@
       "height": 1195,
       "kind": "hero",
       "title": "Planted 2026",
-      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it, under a teal sky with fine ink sun rays.",
       "use": "Front page hero (docs/index.md, pineroot.net). 4:3 like the promo paintings.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_2ManbTp2ONdsTTjgm0wdK2gg",
+        "vidlab_generation": "gen_HftIAK63Esoj460EwSF94OV0",
         "cost_usd": 0.04,
-        "prompt": null
+        "prompt": "Edit this exact illustration: remove the amber gold five-pointed star in the teal sky. Where each star was, continue the surrounding sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_2ManbTp2ONdsTTjgm0wdK2gg"
+        }
       },
       "mode": "light",
       "dark_variant": "heroes/dark/home-planted-2026.webp"
@@ -1289,7 +1475,7 @@
       "dark_variant": "heroes/dark/keys-kite-and-key-wide.webp"
     },
     {
-      "path": "heroes/keys-kite-and-key.webp",
+      "path": "unused/heroes/keys-kite-and-key.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1303,7 +1489,7 @@
         "prompt": "An old wrought-iron skeleton key in the foreground, large, its bow (handle) shaped like a tiered pine tree and its bit (teeth) shaped like spreading roots. The key hangs from a kite string that rises diagonally up into a pale teal sky where a diamond-shaped kite flies, the kite painted with a small green pine tree. Far away a tiny ink zig-zag of lightning from a soft cloud, a gentle nod to Benjamin Franklin's kite and key experiment. Rolling hills with pines below."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/keys-kite-and-key.webp"
+      "dark_variant": "unused/heroes/dark/keys-kite-and-key.webp"
     },
     {
       "path": "heroes/mail-post-rider-wide.webp",
@@ -1323,7 +1509,7 @@
       "dark_variant": "heroes/dark/mail-post-rider-wide.webp"
     },
     {
-      "path": "heroes/mail-post-rider.webp",
+      "path": "unused/heroes/mail-post-rider.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1337,7 +1523,7 @@
         "prompt": "A colonial post rider on a brown horse trotting along a dirt road through a pine forest, tricorn hat, leather saddlebag with a small pine tree emblem. In the large foreground, a folded letter in cream paper lying on a mossy stone, sealed with an amber gold wax seal stamped with a pine tree, addressed in elegant copperplate handwriting with exactly the text \"you@pineroot.net\" and nothing else written. Teal sky."
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/mail-post-rider.webp"
+      "dark_variant": "unused/heroes/dark/mail-post-rider.webp"
     },
     {
       "path": "heroes/network-signal-lanterns-wide.webp",
@@ -1349,15 +1535,21 @@
       "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 16:9 panorama extended from the 4:3 hero, for page-top banners.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_QlEhIkV4DycXKea0jyZhllP2",
+        "vidlab_generation": "gen_xARH8aw4PEA7eiICXw2AlX1d",
         "cost_usd": 0.04,
-        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+        "prompt": "Edit this exact illustration: remove every small amber star dotted in the teal sky. Where each star was, continue the surrounding even teal sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_QlEhIkV4DycXKea0jyZhllP2",
+          "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+        }
       },
       "mode": "light",
       "dark_variant": "heroes/dark/network-signal-lanterns-wide.webp"
     },
     {
-      "path": "heroes/network-signal-lanterns.webp",
+      "path": "unused/heroes/network-signal-lanterns.webp",
       "width": 1600,
       "height": 1195,
       "kind": "hero",
@@ -1366,15 +1558,21 @@
       "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 4:3 like the promo paintings.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_TVNy2U1ihTjULqud9IOX1j5l",
+        "vidlab_generation": "gen_6JL7zp7N26HsoGv1UO70NFoT",
         "cost_usd": 0.04,
-        "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+        "prompt": "Edit this exact illustration: remove every small amber star dotted in the teal sky. Where each star was, continue the surrounding even teal sky wash so no trace, outline or gap is left. Change nothing else: keep the composition, every other subject, their positions, sizes and colours, the deckled paper edge, the plain white background outside it and any lettering and its wording exactly the same. Same hand-painted watercolor and ink style. Do not add stars, sparkles, dots of light, a moon or any new element. AVOID: purple, violet, navy, red, glow, new lettering.",
+        "made": "2026-12-09: stars painted out of the previous image (Pineroot art has no stars)",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_TVNy2U1ihTjULqud9IOX1j5l",
+          "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+        }
       },
       "mode": "light",
-      "dark_variant": "heroes/dark/network-signal-lanterns.webp"
+      "dark_variant": "unused/heroes/dark/network-signal-lanterns.webp"
     },
     {
-      "path": "icons/application-discovery.webp",
+      "path": "unused/icons/application-discovery.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1388,10 +1586,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/application-discovery.webp"
+      "dark_variant": "unused/icons/dark/application-discovery.webp"
     },
     {
-      "path": "icons/authorization.webp",
+      "path": "unused/icons/authorization.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1405,10 +1603,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/authorization.webp"
+      "dark_variant": "unused/icons/dark/authorization.webp"
     },
     {
-      "path": "icons/charter.webp",
+      "path": "unused/icons/charter.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1422,10 +1620,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/charter.webp"
+      "dark_variant": "unused/icons/dark/charter.webp"
     },
     {
-      "path": "icons/communications.webp",
+      "path": "unused/icons/communications.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1439,10 +1637,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/communications.webp"
+      "dark_variant": "unused/icons/dark/communications.webp"
     },
     {
-      "path": "icons/dark/application-discovery.webp",
+      "path": "unused/icons/dark/application-discovery.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1450,10 +1648,10 @@
       "alt": "A brass spyglass.",
       "use": "The applicationDiscovery capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/application-discovery.webp"
+      "light_variant": "unused/icons/application-discovery.webp"
     },
     {
-      "path": "icons/dark/authorization.webp",
+      "path": "unused/icons/dark/authorization.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1461,10 +1659,10 @@
       "alt": "A signet ring and a pine wax seal.",
       "use": "The authorization capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/authorization.webp"
+      "light_variant": "unused/icons/authorization.webp"
     },
     {
-      "path": "icons/dark/charter.webp",
+      "path": "unused/icons/dark/charter.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1472,10 +1670,10 @@
       "alt": "A rolled scroll with a seal.",
       "use": "Site icon: charter. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/charter.webp"
+      "light_variant": "unused/icons/charter.webp"
     },
     {
-      "path": "icons/dark/communications.webp",
+      "path": "unused/icons/dark/communications.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1483,10 +1681,10 @@
       "alt": "A green letter with an amber pine seal.",
       "use": "The communications capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/communications.webp"
+      "light_variant": "unused/icons/communications.webp"
     },
     {
-      "path": "icons/dark/docs.webp",
+      "path": "unused/icons/dark/docs.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1494,10 +1692,10 @@
       "alt": "A closed bound book.",
       "use": "Site icon: docs. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/docs.webp"
+      "light_variant": "unused/icons/docs.webp"
     },
     {
-      "path": "icons/dark/event.webp",
+      "path": "unused/icons/dark/event.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1505,10 +1703,10 @@
       "alt": "A brass hand bell.",
       "use": "The event capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/event.webp"
+      "light_variant": "unused/icons/event.webp"
     },
     {
-      "path": "icons/dark/federation.webp",
+      "path": "unused/icons/dark/federation.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1516,10 +1714,10 @@
       "alt": "Three linked rings.",
       "use": "The federation capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/federation.webp"
+      "light_variant": "unused/icons/federation.webp"
     },
     {
-      "path": "icons/dark/git.webp",
+      "path": "unused/icons/dark/git.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1527,10 +1725,10 @@
       "alt": "A pine twig branching in two.",
       "use": "Site icon: git. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/git.webp"
+      "light_variant": "unused/icons/git.webp"
     },
     {
-      "path": "icons/dark/home.webp",
+      "path": "unused/icons/dark/home.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1538,10 +1736,10 @@
       "alt": "A log cabin among pines.",
       "use": "Site icon: home. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/home.webp"
+      "light_variant": "unused/icons/home.webp"
     },
     {
-      "path": "icons/dark/identity.webp",
+      "path": "unused/icons/dark/identity.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1549,10 +1747,10 @@
       "alt": "An iron key with a pine-tree bow.",
       "use": "The identity capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/identity.webp"
+      "light_variant": "unused/icons/identity.webp"
     },
     {
-      "path": "icons/dark/install.webp",
+      "path": "unused/icons/dark/install.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1560,10 +1758,10 @@
       "alt": "A pine cone dropping seeds into a hand.",
       "use": "Site icon: install. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/install.webp"
+      "light_variant": "unused/icons/install.webp"
     },
     {
-      "path": "icons/dark/invite.webp",
+      "path": "unused/icons/dark/invite.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1571,10 +1769,10 @@
       "alt": "A calling card tied with a ribbon.",
       "use": "Site icon: invite. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/invite.webp"
+      "light_variant": "unused/icons/invite.webp"
     },
     {
-      "path": "icons/dark/mail.webp",
+      "path": "unused/icons/dark/mail.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1582,10 +1780,10 @@
       "alt": "An envelope with an @ wax seal.",
       "use": "Site icon: mail. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/mail.webp"
+      "light_variant": "unused/icons/mail.webp"
     },
     {
-      "path": "icons/dark/node.webp",
+      "path": "unused/icons/dark/node.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1593,10 +1791,10 @@
       "alt": "A lantern on a post.",
       "use": "Site icon: node. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/node.webp"
+      "light_variant": "unused/icons/node.webp"
     },
     {
-      "path": "icons/dark/publishing.webp",
+      "path": "unused/icons/dark/publishing.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1604,10 +1802,10 @@
       "alt": "A hand printing press and a broadside.",
       "use": "The publishing capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/publishing.webp"
+      "light_variant": "unused/icons/publishing.webp"
     },
     {
-      "path": "icons/dark/recovery.webp",
+      "path": "unused/icons/dark/recovery.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1615,10 +1813,10 @@
       "alt": "Three hands each holding a key piece.",
       "use": "Site icon: recovery. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/recovery.webp"
+      "light_variant": "unused/icons/recovery.webp"
     },
     {
-      "path": "icons/dark/security.webp",
+      "path": "unused/icons/dark/security.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1626,10 +1824,10 @@
       "alt": "A padlock with a pine.",
       "use": "Site icon: security. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/security.webp"
+      "light_variant": "unused/icons/security.webp"
     },
     {
-      "path": "icons/dark/storage.webp",
+      "path": "unused/icons/dark/storage.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1637,10 +1835,10 @@
       "alt": "An iron-banded chest.",
       "use": "The storage capability in specs/capabilities-v0.json. 256 px, transparent. Dark mode: the dark outline is recoloured cream #ece5d5 with ImageMagick.",
       "mode": "dark",
-      "light_variant": "icons/storage.webp"
+      "light_variant": "unused/icons/storage.webp"
     },
     {
-      "path": "icons/docs.webp",
+      "path": "unused/icons/docs.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1654,10 +1852,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/docs.webp"
+      "dark_variant": "unused/icons/dark/docs.webp"
     },
     {
-      "path": "icons/event.webp",
+      "path": "unused/icons/event.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1671,10 +1869,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/event.webp"
+      "dark_variant": "unused/icons/dark/event.webp"
     },
     {
-      "path": "icons/federation.webp",
+      "path": "unused/icons/federation.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1688,10 +1886,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/federation.webp"
+      "dark_variant": "unused/icons/dark/federation.webp"
     },
     {
-      "path": "icons/git.webp",
+      "path": "unused/icons/git.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1705,10 +1903,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/git.webp"
+      "dark_variant": "unused/icons/dark/git.webp"
     },
     {
-      "path": "icons/home.webp",
+      "path": "unused/icons/home.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1722,10 +1920,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/home.webp"
+      "dark_variant": "unused/icons/dark/home.webp"
     },
     {
-      "path": "icons/identity.webp",
+      "path": "unused/icons/identity.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1739,10 +1937,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/identity.webp"
+      "dark_variant": "unused/icons/dark/identity.webp"
     },
     {
-      "path": "icons/install.webp",
+      "path": "unused/icons/install.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1756,10 +1954,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/install.webp"
+      "dark_variant": "unused/icons/dark/install.webp"
     },
     {
-      "path": "icons/invite.webp",
+      "path": "unused/icons/invite.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1773,10 +1971,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/invite.webp"
+      "dark_variant": "unused/icons/dark/invite.webp"
     },
     {
-      "path": "icons/mail.webp",
+      "path": "unused/icons/mail.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1790,10 +1988,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/mail.webp"
+      "dark_variant": "unused/icons/dark/mail.webp"
     },
     {
-      "path": "icons/node.webp",
+      "path": "unused/icons/node.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1807,10 +2005,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/node.webp"
+      "dark_variant": "unused/icons/dark/node.webp"
     },
     {
-      "path": "icons/publishing.webp",
+      "path": "unused/icons/publishing.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1824,10 +2022,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/publishing.webp"
+      "dark_variant": "unused/icons/dark/publishing.webp"
     },
     {
-      "path": "icons/recovery.webp",
+      "path": "unused/icons/recovery.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1841,10 +2039,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/recovery.webp"
+      "dark_variant": "unused/icons/dark/recovery.webp"
     },
     {
-      "path": "icons/security.webp",
+      "path": "unused/icons/security.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1858,10 +2056,10 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/security.webp"
+      "dark_variant": "unused/icons/dark/security.webp"
     },
     {
-      "path": "icons/storage.webp",
+      "path": "unused/icons/storage.webp",
       "width": 256,
       "height": 256,
       "kind": "icon",
@@ -1875,7 +2073,7 @@
         "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
       },
       "mode": "light",
-      "dark_variant": "icons/dark/storage.webp"
+      "dark_variant": "unused/icons/dark/storage.webp"
     },
     {
       "path": "spots/dark/pillar-charter.webp",
@@ -1883,13 +2081,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Pillar 1: civic charter and right to fork (dark)",
-      "alt": "A rolled charter tied with green ribbon, a forked pine twig under the ribbon and an amber wax seal. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A rolled charter tied with green ribbon, a forked pine twig under the ribbon and an amber wax seal. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_veVub12FwBAlAM6YaHRzqd8Z",
+        "vidlab_generation": "gen_VjlSx6ZDnFrXnvRPK1DR9Qdc",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_veVub12FwBAlAM6YaHRzqd8Z",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/pillar-charter.webp"
@@ -1900,13 +2104,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Pillar 4: founder-independence (dark)",
-      "alt": "An open pine cone with winged seeds drifting away on the wind. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "An open pine cone with winged seeds drifting away on the wind. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_nsVOHCEIsejtCSAIIOdVHqpt",
+        "vidlab_generation": "gen_wNJVCIg3ob67KbUBgLOBq28e",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_nsVOHCEIsejtCSAIIOdVHqpt",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/pillar-independence.webp"
@@ -1917,13 +2127,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Pillar 3: infrastructure and data sovereignty (dark)",
-      "alt": "A birdhouse on a pine trunk holding a tiny server, its cable running into the roots, an open ledger at the foot of the tree. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A birdhouse on a pine trunk holding a tiny server, its cable running into the roots, an open ledger at the foot of the tree. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_Sp2qheHwPlSDd4c5X9RmRU0W",
+        "vidlab_generation": "gen_L5vyBt7KuvM56whoIUPNdU4K",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_Sp2qheHwPlSDd4c5X9RmRU0W",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/pillar-infrastructure.webp"
@@ -1934,13 +2150,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Pillar 2: cryptographic sovereignty (dark)",
-      "alt": "A pine-bow key on a closed laptop and a second key split into three puzzle pieces, two fitted together (2-of-3 friend recovery). At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A pine-bow key on a closed laptop and a second key split into three puzzle pieces, two fitted together (2-of-3 friend recovery). At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_9vCNlHy8810OLvJwCOGGWTbf",
+        "vidlab_generation": "gen_jdYZVm5H6AghvCXNQpr6hv8Y",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_9vCNlHy8810OLvJwCOGGWTbf",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/pillar-keys.webp"
@@ -1951,13 +2173,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Pillar 5: network sovereignty (dark)",
-      "alt": "Two punched-tin lanterns on posts joined by a dashed line through a low hedge. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Two punched-tin lanterns on posts joined by a dashed line through a low hedge. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_H0Djj0XwoMLSEud3gPHw7UFz",
+        "vidlab_generation": "gen_NM05gt7uUG80MHjr9mPdzliP",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_H0Djj0XwoMLSEud3gPHw7UFz",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/pillar-network.webp"
@@ -1968,13 +2196,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Rule 2: identity separated from membership (dark)",
-      "alt": "Four separate things on a wooden tray: a key, a pine token, a paper tag and a lantern. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "Four separate things on a wooden tray: a key, a pine token, a paper tag and a lantern. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_L55KIGLSxOkVYpf1aaN1e0OR",
+        "vidlab_generation": "gen_piyY7sZSMVjHtlZgDF9VgKph",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_L55KIGLSxOkVYpf1aaN1e0OR",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/rule-identity.webp"
@@ -1985,13 +2219,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Rule 3: small foundation, member-built world (dark)",
-      "alt": "A fieldstone carved with a pine, with a birdhouse, a small workbench and a toolbox built around it. At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A fieldstone carved with a pine, with a birdhouse, a small workbench and a toolbox built around it. At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_y5DX5iTM5Py3FdJ5YYvIUjUe",
+        "vidlab_generation": "gen_7BKqatRxlhTLtjNrlyy0HyIr",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_y5DX5iTM5Py3FdJ5YYvIUjUe",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/rule-member-built.webp"
@@ -2002,13 +2242,19 @@
       "height": 640,
       "kind": "spot",
       "title": "Rule 1: one society, two ways to participate (dark)",
-      "alt": "A fork in a forest path with a signpost reading \"Members\" and \"Builders\". At night.",
-      "use": "640 px spot illustration for dark mode. Night-time dark-mode twin of the light image: same composition on pine-black paper, cream line work, amber light. Transparent outside the deckled paper edge.",
+      "alt": "A fork in a forest path with a signpost reading \"Members\" and \"Builders\". At dusk.",
+      "use": "640 px spot illustration for dark mode. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
-        "vidlab_generation": "gen_RwCoZM1jiwtD1khnpvtpgI6q",
+        "vidlab_generation": "gen_zJ1FWUau9I4pmiqagqYoiKoH",
         "cost_usd": 0.04,
-        "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        "prompt": "Repaint this exact illustration as its dark-mode twin, for a website's dark theme. Keep the composition, every subject, their positions, sizes and colours, and any lettering and its wording exactly the same. The subject floats on bare paper exactly as in the original: the cream paper becomes dark slate-pine watercolor paper (#2e3d36) with a faint watercolor texture and the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Do not paint a sky, a coloured panel, a rectangle, a wall or any background behind the subject: the paper around it stays bare dark paper. The subject keeps its own colours, only slightly deeper, and stays clearly readable; pale cream (#ece5d5) for line work and lettering that would otherwise vanish on the dark, warm amber gold (#e3b45a) for lanterns, fire, wax seals, brass and keys. No stars, no moon, no sparkles and no dots of light anywhere. Same hand-painted watercolor and ink style. AVOID: stars, sky, background panel, moon, purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering.",
+        "made": "2026-12-09: lighter dusk dark twin on slate-pine paper #2d3a33, no stars, made from the light image",
+        "previous": {
+          "engine": "VidLab nano-banana-pro",
+          "vidlab_generation": "gen_RwCoZM1jiwtD1khnpvtpgI6q",
+          "prompt": "Repaint this exact illustration as its night-time dark-mode twin. Keep the composition, every subject, their positions and sizes, and any lettering and its wording exactly the same. It is now a calm clear night: deep pine-black and dark teal watercolor washes (#141c18, #1f3a33, #2b5a52), pine greens (#265c3b with light needle highlights #8bd4a4), warm amber gold (#e3b45a) for lanterns, stars, wax seals, brass and keys, and pale cream (#ece5d5) for highlights and for line work and lettering that would otherwise vanish on the dark. The paper is very dark pine-black watercolor paper (#141c18) with the same soft uneven deckled edge, and outside the deckled edge the background is flat pure black. Same hand-painted watercolor and ink style. AVOID: purple, violet, lavender, indigo, navy blue, red, neon, glow, lens flare, new lettering."
+        }
       },
       "mode": "dark",
       "light_variant": "spots/rule-two-ways.webp"
@@ -2150,7 +2396,7 @@
       "dark_variant": "spots/dark/rule-two-ways.webp"
     },
     {
-      "path": "wikipedia/appeal-to-heaven-flag-engraving.webp",
+      "path": "unused/wikipedia/appeal-to-heaven-flag-engraving.webp",
       "width": 221,
       "height": 189,
       "kind": "reference",
@@ -2166,7 +2412,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/appeal-to-heaven-flag.webp",
+      "path": "unused/wikipedia/appeal-to-heaven-flag.webp",
       "width": 1280,
       "height": 854,
       "kind": "reference",
@@ -2182,7 +2428,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/benjamin-franklin-portrait-duplessis.webp",
+      "path": "unused/wikipedia/benjamin-franklin-portrait-duplessis.webp",
       "width": 1625,
       "height": 2000,
       "kind": "reference",
@@ -2198,7 +2444,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/declaration-of-independence.webp",
+      "path": "unused/wikipedia/declaration-of-independence.webp",
       "width": 1685,
       "height": 2000,
       "kind": "reference",
@@ -2214,7 +2460,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/locke-civil-government-boston-1773.webp",
+      "path": "unused/wikipedia/locke-civil-government-boston-1773.webp",
       "width": 250,
       "height": 405,
       "kind": "reference",
@@ -2230,7 +2476,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/maine-ensign.webp",
+      "path": "unused/wikipedia/maine-ensign.webp",
       "width": 1200,
       "height": 800,
       "kind": "reference",
@@ -2246,7 +2492,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/maine-flag-1901-1909.webp",
+      "path": "unused/wikipedia/maine-flag-1901-1909.webp",
       "width": 1200,
       "height": 807,
       "kind": "reference",
@@ -2262,7 +2508,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/maine-state-flag.webp",
+      "path": "unused/wikipedia/maine-state-flag.webp",
       "width": 1200,
       "height": 946,
       "kind": "reference",
@@ -2278,7 +2524,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/massachusetts-flag-1908-1971.webp",
+      "path": "unused/wikipedia/massachusetts-flag-1908-1971.webp",
       "width": 1200,
       "height": 720,
       "kind": "reference",
@@ -2294,7 +2540,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/massachusetts-naval-ensign.webp",
+      "path": "unused/wikipedia/massachusetts-naval-ensign.webp",
       "width": 960,
       "height": 576,
       "kind": "reference",
@@ -2310,7 +2556,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/pine-tree-flag-illustration-1898.webp",
+      "path": "unused/wikipedia/pine-tree-flag-illustration-1898.webp",
       "width": 250,
       "height": 341,
       "kind": "reference",
@@ -2326,7 +2572,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/thomas-jefferson-portrait-mather-brown.webp",
+      "path": "unused/wikipedia/thomas-jefferson-portrait-mather-brown.webp",
       "width": 1566,
       "height": 2000,
       "kind": "reference",
@@ -2342,7 +2588,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/thomas-paine-portrait.webp",
+      "path": "unused/wikipedia/thomas-paine-portrait.webp",
       "width": 1485,
       "height": 2000,
       "kind": "reference",
@@ -2358,7 +2604,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/us-flags-history-1885.webp",
+      "path": "unused/wikipedia/us-flags-history-1885.webp",
       "width": 921,
       "height": 757,
       "kind": "reference",
@@ -2374,7 +2620,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/vermont-flag.webp",
+      "path": "unused/wikipedia/vermont-flag.webp",
       "width": 1200,
       "height": 720,
       "kind": "reference",
@@ -2390,7 +2636,7 @@
       "mode": "reference"
     },
     {
-      "path": "wikipedia/washington-cruisers-flag-stamp-1968.webp",
+      "path": "unused/wikipedia/washington-cruisers-flag-stamp-1968.webp",
       "width": 1278,
       "height": 805,
       "kind": "reference",
