@@ -1,6 +1,11 @@
 # Declarative adoption of existing GitHub repository and Cloudflare zone objects.
 
 import {
+  to = github_organization_settings.org
+  id = "366732745"
+}
+
+import {
   to = github_repository.monorepo
   id = "digital-commonwealth"
 }
