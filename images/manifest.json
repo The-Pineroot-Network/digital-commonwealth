@@ -344,6 +344,23 @@
       "dark_variant": "brand/seal-dark.webp"
     },
     {
+      "path": "brand/seal.png",
+      "width": 1200,
+      "height": 1200,
+      "kind": "seal",
+      "title": "The Pineroot seal",
+      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+      "use": "PNG copy of seal.webp for GitHub (organization avatar, README) and other places that need PNG. Transparent outside the ring.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+        "cost_usd": 0.04,
+        "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+        "converted_from": "brand/seal.webp"
+      },
+      "mode": "light"
+    },
+    {
       "path": "brand/wordmark-dark.webp",
       "width": 1600,
       "height": 609,
