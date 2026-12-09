@@ -12,7 +12,6 @@ All come from Wikimedia Commons and were converted to WebP (at most 2000 px on t
 
 | File | Original | Author | Licence |
 |---|---|---|---|
-| `appeal-to-heaven-flag-book.webp` | `An-Appeal-to-Heavan-Flag-Book.png` | Unknown | Not found on Commons under this name |
 | `appeal-to-heaven-flag-engraving.webp` | [Appealtoheaven.png](https://commons.wikimedia.org/wiki/File:Appealtoheaven.png) | E. Benjamin Andrews | Public domain |
 | `appeal-to-heaven-flag.webp` | [An_Appeal_to_Heaven_Flag.svg](https://commons.wikimedia.org/wiki/File:An_Appeal_to_Heaven_Flag.svg) | Joseph Reed (design) | Public domain |
 | `benjamin-franklin-portrait-duplessis.webp` | [Joseph Siffrein Duplessis, Benjamin Franklin](https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg) | Joseph-Siffred Duplessis | Public domain |
@@ -30,6 +29,6 @@ All come from Wikimedia Commons and were converted to WebP (at most 2000 px on t
 | `vermont-flag.webp` | [Flag_of_Vermont.svg](https://commons.wikimedia.org/wiki/File:Flag_of_Vermont.svg) | Simtropolitan after Denelson83 | Public domain |
 | `washington-cruisers-flag-stamp-1968.webp` | [Washington's Cruisers Flag stamp, 1968](https://commons.wikimedia.org/wiki/File:Washington%27s_Cruisers_Flag_-_Historic_Flag_Series_-_6c_1968_issue_U.S._stamp.jpg) | Bureau of Engraving and Printing | Public domain |
 
-The two CC BY-SA 4.0 flags may be shared and changed, as long as you credit the author and share changes under the same licence.
+The generated images, like the rest of this repository, are under the MIT licence in [LICENSE](../LICENSE). The public-domain seed images carry no restrictions. The two CC BY-SA 4.0 flags keep their own licence: you may share and change them as long as you credit the author and share changes under the same licence.
 
 **Deep roots. Your keys.**
