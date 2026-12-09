@@ -1,8 +1,29 @@
+resource "github_organization_settings" "org" {
+  billing_email                                                = var.github_org_billing_email
+  name                                                         = "The Pineroot Network"
+  description                                                  = "An invite-only P2P digital commonwealth for hackers, builders and self-hosters (Planted 2026)."
+  blog                                                         = var.pages_site_url
+  default_repository_permission                                = "read"
+  has_organization_projects                                    = false
+  has_repository_projects                                      = false
+  members_can_create_repositories                              = true
+  members_can_create_public_repositories                       = true
+  members_can_create_private_repositories                      = true
+  members_can_create_pages                                     = true
+  members_can_create_public_pages                              = true
+  members_can_fork_private_repositories                        = false
+  web_commit_signoff_required                                  = false
+  dependabot_alerts_enabled_for_new_repositories               = true
+  dependabot_security_updates_enabled_for_new_repositories     = true
+  dependency_graph_enabled_for_new_repositories                = true
+  secret_scanning_enabled_for_new_repositories                 = false
+  secret_scanning_push_protection_enabled_for_new_repositories = false
+}
+
 resource "github_repository" "monorepo" {
-  name        = var.github_repository_name
-  description = "The Pineroot Network (pineroot.net, Planted 2026): An invite-only P2P digital commonwealth for hackers, builders and self-hosters."
-  # Keep homepage_url unset while GitHub Pages runs on the .github.io staging address.
-  homepage_url = null
+  name         = var.github_repository_name
+  description  = "The Pineroot Network (pineroot.net, Planted 2026): An invite-only P2P digital commonwealth for hackers, builders and self-hosters."
+  homepage_url = var.pages_site_url
   visibility   = "public"
 
   has_issues      = true
