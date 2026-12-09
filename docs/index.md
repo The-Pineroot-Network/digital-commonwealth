@@ -1,10 +1,5 @@
 # <picture><source media="(prefers-color-scheme: dark)" srcset="images/brand/wordmark-dark.webp"><img src="images/brand/wordmark.webp" alt="The Pineroot Network" width="420"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/heroes/dark/home-planted-2026-wide.webp">
-  <img src="images/heroes/home-planted-2026-wide.webp" alt="A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays." width="100%">
-</picture>
-
 **`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
 
 **Root access to your own identity.** A free network for free people.
