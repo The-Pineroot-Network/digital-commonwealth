@@ -1,11 +1,33 @@
 #!/usr/bin/env python3
-"""Build static HTML5 pages from Markdown files using only the Python 3 standard library."""
+"""Build The Pineroot Network static HTML5 documentation site using Python 3 stdlib."""
 
 import argparse
+import hashlib
 import html
 import re
+import shutil
 import sys
 from pathlib import Path
+from urllib.parse import unquote
+
+SITE_SOURCE = "https://github.com/The-Pineroot-Network/digital-commonwealth"
+SITE_ORG_URL = "https://github.com/The-Pineroot-Network"
+SITE_URL = "https://pineroot.net/"
+SITE_NAME = "The Pineroot Network"
+
+SITE_PAGES: list[tuple[str, str]] = [
+    ("index", "Home"),
+    ("foundation", "Charter"),
+    ("architecture", "Architecture"),
+    ("specifications", "Specifications"),
+    ("security-and-drills", "Security"),
+    ("future-legacy-services", "Gatehouse"),
+    ("README", "Roadmap"),
+]
+
+SITE_MENU: list[str] = [stem for stem, _ in SITE_PAGES if stem != "index"]
+
+STATIC_ASSET_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".css"}
 
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 ATX_HEADING_RE = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
@@ -15,6 +37,9 @@ UL_ITEM_RE = re.compile(r"^ {0,3}[-*+] +(.*)$")
 OL_ITEM_RE = re.compile(r"^ {0,3}\d+[.)] +(.*)$")
 TABLE_SEP_RE = re.compile(r"^ {0,3}\|?(?:\s*:?-{1,}:?\s*\|)+\s*:?-{1,}:?\s*\|?\s*$")
 SINGLE_COL_TABLE_SEP_RE = re.compile(r"^ {0,3}\|\s*:?-{1,}:?\s*\|\s*$")
+EXTERNAL_SCHEME_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+SIBLING_MD_RE = re.compile(r"^(?:\./)?([^/#]+)\.md$")
+TAG_RE = re.compile(r"<[^>]+>")
 
 
 def _strip_html_comments_outside_fences(markdown: str) -> str:
@@ -207,7 +232,111 @@ def _find_closing_delim(text: str, start: int, delim: str) -> int:
     return -1
 
 
-def render_inline(text: str) -> str:
+def _strip_heading_markdown(text: str) -> str:
+    """Reduce inline Markdown links, images, code ticks and emphasis markers to plain heading text."""
+    out = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n and not text[i + 1].isalnum():
+            out.append(text[i + 1])
+            i += 2
+            continue
+        if ch == "`":
+            ticks = 0
+            while i + ticks < n and text[i + ticks] == "`":
+                ticks += 1
+            close = text.find("`" * ticks, i + ticks)
+            if close != -1:
+                out.append(text[i + ticks : close])
+                i = close + ticks
+                continue
+            out.append("`" * ticks)
+            i += ticks
+            continue
+        if ch == "!" and i + 1 < n and text[i + 1] == "[":
+            close_br = _find_matching_bracket(text, i + 1, "[", "]")
+            if close_br != -1:
+                parsed = _parse_link_dest(text, close_br + 1)
+                if parsed is not None:
+                    out.append(_strip_heading_markdown(text[i + 2 : close_br]))
+                    i = parsed[2] + 1
+                    continue
+        if ch == "[":
+            close_br = _find_matching_bracket(text, i, "[", "]")
+            if close_br != -1:
+                parsed = _parse_link_dest(text, close_br + 1)
+                if parsed is not None:
+                    out.append(_strip_heading_markdown(text[i + 1 : close_br]))
+                    i = parsed[2] + 1
+                    continue
+        if text.startswith("**", i) and i + 2 < n and not text[i + 2].isspace():
+            close = _find_closing_delim(text, i + 2, "**")
+            if close != -1:
+                out.append(_strip_heading_markdown(text[i + 2 : close]))
+                i = close + 2
+                continue
+        if ch == "*" and not text.startswith("**", i) and i + 1 < n and not text[i + 1].isspace():
+            close = _find_closing_delim(text, i + 1, "*")
+            if close != -1:
+                out.append(_strip_heading_markdown(text[i + 1 : close]))
+                i = close + 1
+                continue
+        out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def github_slug(raw_heading: str) -> str:
+    """Compute GitHub-compatible anchor slug for a raw Markdown heading."""
+    plain = _strip_heading_markdown(raw_heading).strip().lower()
+    cleaned = re.sub(r"[^a-z0-9_ -]", "", plain)
+    return cleaned.replace(" ", "-")
+
+
+def _extract_links_in_text(text: str) -> list[str]:
+    """Extract raw link/image targets from inline Markdown outside code spans."""
+    links: list[str] = []
+    i = 0
+    n = len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            i += 2
+            continue
+        if ch == "`":
+            ticks = 0
+            while i + ticks < n and text[i + ticks] == "`":
+                ticks += 1
+            close = text.find("`" * ticks, i + ticks)
+            if close != -1:
+                i = close + ticks
+                continue
+            i += ticks
+            continue
+        if ch == "!" and i + 1 < n and text[i + 1] == "[":
+            close_br = _find_matching_bracket(text, i + 1, "[", "]")
+            if close_br != -1:
+                parsed = _parse_link_dest(text, close_br + 1)
+                if parsed is not None:
+                    links.append(parsed[0])
+                    i = parsed[2] + 1
+                    continue
+        if ch == "[":
+            close_br = _find_matching_bracket(text, i, "[", "]")
+            if close_br != -1:
+                parsed = _parse_link_dest(text, close_br + 1)
+                if parsed is not None:
+                    links.extend(_extract_links_in_text(text[i + 1 : close_br]))
+                    links.append(parsed[0])
+                    i = parsed[2] + 1
+                    continue
+        i += 1
+    return links
+
+
+def render_inline(text: str, url_rewriter=None) -> str:
     """Render inline Markdown (code spans, images, links, bold, italic) to safe HTML5."""
     out = []
     i = 0
@@ -242,6 +371,8 @@ def render_inline(text: str) -> str:
                 parsed = _parse_link_dest(text, close_br + 1)
                 if parsed is not None:
                     src, title, end_p = parsed
+                    if url_rewriter is not None:
+                        src = url_rewriter(src, is_image=True)
                     alt = text[i + 2 : close_br]
                     title_attr = f' title="{html.escape(title, quote=True)}"' if title else ""
                     out.append(
@@ -256,7 +387,9 @@ def render_inline(text: str) -> str:
                 parsed = _parse_link_dest(text, close_br + 1)
                 if parsed is not None:
                     href, title, end_p = parsed
-                    label_html = render_inline(text[i + 1 : close_br])
+                    if url_rewriter is not None:
+                        href = url_rewriter(href, is_image=False)
+                    label_html = render_inline(text[i + 1 : close_br], url_rewriter=url_rewriter)
                     title_attr = f' title="{html.escape(title, quote=True)}"' if title else ""
                     out.append(f'<a href="{html.escape(href, quote=True)}"{title_attr}>{label_html}</a>')
                     i = end_p + 1
@@ -265,14 +398,14 @@ def render_inline(text: str) -> str:
         if text.startswith("**", i) and i + 2 < n and not text[i + 2].isspace():
             close = _find_closing_delim(text, i + 2, "**")
             if close != -1:
-                out.append(f"<strong>{render_inline(text[i + 2 : close])}</strong>")
+                out.append(f"<strong>{render_inline(text[i + 2 : close], url_rewriter=url_rewriter)}</strong>")
                 i = close + 2
                 continue
 
         if ch == "*" and not text.startswith("**", i) and i + 1 < n and not text[i + 1].isspace():
             close = _find_closing_delim(text, i + 1, "*")
             if close != -1:
-                out.append(f"<em>{render_inline(text[i + 1 : close])}</em>")
+                out.append(f"<em>{render_inline(text[i + 1 : close], url_rewriter=url_rewriter)}</em>")
                 i = close + 1
                 continue
 
@@ -340,8 +473,7 @@ def _is_block_starter(lines: list[str], idx: int) -> bool:
     return False
 
 
-def _render_list_item(item_lines: list[str]) -> str:
-    # Split on blank lines to preserve multi-paragraph items cleanly
+def _render_list_item(item_lines: list[str], url_rewriter=None) -> str:
     chunks = []
     current = []
     for line in item_lines:
@@ -356,17 +488,58 @@ def _render_list_item(item_lines: list[str]) -> str:
 
     if len(chunks) <= 1:
         text = " ".join(chunks[0]) if chunks else ""
-        return f"<li>{render_inline(text)}</li>"
+        return f"<li>{render_inline(text, url_rewriter=url_rewriter)}</li>"
 
-    inner = "".join(f"<p>{render_inline(' '.join(chunk))}</p>" for chunk in chunks)
+    inner = "".join(f"<p>{render_inline(' '.join(chunk), url_rewriter=url_rewriter)}</p>" for chunk in chunks)
     return f"<li>{inner}</li>"
 
 
-def render_blocks(lines: list[str]) -> str:
+class _HeadingTracker:
+    """Assign deduplicated GitHub-compatible heading IDs and collect TOC entries."""
+
+    def __init__(self) -> None:
+        self.used: set[str] = set()
+        self.counts: dict[str, int] = {}
+        self.toc: list[tuple[int, str, str]] = []
+
+    def next_id(self, raw_heading: str) -> str:
+        base = github_slug(raw_heading) or "section"
+        if base not in self.used:
+            anchor = base
+            self.counts[base] = 1
+        else:
+            idx = self.counts.get(base, 1)
+            while f"{base}-{idx}" in self.used:
+                idx += 1
+            anchor = f"{base}-{idx}"
+            self.counts[base] = idx + 1
+        self.used.add(anchor)
+        return anchor
+
+    def record(self, level: int, raw_heading: str, url_rewriter=None) -> tuple[str, str]:
+        anchor = self.next_id(raw_heading)
+        rendered = render_inline(raw_heading, url_rewriter=url_rewriter)
+        if level in (2, 3):
+            toc_label = re.sub(r"</?a\b[^>]*>", "", rendered)
+            self.toc.append((level, anchor, toc_label))
+        return anchor, rendered
+
+
+def _lang_css_class(lang: str) -> str:
+    return re.sub(r"[^a-z0-9_-]", "-", lang.lower()).strip("-")
+
+
+def render_blocks(
+    lines: list[str],
+    url_rewriter=None,
+    tracker: _HeadingTracker | None = None,
+    skip_first_h1: bool = False,
+) -> str:
     """Render Markdown lines (with comments already stripped outside fences) into HTML5 blocks."""
     blocks = []
     i = 0
     n = len(lines)
+    skipped_h1 = False
 
     while i < n:
         line = lines[i]
@@ -394,12 +567,16 @@ def render_blocks(lines: list[str]) -> str:
                 code_lines.append(lines[i])
                 i += 1
             escaped_code = html.escape("\n".join(code_lines), quote=False)
+            lang_css = _lang_css_class(lang) if lang else ""
             if lang.lower() == "mermaid":
-                blocks.append(f'<pre class="mermaid">{escaped_code}</pre>')
+                blocks.append(f'<pre class="src src-mermaid">{escaped_code}</pre>')
             elif lang:
-                blocks.append(f'<pre><code class="language-{html.escape(lang, quote=True)}">{escaped_code}</code></pre>')
+                lang_attr = html.escape(lang, quote=True)
+                blocks.append(
+                    f'<pre class="src src-{lang_css}"><code class="language-{lang_attr}">{escaped_code}</code></pre>'
+                )
             else:
-                blocks.append(f"<pre><code>{escaped_code}</code></pre>")
+                blocks.append(f'<pre class="src"><code>{escaped_code}</code></pre>')
             continue
 
         heading_match = ATX_HEADING_RE.match(line)
@@ -407,7 +584,17 @@ def render_blocks(lines: list[str]) -> str:
             level = len(heading_match[1])
             heading_text = (heading_match[2] or "").strip()
             heading_text = re.sub(r"[ \t]+#+$", "", heading_text).strip()
-            blocks.append(f"<h{level}>{render_inline(heading_text)}</h{level}>")
+            if skip_first_h1 and not skipped_h1 and level == 1:
+                skipped_h1 = True
+                if tracker is not None:
+                    tracker.next_id(heading_text)
+                i += 1
+                continue
+            if tracker is not None:
+                anchor, inner = tracker.record(level, heading_text, url_rewriter=url_rewriter)
+                blocks.append(f'<h{level} id="{html.escape(anchor, quote=True)}">{inner}</h{level}>')
+            else:
+                blocks.append(f"<h{level}>{render_inline(heading_text, url_rewriter=url_rewriter)}</h{level}>")
             i += 1
             continue
 
@@ -424,7 +611,7 @@ def render_blocks(lines: list[str]) -> str:
                     break
                 quote_lines.append(qm[1])
                 i += 1
-            inner_html = render_blocks(quote_lines)
+            inner_html = render_blocks(quote_lines, url_rewriter=url_rewriter, tracker=None)
             blocks.append(f"<blockquote>\n{inner_html}\n</blockquote>" if inner_html else "<blockquote></blockquote>")
             continue
 
@@ -439,9 +626,9 @@ def render_blocks(lines: list[str]) -> str:
                     row.extend([""] * (col_count - len(row)))
                 body_rows.append(row[:col_count])
                 i += 1
-            ths = "".join(f"<th>{render_inline(cell)}</th>" for cell in headers)
+            ths = "".join(f"<th>{render_inline(cell, url_rewriter=url_rewriter)}</th>" for cell in headers)
             trs = "".join(
-                "<tr>" + "".join(f"<td>{render_inline(cell)}</td>" for cell in row) + "</tr>"
+                "<tr>" + "".join(f"<td>{render_inline(cell, url_rewriter=url_rewriter)}</td>" for cell in row) + "</tr>"
                 for row in body_rows
             )
             blocks.append(
@@ -466,7 +653,6 @@ def render_blocks(lines: list[str]) -> str:
                 while i < n:
                     cur = lines[i]
                     if not cur.strip():
-                        # Look ahead across blank line(s) for indented continuation or next same-kind item
                         k = i + 1
                         while k < n and not lines[k].strip():
                             k += 1
@@ -491,7 +677,7 @@ def render_blocks(lines: list[str]) -> str:
                         break
                     item_lines.append(cur)
                     i += 1
-                items.append(_render_list_item(item_lines))
+                items.append(_render_list_item(item_lines, url_rewriter=url_rewriter))
 
             blocks.append(f"<{tag}>\n" + "\n".join(items) + f"\n</{tag}>")
             continue
@@ -501,12 +687,12 @@ def render_blocks(lines: list[str]) -> str:
         while i < n and not _is_block_starter(lines, i):
             para_lines.append(lines[i].strip())
             i += 1
-        blocks.append(f"<p>{render_inline(' '.join(para_lines))}</p>")
+        blocks.append(f"<p>{render_inline(' '.join(para_lines), url_rewriter=url_rewriter)}</p>")
 
     return "\n".join(blocks)
 
 
-def _extract_title(lines: list[str], fallback: str) -> str:
+def _extract_h1_raw(lines: list[str]) -> str | None:
     fence = ""
     for line in lines:
         fence_match = FENCE_RE.match(line)
@@ -527,42 +713,468 @@ def _extract_title(lines: list[str], fallback: str) -> str:
             raw = (heading_match[2] or "").strip()
             raw = re.sub(r"[ \t]+#+$", "", raw).strip()
             if raw:
-                return re.sub(r"<[^>]+>", "", render_inline(raw))
+                return raw
+    return None
+
+
+def _extract_title(lines: list[str], fallback: str) -> str:
+    raw = _extract_h1_raw(lines)
+    if raw:
+        return html.unescape(TAG_RE.sub("", render_inline(raw)))
     return fallback
 
 
-def markdown_to_html_document(markdown: str, fallback_title: str) -> str:
-    """Convert a Markdown document into a standalone semantic HTML5 page."""
+def _collect_heading_ids(lines: list[str]) -> set[str]:
+    """Collect all heading anchor IDs for a Markdown line list without full rendering."""
+    tracker = _HeadingTracker()
+    fence = ""
+    for line in lines:
+        fence_match = FENCE_RE.match(line)
+        if fence:
+            if (
+                fence_match
+                and fence_match[1][0] == fence[0]
+                and len(fence_match[1]) >= len(fence)
+                and not fence_match[2].strip()
+            ):
+                fence = ""
+            continue
+        if fence_match:
+            fence = fence_match[1]
+            continue
+        heading_match = ATX_HEADING_RE.match(line)
+        if heading_match:
+            heading_text = (heading_match[2] or "").strip()
+            heading_text = re.sub(r"[ \t]+#+$", "", heading_text).strip()
+            tracker.next_id(heading_text)
+    return tracker.used
+
+
+def _strip_index_hero_preamble(lines: list[str]) -> list[str]:
+    """Omit leading H1 and Pineroot subtitle lines when rendering the index hero banner."""
+    out: list[str] = []
+    saw_h1 = False
+    before_h2 = True
+    for line in lines:
+        stripped = line.strip()
+        if before_h2:
+            heading_match = ATX_HEADING_RE.match(line)
+            if heading_match:
+                level = len(heading_match[1])
+                if level == 1 and not saw_h1:
+                    saw_h1 = True
+                    continue
+                if level >= 2:
+                    before_h2 = False
+            elif saw_h1 and (
+                "LIBERTAS" in stripped
+                or stripped.startswith("**Root access to your own identity.**")
+            ):
+                continue
+        out.append(line)
+    return out
+
+
+def _extract_description(lines: list[str], fallback: str) -> str:
+    """Extract a plain-text meta description (<= 180 chars) from the first prose paragraph."""
+    fence = ""
+    i = 0
+    n = len(lines)
+    while i < n:
+        line = lines[i]
+        fence_match = FENCE_RE.match(line)
+        if fence:
+            if (
+                fence_match
+                and fence_match[1][0] == fence[0]
+                and len(fence_match[1]) >= len(fence)
+                and not fence_match[2].strip()
+            ):
+                fence = ""
+            i += 1
+            continue
+        if fence_match:
+            fence = fence_match[1]
+            i += 1
+            continue
+        if _is_block_starter(lines, i):
+            if BLOCKQUOTE_RE.match(line):
+                while i < n and BLOCKQUOTE_RE.match(lines[i]):
+                    i += 1
+            elif _is_table_start(lines, i):
+                i += 2
+                while i < n and lines[i].strip() and "|" in lines[i] and not FENCE_RE.match(lines[i]):
+                    i += 1
+            elif UL_ITEM_RE.match(line) or OL_ITEM_RE.match(line):
+                item_re = OL_ITEM_RE if OL_ITEM_RE.match(line) else UL_ITEM_RE
+                while i < n and (item_re.match(lines[i]) or lines[i].startswith(("  ", "\t"))):
+                    i += 1
+            else:
+                i += 1
+            continue
+
+        para_lines = [line.strip()]
+        i += 1
+        while i < n and not _is_block_starter(lines, i):
+            para_lines.append(lines[i].strip())
+            i += 1
+
+        plain = html.unescape(TAG_RE.sub("", render_inline(" ".join(para_lines))))
+        plain = re.sub(r"\s+", " ", plain).strip()
+        if plain:
+            if len(plain) <= 180:
+                return plain
+            cut = plain[:177]
+            if " " in cut:
+                cut = cut.rsplit(" ", 1)[0]
+            return cut.rstrip(".,;: ") + "..."
+    return fallback[:180]
+
+
+def _render_toc(toc_entries: list[tuple[int, str, str]]) -> str:
+    """Build #table-of-contents HTML for H2 and nested H3 entries when at least one H2 exists."""
+    h2_groups: list[tuple[str, str, list[tuple[str, str]]]] = []
+    for level, anchor, label_html in toc_entries:
+        if level == 2:
+            h2_groups.append((anchor, label_html, []))
+        elif level == 3 and h2_groups:
+            h2_groups[-1][2].append((anchor, label_html))
+
+    if not h2_groups:
+        return ""
+
+    items_html: list[str] = []
+    for anchor, label_html, children in h2_groups:
+        href = html.escape(f"#{anchor}", quote=True)
+        if children:
+            sub_items = "".join(
+                f'<li><a href="{html.escape(f"#{c_anchor}", quote=True)}">{c_label}</a></li>'
+                for c_anchor, c_label in children
+            )
+            items_html.append(
+                f'  <li><a href="{href}">{label_html}</a>\n'
+                f"    <ul>{sub_items}</ul>\n"
+                f"  </li>"
+            )
+        else:
+            items_html.append(f'  <li><a href="{href}">{label_html}</a></li>')
+
+    return (
+        '<nav id="table-of-contents" role="doc-toc">\n'
+        "<h2>On this page</h2>\n"
+        '<div id="text-table-of-contents" role="doc-toc">\n'
+        "<ul>\n"
+        + "\n".join(items_html)
+        + "\n</ul>\n"
+        "</div>\n"
+        "</nav>"
+    )
+
+
+def _render_preamble(current_stem: str | None, active_pages: list[tuple[str, str]]) -> str:
+    nav_items = []
+    for stem, label in active_pages:
+        if stem == "index":
+            continue
+        current_attr = ' aria-current="page"' if stem == current_stem else ""
+        nav_items.append(
+            f'<li><a href="{html.escape(stem, quote=True)}.html"{current_attr}>{html.escape(label)}</a></li>'
+        )
+    nav_items.append(f'<li><a class="github" href="{html.escape(SITE_SOURCE, quote=True)}">GitHub</a></li>')
+    return (
+        '<div id="preamble" class="status">'
+        '<nav class="site-nav"><div class="site-nav-inner">'
+        '<a class="brand" href="index.html">Pineroot</a>'
+        '<input type="checkbox" id="menu" class="menu-toggle">'
+        '<label for="menu" class="menu-button" aria-label="Menu">&#9776;</label>'
+        f'<ul class="pages">{"".join(nav_items)}</ul>'
+        "</div></nav>"
+        "</div>"
+    )
+
+
+def _render_postamble(
+    current_stem: str | None,
+    active_pages: list[tuple[str, str]],
+    source_rel_path: str | None = None,
+) -> str:
+    before_entry = None
+    after_entry = None
+    for idx, (stem, _) in enumerate(active_pages):
+        if stem == current_stem:
+            if idx > 0:
+                before_entry = active_pages[idx - 1]
+            if idx + 1 < len(active_pages):
+                after_entry = active_pages[idx + 1]
+            break
+
+    before_html = (
+        f'<a class="before" href="{html.escape(before_entry[0], quote=True)}.html">'
+        f"<span>Back</span>{html.escape(before_entry[1])}</a>"
+        if before_entry
+        else "<span></span>"
+    )
+    after_html = (
+        f'<a class="after" href="{html.escape(after_entry[0], quote=True)}.html">'
+        f"<span>Next</span>{html.escape(after_entry[1])}</a>"
+        if after_entry
+        else "<span></span>"
+    )
+    all_pages_html = " &middot; ".join(
+        f'<a href="{html.escape(stem, quote=True)}.html">{html.escape(label)}</a>'
+        for stem, label in active_pages
+    )
+    md_path = source_rel_path or (f"docs/{current_stem}.md" if current_stem else "docs/index.md")
+    md_url = f"{SITE_SOURCE}/blob/main/{md_path}"
+
+    return (
+        '<div id="postamble" class="status">'
+        f'<nav class="page-turn">{before_html}{after_html}</nav>'
+        '<footer class="site-foot">'
+        f'<p class="all-pages">{all_pages_html}</p>'
+        "<p><em>Root access to your own identity.</em> "
+        f'<a href="{html.escape(md_url, quote=True)}">This page in Markdown</a> &middot; '
+        f'<a href="{html.escape(SITE_SOURCE, quote=True)}">Pineroot on GitHub</a> &middot; '
+        f'<a href="{html.escape(SITE_ORG_URL, quote=True)}">The-Pineroot-Network</a>'
+        "</p>"
+        "</footer>"
+        "</div>"
+    )
+
+
+def _render_pineroot_hero() -> str:
+    return (
+        '<header class="hero" id="the-pineroot-network">\n'
+        '  <div class="hero-text">\n'
+        '    <p class="hero-tag">Root access to your own identity.</p>\n'
+        '    <p class="hero-lede">The Pineroot Network (Planted 2026) is an invite-only, peer-to-peer digital commonwealth for hackers, builders and self-hosters. Encrypted mail and chat on our own servers, your own keys and your address at <code>you@pineroot.net</code>.</p>\n'
+        '    <p class="hero-actions">\n'
+        '      <a class="button primary" href="foundation.html">Read the charter</a>\n'
+        '      <a class="button" href="README.html">Roadmap</a>\n'
+        f'      <a class="button" href="{html.escape(SITE_SOURCE, quote=True)}">GitHub</a>\n'
+        "    </p>\n"
+        "  </div>\n"
+        "</header>"
+    )
+
+
+def rewrite_url(
+    url: str,
+    source_md_path: Path,
+    src_dir: Path,
+    repo_root: Path | None,
+    valid_doc_stems: set[str],
+) -> str:
+    """Rewrite relative Markdown links to built HTML pages, static assets or GitHub blobs/trees."""
+    if not url or url.startswith("#") or EXTERNAL_SCHEME_RE.match(url):
+        return url
+
+    if "#" in url:
+        raw_path, frag = url.split("#", 1)
+        fragment = f"#{frag}"
+    else:
+        raw_path, fragment = url, ""
+
+    unquoted_path = unquote(raw_path)
+    src_resolved = src_dir.resolve()
+
+    candidate = source_md_path.parent / unquoted_path
+    if not candidate.exists() and repo_root is not None:
+        docs_index = repo_root / "docs" / "index.md"
+        readme_link = repo_root / "README.md"
+        is_root_index = False
+        try:
+            src_md_resolved = source_md_path.resolve()
+            if docs_index.exists() and src_md_resolved == docs_index.resolve():
+                is_root_index = True
+            elif readme_link.exists() and src_md_resolved == readme_link.resolve():
+                is_root_index = True
+        except OSError:
+            is_root_index = False
+        if is_root_index:
+            alt = repo_root / unquoted_path
+            if alt.exists():
+                candidate = alt
+
+    resolved = None
+    try:
+        resolved = candidate.resolve(strict=True)
+    except OSError:
+        resolved = None
+
+    if resolved is not None and resolved.is_relative_to(src_resolved) and resolved.suffix.lower() == ".md":
+        if resolved.stem in valid_doc_stems:
+            return f"{resolved.stem}.html{fragment}"
+
+    sibling_match = SIBLING_MD_RE.match(unquoted_path)
+    if sibling_match and sibling_match.group(1) in valid_doc_stems:
+        return f"{sibling_match.group(1)}.html{fragment}"
+
+    if repo_root is not None and resolved is not None:
+        repo_resolved = repo_root.resolve()
+        if resolved.is_relative_to(repo_resolved):
+            images_dir = (repo_root / "images").resolve()
+            if resolved.is_relative_to(images_dir) and resolved.suffix.lower() in STATIC_ASSET_EXTS:
+                return f"images/{resolved.relative_to(images_dir).as_posix()}{fragment}"
+            if resolved.is_relative_to(src_resolved) and resolved.suffix.lower() in STATIC_ASSET_EXTS:
+                return f"{resolved.relative_to(src_resolved).as_posix()}{fragment}"
+            rel_to_repo = resolved.relative_to(repo_resolved).as_posix()
+            if resolved.is_dir():
+                return f"{SITE_SOURCE}/tree/main/{rel_to_repo}{fragment}"
+            return f"{SITE_SOURCE}/blob/main/{rel_to_repo}{fragment}"
+
+    return url
+
+
+def _verify_page_links(
+    source_stem: str,
+    links: list[str],
+    page_heading_ids: dict[str, set[str]],
+) -> None:
+    """Ensure every internal fragment link resolves to an existing heading ID."""
+    for target in links:
+        if target.startswith("#"):
+            frag = target[1:]
+            if frag not in page_heading_ids.get(source_stem, set()):
+                raise ValueError(
+                    f"Broken heading anchor #{frag!r} in {source_stem}.md"
+                )
+        elif ".html#" in target and not EXTERNAL_SCHEME_RE.match(target):
+            target_page, frag = target.split("#", 1)
+            target_stem = target_page[:-5] if target_page.endswith(".html") else target_page
+            if target_stem in page_heading_ids and frag not in page_heading_ids[target_stem]:
+                raise ValueError(
+                    f"Broken heading anchor {target!r} referenced from {source_stem}.md"
+                )
+
+
+def _render_themed_document(
+    markdown: str,
+    fallback_title: str,
+    *,
+    stem: str | None = None,
+    active_pages: list[tuple[str, str]] | None = None,
+    css_href: str = "site.css",
+    url_rewriter=None,
+    page_heading_ids: dict[str, set[str]] | None = None,
+    source_rel_path: str | None = None,
+) -> str:
     cleaned = _strip_html_comments_outside_fences(markdown)
     lines = cleaned.splitlines()
-    title_html = html.escape(html.unescape(_extract_title(lines, fallback_title)), quote=False)
-    body_html = render_blocks(lines)
+    h1_text = _extract_title(lines, fallback_title)
+    h1_raw = _extract_h1_raw(lines)
+    use_pineroot_hero = stem == "index" and h1_text == SITE_NAME
+
+    body_lines = _strip_index_hero_preamble(lines) if use_pineroot_hero else lines
+    desc_lines = body_lines
+
+    if stem == "index" and h1_text == SITE_NAME:
+        page_title = f"{SITE_NAME}: root access to your own identity"
+    else:
+        page_title = f"{h1_text} \u00b7 {SITE_NAME}"
+
+    description = _extract_description(desc_lines, page_title)
+    canonical_url = SITE_URL if stem == "index" else f"{SITE_URL}{stem or 'index'}.html"
+
+    recorded_links: list[str] = []
+
+    def tracking_rewriter(raw_url: str, is_image: bool = False) -> str:
+        rewritten = url_rewriter(raw_url, is_image=is_image) if url_rewriter is not None else raw_url
+        if not is_image:
+            recorded_links.append(rewritten)
+        return rewritten
+
+    tracker = _HeadingTracker()
+    if use_pineroot_hero:
+        tracker.next_id(h1_raw or h1_text)
+        body_html = render_blocks(
+            body_lines,
+            url_rewriter=tracking_rewriter,
+            tracker=tracker,
+            skip_first_h1=False,
+        )
+        top_html = _render_pineroot_hero()
+    else:
+        if h1_raw is not None:
+            h1_anchor = tracker.next_id(h1_raw)
+            h1_inner = render_inline(h1_raw, url_rewriter=tracking_rewriter)
+        else:
+            h1_anchor = tracker.next_id(fallback_title)
+            h1_inner = html.escape(fallback_title, quote=False)
+        top_html = f'<h1 class="title" id="{html.escape(h1_anchor, quote=True)}">{h1_inner}</h1>'
+        body_html = render_blocks(
+            body_lines,
+            url_rewriter=tracking_rewriter,
+            tracker=tracker,
+            skip_first_h1=(h1_raw is not None),
+        )
+
+    toc_html = _render_toc(tracker.toc)
+
+    current_stem = stem or "page"
+    heading_map = dict(page_heading_ids) if page_heading_ids is not None else {}
+    heading_map[current_stem] = tracker.used
+    _verify_page_links(current_stem, recorded_links, heading_map)
+
+    pages_for_chrome = active_pages if active_pages is not None else SITE_PAGES
+    preamble_html = _render_preamble(stem, pages_for_chrome)
+    postamble_html = _render_postamble(stem, pages_for_chrome, source_rel_path=source_rel_path)
+
+    title_escaped = html.escape(page_title, quote=False)
+    attr_title = html.escape(page_title, quote=True)
+    attr_desc = html.escape(description, quote=True)
+    attr_url = html.escape(canonical_url, quote=True)
+    attr_css = html.escape(css_href, quote=True)
+    attr_site_name = html.escape(SITE_NAME, quote=True)
+
+    main_parts = [top_html]
+    if toc_html:
+        main_parts.append(toc_html)
+    if body_html:
+        main_parts.append(body_html)
+
     return (
         "<!DOCTYPE html>\n"
         '<html lang="en">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        f"<title>{title_html}</title>\n"
+        f"<title>{title_escaped}</title>\n"
+        f'<link rel="canonical" href="{attr_url}">\n'
+        f'<link rel="stylesheet" href="{attr_css}">\n'
+        '<meta name="color-scheme" content="light dark">\n'
+        '<meta name="theme-color" content="#fefaf0" media="(prefers-color-scheme: light)">\n'
+        '<meta name="theme-color" content="#1b1a2c" media="(prefers-color-scheme: dark)">\n'
+        f'<meta name="description" content="{attr_desc}">\n'
+        f'<meta property="og:site_name" content="{attr_site_name}">\n'
+        '<meta property="og:type" content="website">\n'
+        '<meta property="og:locale" content="en_US">\n'
+        f'<meta property="og:title" content="{attr_title}">\n'
+        f'<meta property="og:description" content="{attr_desc}">\n'
+        f'<meta property="og:url" content="{attr_url}">\n'
+        '<meta name="twitter:card" content="summary">\n'
+        f'<meta name="twitter:title" content="{attr_title}">\n'
+        f'<meta name="twitter:description" content="{attr_desc}">\n'
         "</head>\n"
         "<body>\n"
-        "<main>\n"
-        f"{body_html}\n"
-        "</main>\n"
+        f"{preamble_html}\n"
+        '<main id="content" class="content">\n'
+        + "\n".join(main_parts)
+        + "\n</main>\n"
+        f"{postamble_html}\n"
         "</body>\n"
         "</html>\n"
     )
 
 
-def build_site(src_dir: Path, out_dir: Path) -> list[Path]:
-    """Render all non-symlink-duplicate Markdown files in src_dir into out_dir."""
+def markdown_to_html_document(markdown: str, fallback_title: str) -> str:
+    """Convert a Markdown document into a standalone themed HTML5 page."""
+    return _render_themed_document(markdown, fallback_title)
+
+
+def _discover_markdown_files(src_dir: Path) -> list[Path]:
     src_resolved = src_dir.resolve()
-    if not src_resolved.is_dir():
-        raise FileNotFoundError(f"Source directory does not exist: {src_dir}")
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    rendered: list[Path] = []
-
+    files: list[Path] = []
     for path in sorted(src_dir.rglob("*.md")):
         if path.is_symlink():
             try:
@@ -571,15 +1183,126 @@ def build_site(src_dir: Path, out_dir: Path) -> list[Path]:
                 target = None
             if target is not None and target.is_relative_to(src_resolved) and target.suffix.lower() == ".md":
                 continue
+        if path.is_file():
+            files.append(path)
+    return files
 
-        if not path.is_file():
-            continue
 
+def _copy_site_assets(src_dir: Path, out_dir: Path, repo_root: Path | None) -> str:
+    """Copy site.css and any static image assets into out_dir; return versioned CSS href."""
+    css_src = src_dir / "site.css"
+    if not css_src.is_file() and repo_root is not None:
+        fallback_css = repo_root / "docs" / "site.css"
+        if fallback_css.is_file():
+            css_src = fallback_css
+    if not css_src.is_file():
+        script_fallback = Path(__file__).resolve().parents[1] / "docs" / "site.css"
+        if script_fallback.is_file():
+            css_src = script_fallback
+
+    if css_src.is_file():
+        css_bytes = css_src.read_bytes()
+        (out_dir / "site.css").write_bytes(css_bytes)
+        css_ver = hashlib.sha256(css_bytes).hexdigest()[:8]
+        css_href = f"site.css?v={css_ver}"
+    else:
+        css_href = "site.css"
+
+    if repo_root is not None:
+        images_dir = repo_root / "images"
+        if images_dir.is_dir():
+            for asset in sorted(images_dir.rglob("*")):
+                if asset.is_file() and asset.suffix.lower() in STATIC_ASSET_EXTS:
+                    dest = out_dir / "images" / asset.relative_to(images_dir)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(asset, dest)
+
+    for asset in sorted(src_dir.rglob("*")):
+        if asset.is_file() and asset.name != "site.css" and asset.suffix.lower() in STATIC_ASSET_EXTS:
+            dest = out_dir / asset.relative_to(src_dir)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(asset, dest)
+
+    return css_href
+
+
+def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> list[Path]:
+    """Render all non-symlink-duplicate Markdown files in src_dir into themed out_dir."""
+    src_resolved = src_dir.resolve()
+    if not src_resolved.is_dir():
+        raise FileNotFoundError(f"Source directory does not exist: {src_dir}")
+
+    if repo_root is None:
+        repo_root = src_resolved.parent if src_resolved.parent != src_resolved else None
+
+    md_files = _discover_markdown_files(src_dir)
+    if not md_files:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+        return []
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    css_href = _copy_site_assets(src_dir, out_dir, repo_root)
+
+    docs_by_stem: dict[str, tuple[Path, str, list[str], str]] = {}
+    page_heading_ids: dict[str, set[str]] = {}
+
+    for path in md_files:
+        md_text = path.read_text(encoding="utf-8")
+        cleaned = _strip_html_comments_outside_fences(md_text)
+        lines = cleaned.splitlines()
+        stem = path.stem
+        h1_title = _extract_title(lines, stem)
+        docs_by_stem[stem] = (path, md_text, lines, h1_title)
+        page_heading_ids[stem] = _collect_heading_ids(lines)
+
+    active_pages: list[tuple[str, str]] = []
+    known_stems = set()
+    for stem, label in SITE_PAGES:
+        if stem in docs_by_stem:
+            active_pages.append((stem, label))
+            known_stems.add(stem)
+
+    for stem in sorted(docs_by_stem):
+        if stem not in known_stems:
+            active_pages.append((stem, docs_by_stem[stem][3]))
+
+    valid_doc_stems = set(docs_by_stem.keys())
+    rendered: list[Path] = []
+
+    for path in md_files:
+        stem = path.stem
+        _, md_text, _, _ = docs_by_stem[stem]
         rel = path.relative_to(src_dir)
         dest = out_dir / rel.with_suffix(".html")
         dest.parent.mkdir(parents=True, exist_ok=True)
-        md_text = path.read_text(encoding="utf-8")
-        html_doc = markdown_to_html_document(md_text, path.stem)
+
+        source_rel_path: str | None = None
+        if repo_root is not None:
+            try:
+                source_rel_path = path.resolve().relative_to(repo_root.resolve()).as_posix()
+            except ValueError:
+                source_rel_path = None
+
+        def page_rewriter(raw_url: str, is_image: bool = False, _src=path) -> str:
+            return rewrite_url(
+                raw_url,
+                source_md_path=_src,
+                src_dir=src_dir,
+                repo_root=repo_root,
+                valid_doc_stems=valid_doc_stems,
+            )
+
+        html_doc = _render_themed_document(
+            md_text,
+            stem,
+            stem=stem,
+            active_pages=active_pages,
+            css_href=css_href,
+            url_rewriter=page_rewriter,
+            page_heading_ids=page_heading_ids,
+            source_rel_path=source_rel_path,
+        )
         dest.write_text(html_doc, encoding="utf-8")
         rendered.append(dest)
 
@@ -593,7 +1316,12 @@ def main(argv=None) -> int:
     parser.add_argument("--out", required=True, help="Output directory for generated HTML5 site")
     args = parser.parse_args(argv)
 
-    rendered = build_site(Path(args.src), Path(args.out))
+    try:
+        rendered = build_site(Path(args.src), Path(args.out))
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+
     if not rendered:
         print(f"No Markdown files rendered from {args.src}.", file=sys.stderr)
         return 1
