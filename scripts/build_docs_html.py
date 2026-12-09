@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import html
+import json
 import re
 import shutil
 import sys
@@ -27,7 +28,36 @@ SITE_PAGES: list[tuple[str, str]] = [
 
 SITE_MENU: list[str] = [stem for stem, _ in SITE_PAGES if stem != "index"]
 
-STATIC_ASSET_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".css"}
+STATIC_ASSET_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".ico", ".css"}
+
+PAGE_ART: dict[str, str] = {
+    "foundation": "heroes/charter-writing-desk-wide.webp",
+    "architecture": "heroes/network-signal-lanterns-wide.webp",
+    "specifications": "heroes/fork-seedling-wide.webp",
+    "security-and-drills": "heroes/keys-kite-and-key-wide.webp",
+    "future-legacy-services": "heroes/mail-post-rider-wide.webp",
+    "README": "heroes/fellowship-campfire-wide.webp",
+    "404": "decor/404-lost-in-the-pines.webp",
+}
+
+INDEX_HERO_ART = "heroes/home-planted-2026.webp"
+
+FOUNDATION_SPOTS: dict[str, str] = {
+    "1-civic-charter-light-handed-stewardship-and-right-to-fork": "spots/pillar-charter.webp",
+    "2-cryptographic-sovereignty": "spots/pillar-keys.webp",
+    "3-infrastructure-and-data-sovereignty": "spots/pillar-infrastructure.webp",
+    "4-institutional-founder-independence": "spots/pillar-independence.webp",
+    "5-network-sovereignty-and-optional-anonymity-by-choice": "spots/pillar-network.webp",
+    "1-one-society-two-ways-to-participate": "spots/rule-two-ways.webp",
+    "2-identity-separated-from-membership": "spots/rule-identity.webp",
+    "3-small-foundation-member-built-world": "spots/rule-member-built.webp",
+}
+
+NOT_FOUND_MD = (
+    "# Page not found\n\n"
+    "This trail leads nowhere. Every sign points somewhere else.\n\n"
+    "[Return to the front page](index.html)\n"
+)
 
 FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 ATX_HEADING_RE = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$")
@@ -884,7 +914,11 @@ def _render_preamble(current_stem: str | None, active_pages: list[tuple[str, str
     return (
         '<div id="preamble" class="status">'
         '<nav class="site-nav"><div class="site-nav-inner">'
-        '<a class="brand" href="index.html">Pineroot</a>'
+        '<a class="brand" href="index.html">'
+        "<picture>"
+        '<source media="(prefers-color-scheme: dark)" srcset="images/brand/logo-mark-pine-dark.svg">'
+        '<img class="brand-mark" src="images/brand/logo-mark-pine.svg" alt="" width="20" height="25">'
+        "</picture>Pineroot</a>"
         '<input type="checkbox" id="menu" class="menu-toggle">'
         '<label for="menu" class="menu-button" aria-label="Menu">&#9776;</label>'
         f'<ul class="pages">{"".join(nav_items)}</ul>'
@@ -926,15 +960,21 @@ def _render_postamble(
     )
     md_path = source_rel_path or (f"docs/{current_stem}.md" if current_stem else "docs/index.md")
     md_url = f"{SITE_SOURCE}/blob/main/{md_path}"
+    md_link_html = (
+        f'<a href="{html.escape(md_url, quote=True)}">This page in Markdown</a> &middot; '
+        if current_stem != "404"
+        else ""
+    )
 
     return (
         '<div id="postamble" class="status">'
         f'<nav class="page-turn">{before_html}{after_html}</nav>'
+        '<div class="foot-forest" aria-hidden="true"></div>'
         '<footer class="site-foot">'
         f'<p class="all-pages">{all_pages_html}</p>'
         "<p><em>Root access to your own identity.</em> "
-        f'<a href="{html.escape(md_url, quote=True)}">This page in Markdown</a> &middot; '
-        f'<a href="{html.escape(SITE_SOURCE, quote=True)}">Pineroot on GitHub</a> &middot; '
+        + md_link_html
+        + f'<a href="{html.escape(SITE_SOURCE, quote=True)}">Pineroot on GitHub</a> &middot; '
         f'<a href="{html.escape(SITE_ORG_URL, quote=True)}">The-Pineroot-Network</a>'
         "</p>"
         "</footer>"
@@ -942,7 +982,56 @@ def _render_postamble(
     )
 
 
-def _render_pineroot_hero() -> str:
+def _load_image_manifest(repo_root: Path | None) -> dict[str, dict]:
+    """Read images/manifest.json into a {path: entry} table; empty when it cannot be read."""
+    if repo_root is None:
+        return {}
+    manifest_path = repo_root / "images" / "manifest.json"
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    files = data.get("files") if isinstance(data, dict) else None
+    if not isinstance(files, list):
+        return {}
+    return {entry["path"]: entry for entry in files if isinstance(entry, dict) and isinstance(entry.get("path"), str)}
+
+
+def _picture_html(
+    manifest: dict[str, dict],
+    light_path: str,
+    *,
+    css_class: str,
+    loading: str = "lazy",
+) -> str:
+    """Render a light image with its dark twin through <picture>; empty when the manifest lacks it."""
+    entry = manifest.get(light_path)
+    if entry is None:
+        return ""
+
+    parts = [f'<picture class="{html.escape(css_class, quote=True)}">']
+    dark_path = entry.get("dark_variant")
+    if isinstance(dark_path, str) and dark_path in manifest:
+        parts.append(
+            f'<source media="(prefers-color-scheme: dark)" '
+            f'srcset="{html.escape(f"images/{dark_path}", quote=True)}">'
+        )
+    size_attrs = ""
+    if entry.get("width") is not None and entry.get("height") is not None:
+        width = html.escape(str(entry["width"]), quote=True)
+        height = html.escape(str(entry["height"]), quote=True)
+        size_attrs = f' width="{width}" height="{height}"'
+    parts.append(
+        f'<img src="{html.escape(f"images/{light_path}", quote=True)}" '
+        f'alt="{html.escape(str(entry.get("alt", "")), quote=True)}"{size_attrs} '
+        f'loading="{html.escape(loading, quote=True)}" decoding="async">'
+    )
+    parts.append("</picture>")
+    return "".join(parts)
+
+
+def _render_pineroot_hero(image_manifest: dict[str, dict] | None = None) -> str:
+    art_html = _picture_html(image_manifest or {}, INDEX_HERO_ART, css_class="hero-art", loading="eager")
     return (
         '<header class="hero" id="the-pineroot-network">\n'
         '  <div class="hero-text">\n'
@@ -954,7 +1043,8 @@ def _render_pineroot_hero() -> str:
         f'      <a class="hero-link" href="{html.escape(SITE_SOURCE, quote=True)}">Browse source on GitHub</a>\n'
         "    </p>\n"
         "  </div>\n"
-        "</header>"
+        + (f"  {art_html}\n" if art_html else "")
+        + "</header>"
     )
 
 
@@ -1058,7 +1148,10 @@ def _render_themed_document(
     url_rewriter=None,
     page_heading_ids: dict[str, set[str]] | None = None,
     source_rel_path: str | None = None,
+    image_manifest: dict[str, dict] | None = None,
+    base_href: str | None = None,
 ) -> str:
+    manifest = image_manifest or {}
     cleaned = _strip_html_comments_outside_fences(markdown)
     lines = cleaned.splitlines()
     h1_text = _extract_title(lines, fallback_title)
@@ -1093,7 +1186,7 @@ def _render_themed_document(
             tracker=tracker,
             skip_first_h1=False,
         )
-        top_html = _render_pineroot_hero()
+        top_html = _render_pineroot_hero(manifest)
     else:
         if h1_raw is not None:
             h1_anchor = tracker.next_id(h1_raw)
@@ -1102,12 +1195,29 @@ def _render_themed_document(
             h1_anchor = tracker.next_id(fallback_title)
             h1_inner = html.escape(fallback_title, quote=False)
         top_html = f'<h1 class="title" id="{html.escape(h1_anchor, quote=True)}">{h1_inner}</h1>'
+        banner_art = (
+            _picture_html(manifest, PAGE_ART[stem], css_class="page-banner-art", loading="eager")
+            if stem in PAGE_ART
+            else ""
+        )
+        if banner_art:
+            top_html += f'\n<figure class="page-banner">{banner_art}</figure>'
         body_html = render_blocks(
             body_lines,
             url_rewriter=tracking_rewriter,
             tracker=tracker,
             skip_first_h1=(h1_raw is not None),
         )
+        if stem == "foundation":
+            for heading_id, spot_path in FOUNDATION_SPOTS.items():
+                spot_html = _picture_html(manifest, spot_path, css_class="spot")
+                if spot_html:
+                    body_html = re.sub(
+                        rf'(<h3 id="{re.escape(heading_id)}"[^>]*>.*?</h3>)',
+                        lambda m: m[1] + "\n" + spot_html,
+                        body_html,
+                        count=1,
+                    )
 
     toc_html = _render_toc(tracker.toc)
 
@@ -1126,6 +1236,8 @@ def _render_themed_document(
     attr_url = html.escape(canonical_url, quote=True)
     attr_css = html.escape(css_href, quote=True)
     attr_site_name = html.escape(SITE_NAME, quote=True)
+    base_html = f'<base href="{html.escape(base_href, quote=True)}">\n' if base_href is not None else ""
+    attr_social_card = html.escape(f"{SITE_URL}images/decor/social-card.png", quote=True)
 
     main_parts = [top_html]
     if toc_html:
@@ -1138,13 +1250,17 @@ def _render_themed_document(
         '<html lang="en">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        + base_html
+        + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{title_escaped}</title>\n"
         f'<link rel="canonical" href="{attr_url}">\n'
         f'<link rel="stylesheet" href="{attr_css}">\n'
+        '<link rel="icon" href="images/brand/favicon/favicon.svg" type="image/svg+xml">\n'
+        '<link rel="icon" href="images/brand/favicon/favicon.ico" sizes="48x48">\n'
+        '<link rel="apple-touch-icon" href="images/brand/favicon/apple-touch-icon.png">\n'
         '<meta name="color-scheme" content="light dark">\n'
         '<meta name="theme-color" content="#fefaf0" media="(prefers-color-scheme: light)">\n'
-        '<meta name="theme-color" content="#1b1a2c" media="(prefers-color-scheme: dark)">\n'
+        '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">\n'
         f'<meta name="description" content="{attr_desc}">\n'
         f'<meta property="og:site_name" content="{attr_site_name}">\n'
         '<meta property="og:type" content="website">\n'
@@ -1152,9 +1268,14 @@ def _render_themed_document(
         f'<meta property="og:title" content="{attr_title}">\n'
         f'<meta property="og:description" content="{attr_desc}">\n'
         f'<meta property="og:url" content="{attr_url}">\n'
-        '<meta name="twitter:card" content="summary">\n'
+        f'<meta property="og:image" content="{attr_social_card}">\n'
+        '<meta property="og:image:width" content="1200">\n'
+        '<meta property="og:image:height" content="630">\n'
+        '<meta property="og:image:alt" content="The Pineroot Network: root access to your own identity.">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta name="twitter:title" content="{attr_title}">\n'
         f'<meta name="twitter:description" content="{attr_desc}">\n'
+        f'<meta name="twitter:image" content="{attr_social_card}">\n'
         "</head>\n"
         "<body>\n"
         f"{preamble_html}\n"
@@ -1243,6 +1364,7 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
 
     out_dir.mkdir(parents=True, exist_ok=True)
     css_href = _copy_site_assets(src_dir, out_dir, repo_root)
+    manifest = _load_image_manifest(repo_root)
 
     docs_by_stem: dict[str, tuple[Path, str, list[str], str]] = {}
     page_heading_ids: dict[str, set[str]] = {}
@@ -1302,9 +1424,21 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
             url_rewriter=page_rewriter,
             page_heading_ids=page_heading_ids,
             source_rel_path=source_rel_path,
+            image_manifest=manifest,
         )
         dest.write_text(html_doc, encoding="utf-8")
         rendered.append(dest)
+
+    not_found_html = _render_themed_document(
+        NOT_FOUND_MD,
+        "Page not found",
+        stem="404",
+        active_pages=active_pages,
+        css_href=css_href,
+        image_manifest=manifest,
+        base_href="/",
+    )
+    (out_dir / "404.html").write_text(not_found_html, encoding="utf-8")
 
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return rendered

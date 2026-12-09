@@ -9,7 +9,15 @@ SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from build_docs_html import SITE_SOURCE, build_site, github_slug, main, markdown_to_html_document
+from build_docs_html import (
+    PAGE_ART,
+    SITE_SOURCE,
+    _picture_html,
+    build_site,
+    github_slug,
+    main,
+    markdown_to_html_document,
+)
 
 
 class BuildDocsHtmlTests(unittest.TestCase):
@@ -234,6 +242,115 @@ class BuildDocsHtmlTests(unittest.TestCase):
                         href.startswith(f"{SITE_SOURCE}/blob/main/"),
                         f"Unrewritten local .md href {href!r} found in {html_file.name}",
                     )
+
+
+class SiteArtTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls._tmp.name) / "site"
+        cls.rendered = build_site(REPO_ROOT / "docs", cls.out, repo_root=REPO_ROOT)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp.cleanup()
+
+    def _read(self, name: str) -> str:
+        return (self.out / name).read_text(encoding="utf-8")
+
+    def test_index_hero_art_has_light_and_dark_sources(self):
+        index_html = self._read("index.html")
+        self.assertIn('<picture class="hero-art">', index_html)
+        self.assertIn('src="images/heroes/home-planted-2026.webp"', index_html)
+        self.assertIn(
+            '<source media="(prefers-color-scheme: dark)" srcset="images/heroes/dark/home-planted-2026.webp">',
+            index_html,
+        )
+
+    def test_page_banners_sit_between_title_and_table_of_contents(self):
+        for stem, art_path in PAGE_ART.items():
+            if stem == "404":
+                continue
+            page_html = self._read(f"{stem}.html")
+            self.assertIn('<figure class="page-banner"><picture class="page-banner-art">', page_html)
+            self.assertIn(f'src="images/{art_path}"', page_html)
+            dark_path = art_path.replace("/", "/dark/", 1)
+            self.assertIn(f'srcset="images/{dark_path}"', page_html)
+            banner_pos = page_html.index('<figure class="page-banner">')
+            self.assertGreater(banner_pos, page_html.index('<h1 class="title"'))
+            self.assertLess(banner_pos, page_html.index('id="table-of-contents"'), stem)
+
+    def test_foundation_heading_spots(self):
+        foundation_html = self._read("foundation.html")
+        self.assertEqual(foundation_html.count('<picture class="spot">'), 8)
+        for picture in re.findall(r'<picture class="spot">.*?</picture>', foundation_html):
+            self.assertIn('<source media="(prefers-color-scheme: dark)"', picture)
+        first_spot_pos = foundation_html.index('<picture class="spot">')
+        self.assertGreater(
+            first_spot_pos,
+            foundation_html.index('id="1-civic-charter-light-handed-stewardship-and-right-to-fork"'),
+        )
+        self.assertLess(first_spot_pos, foundation_html.index('id="2-cryptographic-sovereignty"'))
+
+    def test_every_page_has_icons_social_card_theme_and_brand(self):
+        pages = list(self.rendered) + [self.out / "404.html"]
+        for html_file in pages:
+            page_html = html_file.read_text(encoding="utf-8")
+            with self.subTest(page=html_file.name):
+                self.assertIn('<link rel="icon" href="images/brand/favicon/favicon.svg" type="image/svg+xml">', page_html)
+                self.assertIn('<link rel="icon" href="images/brand/favicon/favicon.ico" sizes="48x48">', page_html)
+                self.assertIn(
+                    '<link rel="apple-touch-icon" href="images/brand/favicon/apple-touch-icon.png">', page_html
+                )
+                self.assertIn(
+                    '<meta property="og:image" content="https://pineroot.net/images/decor/social-card.png">',
+                    page_html,
+                )
+                self.assertIn('<meta name="twitter:card" content="summary_large_image">', page_html)
+                self.assertIn(
+                    '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">', page_html
+                )
+                self.assertIn('class="brand-mark"', page_html)
+                self.assertIn('class="foot-forest"', page_html)
+
+    def test_not_found_page(self):
+        not_found_html = self._read("404.html")
+        self.assertIn('<base href="/">', not_found_html)
+        self.assertIn('src="images/decor/404-lost-in-the-pines.webp"', not_found_html)
+        self.assertIn('srcset="images/decor/dark/404-lost-in-the-pines.webp"', not_found_html)
+        self.assertNotIn("This page in Markdown", not_found_html)
+        for html_file in self.rendered:
+            self.assertNotIn(
+                'href="404.html"',
+                html_file.read_text(encoding="utf-8"),
+                f"{html_file.name} links to 404.html",
+            )
+
+    def test_favicon_ico_is_copied(self):
+        self.assertTrue((self.out / "images" / "brand" / "favicon" / "favicon.ico").is_file())
+
+    def test_site_css_uses_pine_black_palette_and_art(self):
+        site_css = self._read("site.css")
+        for needle in ("#141c18", "paper-tile-dark.webp", "footer-forest.webp"):
+            self.assertIn(needle, site_css)
+        for old_color in ("#1b1a2c", "#252439", "#3a3852", "#b7afc3", "#2a2733", "#5e5869"):
+            self.assertNotIn(old_color, site_css)
+
+    def test_rendering_without_manifest_skips_art(self):
+        page_html = markdown_to_html_document("# T\n\nText.\n", "T")
+        self.assertEqual(page_html.count("<picture"), 1)
+        self.assertNotIn("<picture class=", page_html)
+        self.assertEqual(_picture_html({}, "x.webp", css_class="spot"), "")
+
+    def test_build_without_images_has_no_page_banner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "docs"
+            out = Path(tmp) / "site"
+            src.mkdir()
+            (src / "foundation.md").write_text("# Foundation\n\n## Charter rules\n\nBody.\n", encoding="utf-8")
+            rendered = build_site(src, out, repo_root=Path(tmp))
+            self.assertEqual([path.name for path in rendered], ["foundation.html"])
+            self.assertNotIn('class="page-banner"', (out / "foundation.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

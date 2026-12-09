@@ -580,6 +580,22 @@
       "dark_variant": "decor/paper-tile-dark.webp"
     },
     {
+      "path": "decor/social-card.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card",
+      "alt": "A pine with roots, a white pine flag and an amber star on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
+      "use": "1200x630 Open Graph and Twitter card in PNG, the format every link preview reads; og:image and twitter:image on every page point here. 1200x630 Open Graph and Twitter card. Text set in P052 with ImageMagick.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+        "cost_usd": 0.04,
+        "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+      },
+      "mode": "both"
+    },
+    {
       "path": "decor/social-card.webp",
       "width": 1200,
       "height": 630,
