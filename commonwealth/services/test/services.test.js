@@ -31,6 +31,7 @@ const {
   SilentDowngradeError,
   ExternalGatewayConsentError,
   MailService,
+  DEFAULT_MAX_INLINE_BUNDLE_BYTES,
   GIT_APP_ID,
   REQUIRED_GIT_SCOPES,
   GitExchangeError,
@@ -792,6 +793,229 @@ test('Tier 1.3 Decentralized Git & Builder Package Exchange: bundle publish, off
         targetDir: join(root, 'tampered-clone')
       }),
       (err) => err instanceof GitExchangeError && err.code === 'BUNDLE_DIGEST_MISMATCH'
+    );
+  } finally {
+    if (bobNode) await bobNode.close();
+    if (aliceNode) await aliceNode.close();
+    if (operatorB) await operatorB.close();
+    if (founderA) await founderA.close();
+    await bs.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('GitExchangeService: multi-chunk git bundle publish, clone, mid-upload refetch and missing/corrupted chunk guards', async () => {
+  assert.equal(DEFAULT_MAX_INLINE_BUNDLE_BYTES, 2 * 1024 * 1024);
+
+  const root = await mkdtemp(join(tmpdir(), 'cw-svc-git-chunked-'));
+  const bs = new BootstrapNode({ host: '127.0.0.1', port: 0 });
+
+  let founderA;
+  let operatorB;
+  let aliceNode;
+  let bobNode;
+
+  try {
+    await bs.start();
+    const bootstrap = [bs.bootstrapEntry];
+
+    founderA = new CommonwealthRuntime({
+      nodeId: 'founder-a',
+      storageDir: join(root, 'founder-a'),
+      bootstrap
+    });
+    operatorB = new CommonwealthRuntime({
+      nodeId: 'operator-b',
+      storageDir: join(root, 'operator-b'),
+      bootstrap
+    });
+    aliceNode = new CommonwealthRuntime({
+      nodeId: 'alice-node',
+      storageDir: join(root, 'alice-node'),
+      bootstrap
+    });
+
+    await Promise.all([founderA.start(), operatorB.start(), aliceNode.start()]);
+
+    const alice = createMemberIdentity({ label: 'Alice' });
+    const bob = createMemberIdentity({ label: 'Bob' });
+
+    const { charterFeedKeyHex, totalOps } = await setupFoundingCharter(founderA, [alice, bob]);
+    await operatorB._meshNode.registerBlindMirror(charterFeedKeyHex);
+    await operatorB._meshNode.waitForFeedLength(
+      operatorB._meshNode.blindMirrorStore.mirrors.get(charterFeedKeyHex),
+      totalOps
+    );
+
+    aliceNode.registerLocalMember(alice);
+    await aliceNode.syncCharterFromFeed(charterFeedKeyHex, { minBlocks: totalOps });
+    aliceNode.authorizeApp({
+      memberId: alice.id,
+      appId: GIT_APP_ID,
+      scopes: [...REQUIRED_GIT_SCOPES],
+      approvedByUser: true
+    });
+
+    const aliceGitCtx = aliceNode.getAppContext(alice.id, GIT_APP_ID);
+    const aliceGit = new GitExchangeService(aliceGitCtx, { maxInlineBundleBytes: 256 });
+
+    // Create a temporary Git repo whose bundle exceeds 256 bytes across multiple chunks
+    const sourceRepoDir = join(root, 'chunked-source-repo');
+    await mkdtemp(join(root, 'prep-')).then((p) => rm(p, { recursive: true, force: true }));
+    execFileSync('git', ['init', sourceRepoDir], { stdio: 'pipe' });
+    execFileSync('git', ['-C', sourceRepoDir, 'config', 'user.email', 'alice@commonwealth.local'], {
+      stdio: 'pipe'
+    });
+    execFileSync('git', ['-C', sourceRepoDir, 'config', 'user.name', 'Alice'], { stdio: 'pipe' });
+
+    // Incompressible-ish multi-line payload guarantees bundle > 1 KiB (4+ chunks at 256 B)
+    const payloadLines = [];
+    for (let i = 0; i < 64; i++) {
+      payloadLines.push(`entry-${i}-${((i * 2654435761) >>> 0).toString(16)}-${(i * 1103515245).toString(36)}`);
+    }
+    const payloadContent = payloadLines.join('\n') + '\n';
+    await writeFile(join(sourceRepoDir, 'data.txt'), payloadContent, 'utf8');
+    execFileSync('git', ['-C', sourceRepoDir, 'add', 'data.txt'], { stdio: 'pipe' });
+    execFileSync('git', ['-C', sourceRepoDir, 'commit', '-m', 'Initial multi-chunk commit'], {
+      stdio: 'pipe'
+    });
+
+    const bundlePub = await aliceGit.publishRepositoryBundle({
+      repoDir: sourceRepoDir,
+      repoSlug: 'large-repo',
+      description: 'Multi-chunk repository test',
+      operatorMirror: operatorB
+    });
+    assert.ok(bundlePub.chunkCount >= 3, `expected >= 3 chunks, got ${bundlePub.chunkCount}`);
+    assert.equal(bundlePub.seq, bundlePub.chunkCount);
+    assert.match(bundlePub.headCommit, /^[0-9a-f]{40}$/);
+
+    // Shut down Alice and Founder so Bob clones solely via Operator B mirror
+    await aliceNode.close();
+    aliceNode = null;
+    await founderA.close();
+    founderA = null;
+
+    bobNode = new CommonwealthRuntime({
+      nodeId: 'bob-node',
+      storageDir: join(root, 'bob-node'),
+      bootstrap
+    });
+    await bobNode.start();
+    bobNode.registerLocalMember(bob);
+    await bobNode.syncCharterFromFeed(charterFeedKeyHex, { minBlocks: totalOps });
+    bobNode.authorizeApp({
+      memberId: bob.id,
+      appId: GIT_APP_ID,
+      scopes: [...REQUIRED_GIT_SCOPES],
+      approvedByUser: true
+    });
+
+    const bobGitCtx = bobNode.getAppContext(bob.id, GIT_APP_ID);
+    const bobGit = new GitExchangeService(bobGitCtx);
+    const clonedDir = join(root, 'chunked-cloned-repo');
+
+    const cloned = await bobGit.cloneRepositoryFromFeed({
+      feedKeyHex: bundlePub.feedKeyHex,
+      targetDir: clonedDir,
+      minBlocks: bundlePub.seq + 1
+    });
+    assert.equal(cloned.repoSlug, 'large-repo');
+    assert.equal(cloned.headCommit, bundlePub.headCommit);
+    assert.equal(cloned.bundleSha256, bundlePub.bundleSha256);
+
+    const clonedData = await readFile(join(clonedDir, 'data.txt'), 'utf8');
+    assert.equal(clonedData, payloadContent);
+    const clonedHead = execFileSync('git', ['-C', clonedDir, 'rev-parse', 'HEAD'], {
+      encoding: 'utf8'
+    }).trim();
+    assert.equal(clonedHead, bundlePub.headCommit);
+
+    // Fetch raw feed entries to verify chunk layout and guard failures
+    const feedEntries = await bobGitCtx.publishing.fetchFeed({
+      feedKeyHex: bundlePub.feedKeyHex,
+      minBlocks: bundlePub.seq + 1
+    });
+    const chunkEntries = feedEntries.filter((e) => e.metadata?.kind === 'git-bundle-chunk');
+    assert.equal(chunkEntries.length, bundlePub.chunkCount);
+
+    // Mid-upload refetch: first call sees only chunk 0, second call fetches full feed up to expectedMin
+    let fetchCalls = 0;
+    const refetchGit = new GitExchangeService({
+      appId: GIT_APP_ID,
+      publishing: {
+        async fetchFeed({ minBlocks }) {
+          fetchCalls += 1;
+          if (fetchCalls === 1) {
+            return [feedEntries[0]];
+          }
+          assert.equal(minBlocks, 1 + bundlePub.chunkCount);
+          return feedEntries;
+        }
+      },
+      federation: {},
+      applicationDiscovery: {}
+    });
+    const refetchedCloneDir = join(root, 'chunked-refetch-clone');
+    const refetched = await refetchGit.cloneRepositoryFromFeed({
+      feedKeyHex: bundlePub.feedKeyHex,
+      targetDir: refetchedCloneDir,
+      minBlocks: 1
+    });
+    assert.equal(fetchCalls, 2);
+    assert.equal(refetched.headCommit, bundlePub.headCommit);
+
+    // Missing chunk guard
+    const missingChunkEntries = feedEntries.filter(
+      (e) => !(e.metadata?.kind === 'git-bundle-chunk' && e.content.chunkIndex === 1)
+    );
+    const missingChunkGit = new GitExchangeService({
+      appId: GIT_APP_ID,
+      publishing: {
+        async fetchFeed() {
+          return missingChunkEntries;
+        }
+      },
+      federation: {},
+      applicationDiscovery: {}
+    });
+    await assert.rejects(
+      missingChunkGit.cloneRepositoryFromFeed({
+        feedKeyHex: bundlePub.feedKeyHex,
+        targetDir: join(root, 'missing-chunk-clone')
+      }),
+      (err) => err instanceof GitExchangeError && err.code === 'MISSING_GIT_BUNDLE_CHUNK_1'
+    );
+
+    // Corrupted chunk digest guard
+    const corruptedChunkEntries = feedEntries.map((e) => {
+      if (e.metadata?.kind === 'git-bundle-chunk' && e.content.chunkIndex === 0) {
+        return {
+          ...e,
+          content: {
+            ...e.content,
+            chunkBase64: Buffer.from('corrupted-chunk-bytes').toString('base64')
+          }
+        };
+      }
+      return e;
+    });
+    const corruptedChunkGit = new GitExchangeService({
+      appId: GIT_APP_ID,
+      publishing: {
+        async fetchFeed() {
+          return corruptedChunkEntries;
+        }
+      },
+      federation: {},
+      applicationDiscovery: {}
+    });
+    await assert.rejects(
+      corruptedChunkGit.cloneRepositoryFromFeed({
+        feedKeyHex: bundlePub.feedKeyHex,
+        targetDir: join(root, 'corrupted-chunk-clone')
+      }),
+      (err) => err instanceof GitExchangeError && err.code === 'BUNDLE_CHUNK_DIGEST_MISMATCH'
     );
   } finally {
     if (bobNode) await bobNode.close();

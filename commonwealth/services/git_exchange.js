@@ -7,6 +7,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { CommonwealthSDKError } = require('../packages/sdk/errors');
 
+const DEFAULT_MAX_INLINE_BUNDLE_BYTES = 2 * 1024 * 1024;
 const GIT_APP_ID = 'cw_git_exchange';
 const REQUIRED_GIT_SCOPES = Object.freeze([
   'publishing:write',
@@ -54,9 +55,20 @@ function assertGitContext(appContext) {
 }
 
 class GitExchangeService {
-  constructor(appContext) {
+  constructor(appContext, options = {}) {
     assertGitContext(appContext);
     this.ctx = appContext;
+    const maxInlineBundleBytes =
+      options && options.maxInlineBundleBytes !== undefined
+        ? options.maxInlineBundleBytes
+        : DEFAULT_MAX_INLINE_BUNDLE_BYTES;
+    if (!Number.isInteger(maxInlineBundleBytes) || maxInlineBundleBytes <= 0) {
+      throw new CommonwealthSDKError(
+        'maxInlineBundleBytes must be a positive integer',
+        'ERR_INVALID_REQUEST'
+      );
+    }
+    this.maxInlineBundleBytes = maxInlineBundleBytes;
   }
 
   async publishRepositoryBundle({ repoDir, repoSlug, description = '', operatorMirror = null }) {
@@ -90,21 +102,74 @@ class GitExchangeService {
     }
 
     const bundleSha256 = crypto.createHash('sha256').update(bundleBytes).digest('hex');
-    const pub = await this.ctx.publishing.publishEntry({
-      feedName: `repo-${cleanSlug}`,
-      content: {
-        repoSlug: cleanSlug,
-        description: String(description || ''),
-        headCommit,
-        bundleSha256,
-        bundleBase64: bundleBytes.toString('base64')
-      },
-      metadata: {
-        visibility: 'public',
-        kind: 'git-bundle',
-        repoSlug: cleanSlug
+    const cleanDescription = String(description || '');
+    let pub;
+    let chunkCount = 1;
+
+    if (bundleBytes.length <= this.maxInlineBundleBytes) {
+      pub = await this.ctx.publishing.publishEntry({
+        feedName: `repo-${cleanSlug}`,
+        content: {
+          repoSlug: cleanSlug,
+          description: cleanDescription,
+          headCommit,
+          bundleSha256,
+          bundleBase64: bundleBytes.toString('base64')
+        },
+        metadata: {
+          visibility: 'public',
+          kind: 'git-bundle',
+          repoSlug: cleanSlug
+        }
+      });
+    } else {
+      const chunkSize = this.maxInlineBundleBytes;
+      chunkCount = Math.ceil(bundleBytes.length / chunkSize);
+      const uploadId = crypto.randomUUID();
+
+      for (let chunkIndex = 0; chunkIndex < chunkCount; chunkIndex++) {
+        const slice = bundleBytes.subarray(
+          chunkIndex * chunkSize,
+          Math.min(bundleBytes.length, (chunkIndex + 1) * chunkSize)
+        );
+        const chunkSha256 = crypto.createHash('sha256').update(slice).digest('hex');
+        await this.ctx.publishing.publishEntry({
+          feedName: `repo-${cleanSlug}`,
+          content: {
+            repoSlug: cleanSlug,
+            uploadId,
+            bundleSha256,
+            chunkIndex,
+            chunkCount,
+            chunkSha256,
+            chunkBase64: slice.toString('base64')
+          },
+          metadata: {
+            visibility: 'public',
+            kind: 'git-bundle-chunk',
+            repoSlug: cleanSlug
+          }
+        });
       }
-    });
+
+      pub = await this.ctx.publishing.publishEntry({
+        feedName: `repo-${cleanSlug}`,
+        content: {
+          repoSlug: cleanSlug,
+          description: cleanDescription,
+          headCommit,
+          uploadId,
+          bundleSha256,
+          byteLength: bundleBytes.length,
+          chunkCount
+        },
+        metadata: {
+          visibility: 'public',
+          kind: 'git-bundle',
+          repoSlug: cleanSlug
+        }
+      });
+    }
 
     if (operatorMirror) {
       await this.ctx.federation.mirrorFeedOnOperator(operatorMirror, pub.feedKeyHex, {
@@ -114,27 +179,41 @@ class GitExchangeService {
 
     return {
       repoSlug: cleanSlug,
-      description: String(description || ''),
+      description: cleanDescription,
       headCommit,
       bundleSha256,
       feedKeyHex: pub.feedKeyHex,
       seq: pub.seq,
+      chunkCount,
       entry: pub.entry
     };
   }
 
-  async cloneRepositoryFromFeed({ feedKeyHex, targetDir, minBlocks = 1 }) {
+  async cloneRepositoryFromFeed({ feedKeyHex, targetDir, minBlocks = 1, timeoutMs = 60000 }) {
     if (typeof targetDir !== 'string' || targetDir.trim().length === 0) {
       throw new CommonwealthSDKError('targetDir must be a non-empty path', 'ERR_INVALID_REQUEST');
     }
 
-    const entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks });
+    let entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks, timeoutMs });
+    const tail = entries[entries.length - 1];
+    if (
+      tail &&
+      tail.metadata &&
+      tail.metadata.kind === 'git-bundle-chunk' &&
+      Number.isInteger(tail.content?.chunkCount) &&
+      Number.isInteger(tail.content?.chunkIndex)
+    ) {
+      const expectedMin = entries.length + (tail.content.chunkCount - tail.content.chunkIndex);
+      entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks: expectedMin, timeoutMs });
+    }
+
     const bundleEntries = entries.filter(
       (entry) =>
         entry &&
         entry.content &&
-        typeof entry.content.bundleBase64 === 'string' &&
-        (!entry.metadata || entry.metadata.kind === 'git-bundle')
+        (!entry.metadata || entry.metadata.kind === 'git-bundle') &&
+        (typeof entry.content.bundleBase64 === 'string' ||
+          (Number.isInteger(entry.content.chunkCount) && entry.content.chunkCount > 0))
     );
 
     if (bundleEntries.length === 0) {
@@ -142,8 +221,45 @@ class GitExchangeService {
     }
 
     const latest = bundleEntries[bundleEntries.length - 1];
-    const { repoSlug, headCommit, bundleSha256, bundleBase64 } = latest.content;
-    const bundleBytes = Buffer.from(bundleBase64, 'base64');
+    const { repoSlug, headCommit, bundleSha256 } = latest.content;
+    let bundleBytes;
+    if (typeof latest.content.bundleBase64 === 'string') {
+      bundleBytes = Buffer.from(latest.content.bundleBase64, 'base64');
+    } else {
+      const { chunkCount, uploadId, byteLength } = latest.content;
+      const chunkMap = new Map();
+      for (const entry of entries) {
+        if (
+          entry &&
+          entry.metadata?.kind === 'git-bundle-chunk' &&
+          entry.content?.bundleSha256 === bundleSha256 &&
+          (!uploadId || entry.content?.uploadId === uploadId) &&
+          Number.isInteger(entry.content?.chunkIndex)
+        ) {
+          chunkMap.set(entry.content.chunkIndex, entry.content);
+        }
+      }
+
+      const chunks = [];
+      for (let i = 0; i < chunkCount; i++) {
+        const chunk = chunkMap.get(i);
+        if (!chunk || typeof chunk.chunkBase64 !== 'string') {
+          throw new GitExchangeError(`MISSING_GIT_BUNDLE_CHUNK_${i}`);
+        }
+        const chunkBuf = Buffer.from(chunk.chunkBase64, 'base64');
+        const chunkSha256 = crypto.createHash('sha256').update(chunkBuf).digest('hex');
+        if (chunkSha256 !== chunk.chunkSha256) {
+          throw new GitExchangeError('BUNDLE_CHUNK_DIGEST_MISMATCH');
+        }
+        chunks.push(chunkBuf);
+      }
+
+      bundleBytes = Buffer.concat(chunks);
+      if (Number.isInteger(byteLength) && bundleBytes.length !== byteLength) {
+        throw new GitExchangeError('BUNDLE_LENGTH_MISMATCH');
+      }
+    }
+
     const actualSha256 = crypto.createHash('sha256').update(bundleBytes).digest('hex');
     if (actualSha256 !== bundleSha256) {
       throw new GitExchangeError('BUNDLE_DIGEST_MISMATCH');
@@ -300,6 +416,7 @@ class GitExchangeService {
 }
 
 module.exports = {
+  DEFAULT_MAX_INLINE_BUNDLE_BYTES,
   GIT_APP_ID,
   REQUIRED_GIT_SCOPES,
   GitExchangeError,
