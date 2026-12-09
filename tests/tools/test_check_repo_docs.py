@@ -68,7 +68,7 @@ def build_valid_repo(root: Path):
                 "## Normal section\n\nPlain text.\n",
                 encoding="utf-8",
             )
-        elif rel == "README.md":
+        elif rel in ("README.md", "docs/index.md"):
             target.write_text(
                 "# Digital Commonwealth\n\n"
                 "Long-term hosting diversity and legal structure remain open.\n\n"
@@ -79,7 +79,7 @@ def build_valid_repo(root: Path):
             )
         elif rel == "docs/README.md":
             target.write_text(
-                "# Documentation map\n\n"
+                "# Documentation and roadmap\n\n"
                 "Hosting diversity and permanent member applications remain open.\n\n"
                 "**Short docs for builders.**\n",
                 encoding="utf-8",

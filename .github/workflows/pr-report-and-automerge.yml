@@ -21,6 +21,7 @@ jobs:
       - name: Post shard report to PR and automerge verified owner PRs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MERGE_TOKEN: ${{ secrets.GH_ROOT_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
@@ -49,13 +50,15 @@ jobs:
           head_sha = os.environ["HEAD_SHA"]
           short_sha = head_sha[:7]
 
-          def gh_api(endpoint, method="GET", payload=None, allow_error=False):
+          def gh_api(endpoint, method="GET", payload=None, allow_error=False, token_env="GH_TOKEN"):
               cmd = ["gh", "api", "-X", method, endpoint]
               input_bytes = None
               if payload is not None:
                   cmd.extend(["--input", "-"])
                   input_bytes = json.dumps(payload).encode("utf-8")
-              proc = subprocess.run(cmd, input=input_bytes, capture_output=True)
+              env = dict(os.environ)
+              env["GH_TOKEN"] = os.environ.get(token_env) or os.environ["GH_TOKEN"]
+              proc = subprocess.run(cmd, input=input_bytes, capture_output=True, env=env)
               if proc.returncode != 0:
                   if allow_error:
                       return None, proc.stderr.decode("utf-8", errors="replace").strip()
@@ -212,6 +215,7 @@ jobs:
                       "commit_title": f"{pr.get('title', 'Merge pull request')} (#{pr_number})",
                   },
                   allow_error=True,
+                  token_env="MERGE_TOKEN",
               )
               if res and res.get("merged"):
                   merged = True

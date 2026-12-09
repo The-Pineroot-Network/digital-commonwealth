@@ -8,6 +8,7 @@ This directory holds declarative Terraform configuration for **The Pineroot Netw
 2. **Organization and repository Actions:** Requires commit-SHA pinning across organization and repository workflows and restricts runs to GitHub-owned, verified and Nix installer actions.
 3. **Secrets and Dependabot:** Enables secret scanning, push protection, Dependabot vulnerability alerts and automated security updates while keeping `prevent_destroy = true` on the repository.
 4. **Deployment gate (`terraform-production`):** Requires explicit reviewer approval before applying merged `terraform/` changes from `main` and blocks destructive plans without manual dispatch.
+5. **GitHub Pages (`github-pages`):** Enables workflow-built GitHub Pages (`github_repository_pages.docs`) on the `.github.io` staging address and restricts `github-pages` environment deployments to `main`.
 
 ## Managed Cloudflare edge for `pineroot.net`
 
