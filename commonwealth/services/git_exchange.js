@@ -267,9 +267,13 @@ class GitExchangeService {
 
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cw-git-clone-'));
     const tmpBundlePath = path.join(tmpDir, `${repoSlug || 'repo'}.bundle`);
+    const tmpVerifyDir = path.join(tmpDir, 'verify.git');
     try {
       fs.writeFileSync(tmpBundlePath, bundleBytes);
-      execFileSync('git', ['bundle', 'verify', tmpBundlePath], {
+      execFileSync('git', ['init', '--bare', '--quiet', tmpVerifyDir], {
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+      execFileSync('git', ['-C', tmpVerifyDir, 'bundle', 'verify', tmpBundlePath], {
         stdio: ['ignore', 'pipe', 'pipe']
       });
       execFileSync('git', ['clone', tmpBundlePath, targetDir], {
