@@ -1,0 +1,1417 @@
+{
+  "name": "The Pineroot Network asset pack",
+  "about": "Images for pineroot.net and the docs site: hand-painted watercolor and ink on cream paper, drawn from the early American pine-tree flags (1775 Appeal to Heaven, Maine, Massachusetts) and 18th-century print, in the site palette. Paths are relative to this folder.",
+  "palette": {
+    "paper": "#fefaf0",
+    "pine": "#265c3b",
+    "pine_wash": "#e6efe8",
+    "teal": "#3d7c77",
+    "gold": "#b9822a",
+    "ink": "#2a2733",
+    "pine_dark_mode": "#8bd4a4",
+    "never": [
+      "purple",
+      "violet",
+      "lavender",
+      "navy",
+      "red"
+    ]
+  },
+  "style_prompt": "STYLE: hand-painted watercolor and ink illustration on warm cream paper (#fefaf0), loose transparent watercolor washes over confident brown-black ink linework (#2b2118), with fine 18th-century copper-engraving cross-hatching in the shadows, like an early American 1770s broadside engraving hand-tinted with watercolor. Soft deckled cream paper margin around the painting, the paint fading out unevenly at the edges like a vintage 1898 chromolithograph booklet plate. Friendly, warm, storybook charm.\nPALETTE, strictly limited: deep pine green (#265c3b) with pale sage washes (#e6efe8), muted teal (#3d7c77), amber gold (#b9822a), warm browns for wood and trunks, cream paper showing through. Light is painted with amber washes and fine ink rays, never a glow.\nAVOID: purple, violet, lavender, magenta, navy blue, red, neon colors, glow effects, lens flare, airbrush gradients, photorealism, 3D render, digital painting look, text, letters, words, watermark, signature.",
+  "made": "2026-12-08 with VidLab (Nano Banana Pro and Flux 2 Pro); cutting, transparency, favicons and the social card text with ImageMagick, potrace and rsvg-convert.",
+  "kinds": [
+    "divider",
+    "favicon",
+    "flag",
+    "footer",
+    "hero",
+    "hero-alternate",
+    "hero-wide",
+    "icon",
+    "illustration",
+    "logo",
+    "ornament",
+    "reference",
+    "seal",
+    "social",
+    "spot",
+    "texture",
+    "wordmark"
+  ],
+  "files": [
+    {
+      "path": "brand/favicon/apple-touch-icon.png",
+      "width": 180,
+      "height": 180,
+      "kind": "favicon",
+      "title": "Favicon",
+      "alt": "The Pineroot pine-with-roots mark.",
+      "use": "iOS home screen icon on cream.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      }
+    },
+    {
+      "path": "brand/favicon/favicon.ico",
+      "width": 48,
+      "height": 48,
+      "kind": "favicon",
+      "title": "Favicon",
+      "alt": "The Pineroot pine-with-roots mark.",
+      "use": "Browser tab icon, 16, 32 and 48 px.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      }
+    },
+    {
+      "path": "brand/favicon/icon-192.png",
+      "width": 192,
+      "height": 192,
+      "kind": "favicon",
+      "title": "Favicon",
+      "alt": "The Pineroot pine-with-roots mark.",
+      "use": "Web app manifest icon.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      }
+    },
+    {
+      "path": "brand/favicon/icon-512.png",
+      "width": 512,
+      "height": 512,
+      "kind": "favicon",
+      "title": "Favicon",
+      "alt": "The Pineroot pine-with-roots mark.",
+      "use": "Web app manifest icon.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      }
+    },
+    {
+      "path": "brand/flag-flat.webp",
+      "width": 1600,
+      "height": 1073,
+      "kind": "flag",
+      "title": "The Pineroot flag",
+      "alt": "A cream-white flag with a pine and its roots, \"DEEP ROOTS. YOUR KEYS.\" arched above and an amber star in the top-left corner.",
+      "use": "Brand flag, flat front view.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_2vfUuKUpYYieRJBfB9i4tecU",
+        "cost_usd": 0.04,
+        "prompt": "A flat front view of a rectangular flag filling the frame: a white field, in the center a deep pine green tiered pine tree with its roots showing below a small ground line, above the tree arched bold dark serif capitals reading exactly \"DEEP ROOTS. YOUR KEYS.\" in the manner of the 1775 Appeal to Heaven flag, and a single small amber gold five-pointed star in the top left corner like the 1901 Maine flag. Crisp, printed-textile look with slight watercolor tint."
+      }
+    },
+    {
+      "path": "brand/flag-waving.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "flag",
+      "title": "The Pineroot flag, waving",
+      "alt": "The Pineroot flag rippling on a wooden pole, drawn as a hand-tinted engraving, lettered \"DEEP ROOTS. YOUR KEYS.\".",
+      "use": "Brand flag in the 1775 engraving style.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_eqGxI2hozfTXgrNHN2mI92Ti",
+        "cost_usd": 0.04,
+        "prompt": "A white flag rippling in the wind on a plain wooden pole, drawn as a hand-tinted 18th-century copper engraving with fine cross-hatching, exactly like the waving Appeal to Heaven engraving reference. On the flag a green pine tree with roots showing, and lettering that follows the wave of the cloth reading exactly \"DEEP ROOTS. YOUR KEYS.\", and a small amber star near the hoist. Cream paper background, nothing else."
+      }
+    },
+    {
+      "path": "brand/logo-mark-cream.svg",
+      "kind": "logo",
+      "title": "Logo mark (cream)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "On dark or pine-green backgrounds. Flat #fefaf0, transparent background. Vector, traced with potrace.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#fefaf0"
+    },
+    {
+      "path": "brand/logo-mark-cream.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "logo",
+      "title": "Logo mark (cream)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "On dark or pine-green backgrounds. Flat #fefaf0, transparent background. 512 px.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#fefaf0"
+    },
+    {
+      "path": "brand/logo-mark-ink.svg",
+      "kind": "logo",
+      "title": "Logo mark (ink)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "One-colour print and monochrome. Flat #2a2733, transparent background. Vector, traced with potrace.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#2a2733"
+    },
+    {
+      "path": "brand/logo-mark-ink.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "logo",
+      "title": "Logo mark (ink)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "One-colour print and monochrome. Flat #2a2733, transparent background. 512 px.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#2a2733"
+    },
+    {
+      "path": "brand/logo-mark-pine-dark.svg",
+      "kind": "logo",
+      "title": "Logo mark (pine-dark)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "Dark mode, matches --pine in docs/site.css dark scheme. Flat #8bd4a4, transparent background. Vector, traced with potrace.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#8bd4a4"
+    },
+    {
+      "path": "brand/logo-mark-pine-dark.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "logo",
+      "title": "Logo mark (pine-dark)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "Dark mode, matches --pine in docs/site.css dark scheme. Flat #8bd4a4, transparent background. 512 px.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#8bd4a4"
+    },
+    {
+      "path": "brand/logo-mark-pine.svg",
+      "kind": "logo",
+      "title": "Logo mark (pine)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "Default, on light pages. Flat #265c3b, transparent background. Vector, traced with potrace.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#265c3b"
+    },
+    {
+      "path": "brand/logo-mark-pine.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "logo",
+      "title": "Logo mark (pine)",
+      "alt": "The Pineroot mark: a four-tier pine tree with its roots spread below a ground line.",
+      "use": "Default, on light pages. Flat #265c3b, transparent background. 512 px.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZXYKXi9jZ3VgVOWLCxkgzA3c",
+        "cost_usd": 0.04,
+        "prompt": "A logo mark: a stylized eastern white pine tree built from 4 stacked tiers of branches like the 1775 Appeal to Heaven woodcut pine and the Massachusetts naval ensign pine in the references, a short straight trunk, a thin horizontal ground line, and below the ground line the roots spread downward in a symmetric shape mirroring the crown at about 60 percent of its height, so the tree and its roots read as one emblem. Solid single color deep pine green #265c3b only."
+      },
+      "color": "#265c3b"
+    },
+    {
+      "path": "brand/seal.webp",
+      "width": 1200,
+      "height": 1200,
+      "kind": "seal",
+      "title": "The Pineroot seal",
+      "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
+      "use": "Site emblem (the .logo frame in docs/site.css), footer, about pages. Transparent outside the ring.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
+        "cost_usd": 0.04,
+        "prompt": "A round seal medallion, centered, on cream paper. Outer ring in pale sage green wash bordered with fine ink lines, with lettering in widely letter-spaced serif capitals running around the circle: across the top arc exactly \"THE PINEROOT NETWORK\" and across the bottom arc exactly \"PLANTED 2026\". Five small amber gold five-pointed stars between the words. A thin amber gold inner ring. In the center, a green pine tree with its roots showing below a ground line, with an iron key and a goose quill crossed behind it. Across the lower center a ribbon scroll banner like the DIRIGO scroll on the Maine ensign, reading exactly \"LIBERTAS · COMMUNITAS · SCIENTIA\"."
+      }
+    },
+    {
+      "path": "brand/wordmark-on-paper.webp",
+      "width": 1600,
+      "height": 893,
+      "kind": "wordmark",
+      "title": "Wordmark on paper",
+      "alt": "\"Pineroot\" brush lettering and \"THE PINEROOT NETWORK\" on cream paper.",
+      "use": "Where a paper background is wanted.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_U85hTv2UelpODMdgys1PUY9f",
+        "cost_usd": 0.04,
+        "prompt": "A wordmark on plain cream paper, centered with lots of empty space: the single word exactly \"Pineroot\" hand-lettered in confident brown-black brush ink, friendly hand-made letterforms with slight dry-brush texture, the dot of the i replaced by a tiny deep green pine tree. Below it, smaller, in widely letter-spaced engraved serif capitals in deep pine green, exactly \"THE PINEROOT NETWORK\". No other marks."
+      }
+    },
+    {
+      "path": "brand/wordmark.webp",
+      "width": 1600,
+      "height": 609,
+      "kind": "wordmark",
+      "title": "Wordmark",
+      "alt": "\"Pineroot\" hand-lettered in brush ink with a tiny pine dotting the i, and \"THE PINEROOT NETWORK\" in spaced capitals below.",
+      "use": "Headers and print. Transparent background, for light pages.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_U85hTv2UelpODMdgys1PUY9f",
+        "cost_usd": 0.04,
+        "prompt": "A wordmark on plain cream paper, centered with lots of empty space: the single word exactly \"Pineroot\" hand-lettered in confident brown-black brush ink, friendly hand-made letterforms with slight dry-brush texture, the dot of the i replaced by a tiny deep green pine tree. Below it, smaller, in widely letter-spaced engraved serif capitals in deep pine green, exactly \"THE PINEROOT NETWORK\". No other marks."
+      }
+    },
+    {
+      "path": "decor/404-lost-in-the-pines.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "illustration",
+      "title": "Lost in the pines",
+      "alt": "A hiker with a lantern looking puzzled at a trail post whose blank signs point every way, empty space on the left for text.",
+      "use": "404 page.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_MNm4AsWWXz3YJyv8OgbEsRn1",
+        "cost_usd": 0.04,
+        "prompt": "A lone hiker in a wool coat holding up a lantern, standing in a pine forest at dusk, looking puzzled at a wooden trail post whose four arrow signs all point in different directions and are blank. Generous empty cream space on the left half for text."
+      }
+    },
+    {
+      "path": "decor/corner-sprig-bottom-left.webp",
+      "width": 600,
+      "height": 586,
+      "kind": "ornament",
+      "title": "Corner sprig (bottom-left)",
+      "alt": "An engraved pine-sprig corner flourish with amber scrollwork.",
+      "use": "Page or card corner ornament, transparent. The four files are mirrors of one drawing.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_OAjGRcrZGFTuul4fzz9gSI0Q",
+        "cost_usd": 0.04,
+        "prompt": "An engraved ornamental corner flourish for the top left corner of a page: a curling pine sprig with needles and a tiny cone, scrollwork in the manner of an 1885 engraved poster border, brown-black ink with a touch of green wash, on a plain pure white background, the ornament hugging the top-left corner only, the rest empty."
+      }
+    },
+    {
+      "path": "decor/corner-sprig-bottom-right.webp",
+      "width": 600,
+      "height": 586,
+      "kind": "ornament",
+      "title": "Corner sprig (bottom-right)",
+      "alt": "An engraved pine-sprig corner flourish with amber scrollwork.",
+      "use": "Page or card corner ornament, transparent. The four files are mirrors of one drawing.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_OAjGRcrZGFTuul4fzz9gSI0Q",
+        "cost_usd": 0.04,
+        "prompt": "An engraved ornamental corner flourish for the top left corner of a page: a curling pine sprig with needles and a tiny cone, scrollwork in the manner of an 1885 engraved poster border, brown-black ink with a touch of green wash, on a plain pure white background, the ornament hugging the top-left corner only, the rest empty."
+      }
+    },
+    {
+      "path": "decor/corner-sprig-top-left.webp",
+      "width": 600,
+      "height": 586,
+      "kind": "ornament",
+      "title": "Corner sprig (top-left)",
+      "alt": "An engraved pine-sprig corner flourish with amber scrollwork.",
+      "use": "Page or card corner ornament, transparent. The four files are mirrors of one drawing.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_OAjGRcrZGFTuul4fzz9gSI0Q",
+        "cost_usd": 0.04,
+        "prompt": "An engraved ornamental corner flourish for the top left corner of a page: a curling pine sprig with needles and a tiny cone, scrollwork in the manner of an 1885 engraved poster border, brown-black ink with a touch of green wash, on a plain pure white background, the ornament hugging the top-left corner only, the rest empty."
+      }
+    },
+    {
+      "path": "decor/corner-sprig-top-right.webp",
+      "width": 600,
+      "height": 586,
+      "kind": "ornament",
+      "title": "Corner sprig (top-right)",
+      "alt": "An engraved pine-sprig corner flourish with amber scrollwork.",
+      "use": "Page or card corner ornament, transparent. The four files are mirrors of one drawing.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_OAjGRcrZGFTuul4fzz9gSI0Q",
+        "cost_usd": 0.04,
+        "prompt": "An engraved ornamental corner flourish for the top left corner of a page: a curling pine sprig with needles and a tiny cone, scrollwork in the manner of an 1885 engraved poster border, brown-black ink with a touch of green wash, on a plain pure white background, the ornament hugging the top-left corner only, the rest empty."
+      }
+    },
+    {
+      "path": "decor/divider-pine-branch.webp",
+      "width": 2000,
+      "height": 910,
+      "kind": "divider",
+      "title": "Pine branch divider",
+      "alt": "A horizontal pine branch with two cones in ink and green wash.",
+      "use": "Section divider, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_Mz10oYb4NgruG1pj1WkTj1ei",
+        "cost_usd": 0.04,
+        "prompt": "A single horizontal pine branch lying flat across the full width of the image, with long soft needles and two small pine cones, ink line and deep green watercolor wash, on a plain pure white background, nothing else, centered vertically, thin and long."
+      }
+    },
+    {
+      "path": "decor/footer-forest.webp",
+      "width": 3000,
+      "height": 693,
+      "kind": "footer",
+      "title": "Footer forest",
+      "alt": "Rolling hills of pines in layered teal and pine-green washes with small amber lanterns.",
+      "use": "Full-width footer strip, transparent above the hills.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_Ec6qZEqF1efCJvrOVxK7hC4r",
+        "cost_usd": 0.04,
+        "prompt": "A long panoramic landscape strip: rolling low hills covered with rows of pine tree silhouettes, painted as layered flat watercolor washes, far hills pale teal, middle hills deeper teal-green, nearest hills deep pine green, a few tiny amber lantern dots among the trees. All of it sits in the lower third of the image; the upper two thirds is plain empty cream paper. The landscape runs edge to edge."
+      }
+    },
+    {
+      "path": "decor/growth-of-the-network.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "illustration",
+      "title": "Growth of the network",
+      "alt": "An engraved pine with roots before amber sun rays, three pine flags with one, three and many stars, and a blank ribbon banner, after the 1885 flag history poster.",
+      "use": "Roadmap (docs/README.md): one VPS plus home, then US and Europe, then many. Captions go in HTML.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_oTdpUbvpI38vg4jzF37jR2Mx",
+        "cost_usd": 0.04,
+        "prompt": "An engraved poster in the manner of the 1885 History of US Flags reference, hand-tinted: at the center a large engraved pine tree with its roots showing, behind it a sunburst of fine ink rays in amber, and three small flags on poles fanning out from beside the tree, each a white flag with a green pine, getting larger from left to right: the first with one star, the second with three stars, the third with many stars. A blank ribbon banner across the top with no lettering. Below, empty cream space. No eagle, no red, no blue, no text."
+      }
+    },
+    {
+      "path": "decor/paper-tile.webp",
+      "width": 512,
+      "height": 512,
+      "kind": "texture",
+      "title": "Paper tile",
+      "alt": "A faint seamless cream paper grain around #fefaf0.",
+      "use": "Tiling page background (background: url(...) repeat). Made with ImageMagick, not generated."
+    },
+    {
+      "path": "decor/social-card.webp",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card",
+      "alt": "A pine with roots, a white pine flag and an amber star on the right; on the left \"The Pineroot Network\", \"Root access to your own identity.\" and \"pineroot.net · Planted 2026\".",
+      "use": "1200x630 Open Graph and Twitter card. Text set in P052 with ImageMagick.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_UxiAtavKDFeG0AaDwKmAabh3",
+        "cost_usd": 0.04,
+        "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
+      }
+    },
+    {
+      "path": "decor/stamp-planted-2026.webp",
+      "width": 1200,
+      "height": 804,
+      "kind": "illustration",
+      "title": "Planted 2026 stamp",
+      "alt": "A perforated postage stamp with \"$5\" in the corner, \"PINEROOT\" running up the side and a white pine flag captioned \"PLANTED 2026\", after the 1968 Washington's Cruisers stamp.",
+      "use": "Mail page decoration; $5 is the $5 VPS. Transparent outside the perforations.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_5ugu4QBXyy5JhbjoFSjx5Oim",
+        "cost_usd": 0.04,
+        "prompt": "A postage stamp designed exactly in the layout of the 1968 Washington's Cruisers Flag stamp reference: white perforated edges, an outer frame, the value exactly \"$5\" in the top left corner, the word exactly \"PINEROOT\" running vertically up the left side, and in the cream inner panel a white flag with a green pine tree, with the caption below it exactly \"PLANTED 2026\". Printed in deep pine green and amber gold ink only."
+      }
+    },
+    {
+      "path": "decor/title-page-charter.webp",
+      "width": 1073,
+      "height": 1600,
+      "kind": "illustration",
+      "title": "Charter title page",
+      "alt": "An 18th-century style title page: \"THE CHARTER CONCERNING THE TRUE ORIGINAL EXTENT AND END OF A DIGITAL COMMONWEALTH.\", a woodcut pine, and \"PINEROOT: Printed and Sold by THE FELLOWS, 2026.\", with \"you@pineroot.net\" handwritten at the top, after the 1773 Boston Locke title page.",
+      "use": "Charter page header or print cover.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ng3AVSDhT7xw0H9T1uCej1Zb",
+        "cost_usd": 0.04,
+        "prompt": "A pamphlet title page set in 18th-century letterpress, exactly in the layout of the 1773 Boston Locke title page reference: widely letter-spaced serif capitals, thin printed rules between lines, aged cream paper. The lines are exactly: \"THE CHARTER\" then \"CONCERNING THE\" then \"TRUE ORIGINAL EXTENT AND END\" then \"OF A\" then \"DIGITAL COMMONWEALTH.\" then a small woodcut pine tree ornament, then a rule, then \"PINEROOT:\" then \"Printed and Sold by THE FELLOWS, 2026.\" At the very top a faint handwritten owner's inscription in brown ink reading exactly \"you@pineroot.net\". Black ink type, the pine ornament in deep green."
+      }
+    },
+    {
+      "path": "heroes/alternates/fellowship-campfire-flux.webp",
+      "width": 1600,
+      "height": 1200,
+      "kind": "hero-alternate",
+      "title": "Fellowship under the pines (Flux take)",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "use": "A softer, more painterly alternate of the same hero made by Flux.",
+      "generated": {
+        "engine": "VidLab flux-2-pro",
+        "vidlab_generation": "gen_0anozdjoP17VSbmpELhTdzpf",
+        "cost_usd": 0.08,
+        "prompt": "Dusk in a clearing under tall eastern white pines. Four friends in modern casual clothes (a wool coat, a flannel shirt, a hoodie, a knit cap) sit on logs around a small campfire, each with an open laptop on their knees, seen from a little distance, faces small and simple. A punched-tin colonial lantern hangs from a pine branch, its light painted as amber dots. A small home server box sits on a tree stump with a tiny pine tree sticker on it. Teal dusk sky, amber firelight washes, cozy fellowship mood."
+      }
+    },
+    {
+      "path": "heroes/alternates/home-planted-2026-flux.webp",
+      "width": 1600,
+      "height": 1200,
+      "kind": "hero-alternate",
+      "title": "Planted 2026 (Flux take)",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "use": "A softer, more painterly alternate of the same hero made by Flux.",
+      "generated": {
+        "engine": "VidLab flux-2-pro",
+        "vidlab_generation": "gen_y6kFrcssOX4JeSsrnw2cYKdZ",
+        "cost_usd": 0.08,
+        "prompt": null
+      }
+    },
+    {
+      "path": "heroes/alternates/keys-kite-and-key-flux.webp",
+      "width": 1600,
+      "height": 1200,
+      "kind": "hero-alternate",
+      "title": "Your keys (Flux take)",
+      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key.",
+      "use": "A softer, more painterly alternate of the same hero made by Flux.",
+      "generated": {
+        "engine": "VidLab flux-2-pro",
+        "vidlab_generation": "gen_Mg04Bs4RKTrOTW34qbusblUH",
+        "cost_usd": 0.08,
+        "prompt": "An old wrought-iron skeleton key in the foreground, large, its bow (handle) shaped like a tiered pine tree and its bit (teeth) shaped like spreading roots. The key hangs from a kite string that rises diagonally up into a pale teal sky where a diamond-shaped kite flies, the kite painted with a small green pine tree. Far away a tiny ink zig-zag of lightning from a soft cloud, a gentle nod to Benjamin Franklin's kite and key experiment. Rolling hills with pines below."
+      }
+    },
+    {
+      "path": "heroes/alternates/network-signal-lanterns-flux.webp",
+      "width": 1600,
+      "height": 1200,
+      "kind": "hero-alternate",
+      "title": "Signal lanterns (Flux take)",
+      "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
+      "use": "A softer, more painterly alternate of the same hero made by Flux.",
+      "generated": {
+        "engine": "VidLab flux-2-pro",
+        "vidlab_generation": "gen_70N3Y8CnZENKb8Eq0lGWhqIs",
+        "cost_usd": 0.08,
+        "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+      }
+    },
+    {
+      "path": "heroes/charter-writing-desk-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "The charter on a writing desk (wide)",
+      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone.",
+      "use": "Charter page hero (docs/foundation.md). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_aqlEcVLHDBYFlxTYQRjAT9k7",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/charter-writing-desk.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "The charter on a writing desk",
+      "alt": "An open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone.",
+      "use": "Charter page hero (docs/foundation.md). 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_JL2UELmVYZpTv3eef1okvBUG",
+        "cost_usd": 0.04,
+        "prompt": "Thomas Jefferson's portable mahogany writing desk (a lap desk with a hinged sloped writing board), open on a table, no person. On the desk a parchment sheet headed in elegant copperplate script with exactly the words \"In Fellowship, Planted 2026.\" and below it wavy illegible lines of script and a block of looping illegible signature flourishes, like the Declaration of Independence reference. A goose quill standing in a pewter inkwell, an amber gold wax seal stamped with a small pine tree on the parchment corner, a sprig of pine needles and one pine cone lying on the desk. Behind, a small paned window showing pine trees in soft teal wash."
+      }
+    },
+    {
+      "path": "heroes/fellowship-campfire-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "Fellowship under the pines (wide)",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "use": "Who belongs section, community pages. 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_C9J8AoZJTxFMrjJA6kBdHEtW",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/fellowship-campfire.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "Fellowship under the pines",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "use": "Who belongs section, community pages. 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_4ZYwgfC5vyKmDwzKgarJTfOc",
+        "cost_usd": 0.04,
+        "prompt": "Dusk in a clearing under tall eastern white pines. Four friends in modern casual clothes (a wool coat, a flannel shirt, a hoodie, a knit cap) sit on logs around a small campfire, each with an open laptop on their knees, seen from a little distance, faces small and simple. A punched-tin colonial lantern hangs from a pine branch, its light painted as amber dots. A small home server box sits on a tree stump with a tiny pine tree sticker on it. Teal dusk sky, amber firelight washes, cozy fellowship mood."
+      }
+    },
+    {
+      "path": "heroes/fork-seedling-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "Plant a new commonwealth (wide)",
+      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind.",
+      "use": "The 10-minute member fork (cw init-stewards --fork-from). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_j2TuDpmTdb5HgFNIUeBVehhX",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/fork-seedling.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "Plant a new commonwealth",
+      "alt": "Two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind.",
+      "use": "The 10-minute member fork (cw init-stewards --fork-from). 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_gmPbb23uq9Z7EnWAbQ0Y1Wz7",
+        "cost_usd": 0.04,
+        "prompt": "Close view at ground level: two hands gently press a small pine seedling into dark soil. Beside it lies a pine cone split open with winged pine seeds scattered on the moss. An open brass pocket watch lies on the moss, its hands at about ten minutes past twelve. Behind, slightly out of focus, a tall grown pine tree with its roots showing over a bank. Morning teal sky, amber light on the brass watch."
+      }
+    },
+    {
+      "path": "heroes/gatehouse-in-the-pines-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "The gatehouse (wide)",
+      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\".",
+      "use": "pineroot.net gatehouse landing page. 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_rDCcAa0a9LXeYFnTc7e90w1b",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/gatehouse-in-the-pines.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "The gatehouse",
+      "alt": "A log gatehouse on a fieldstone base at the edge of a pine forest, its gate half open, a white pine flag on the roof, a lantern by the gate and a carved sign reading \"Pineroot\".",
+      "use": "pineroot.net gatehouse landing page. 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_VWjfYYbOJAbcNbAN2flQgsd4",
+        "cost_usd": 0.04,
+        "prompt": "A sturdy log gatehouse on a fieldstone base at the edge of a deep pine forest, a wooden gate standing half open, a dirt path leading through it into tall pines. On a pole on the gatehouse roof flies a white flag bearing a green pine tree, like the Appeal to Heaven flag reference but with no lettering. A punched-tin lantern hangs by the gate. A small carved wooden sign beside the gate reads exactly \"Pineroot\". Teal sky, late afternoon amber light."
+      }
+    },
+    {
+      "path": "heroes/home-planted-2026-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "Planted 2026 (wide)",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "use": "Front page hero (docs/index.md, pineroot.net). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_RcnYZMEFmRXcXakh7C6B1QWc",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/home-planted-2026.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "Planted 2026",
+      "alt": "A single eastern white pine on a grassy mound, its roots spreading underground in cutaway with three amber knots where they fork, a small white pine flag on a pole beside it and an amber star in a teal sky with fine ink sun rays.",
+      "use": "Front page hero (docs/index.md, pineroot.net). 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_2ManbTp2ONdsTTjgm0wdK2gg",
+        "cost_usd": 0.04,
+        "prompt": null
+      }
+    },
+    {
+      "path": "heroes/keys-kite-and-key-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "Your keys (wide)",
+      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key.",
+      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_DqEVNrU9OMuTnqWvjQBElGGI",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/keys-kite-and-key.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "Your keys",
+      "alt": "An iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key.",
+      "use": "Security and key ownership (docs/security-and-drills.md, docs/specifications.md). 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_qziHjs0YQUle3vi6kC0DyrOy",
+        "cost_usd": 0.04,
+        "prompt": "An old wrought-iron skeleton key in the foreground, large, its bow (handle) shaped like a tiered pine tree and its bit (teeth) shaped like spreading roots. The key hangs from a kite string that rises diagonally up into a pale teal sky where a diamond-shaped kite flies, the kite painted with a small green pine tree. Far away a tiny ink zig-zag of lightning from a soft cloud, a gentle nod to Benjamin Franklin's kite and key experiment. Rolling hills with pines below."
+      }
+    },
+    {
+      "path": "heroes/mail-post-rider-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "you@pineroot.net (wide)",
+      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\".",
+      "use": "Member mail (docs/future-legacy-services.md). 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ZIZch5MLibMppugSB3GWkRqz",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/mail-post-rider.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "you@pineroot.net",
+      "alt": "A colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\".",
+      "use": "Member mail (docs/future-legacy-services.md). 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ptZnrXq3NnliWeuJ2EjqEfoq",
+        "cost_usd": 0.04,
+        "prompt": "A colonial post rider on a brown horse trotting along a dirt road through a pine forest, tricorn hat, leather saddlebag with a small pine tree emblem. In the large foreground, a folded letter in cream paper lying on a mossy stone, sealed with an amber gold wax seal stamped with a pine tree, addressed in elegant copperplate handwriting with exactly the text \"you@pineroot.net\" and nothing else written. Teal sky."
+      }
+    },
+    {
+      "path": "heroes/network-signal-lanterns-wide.webp",
+      "width": 2000,
+      "height": 1125,
+      "kind": "hero-wide",
+      "title": "Signal lanterns (wide)",
+      "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
+      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 16:9 panorama extended from the 4:3 hero, for page-top banners.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_QlEhIkV4DycXKea0jyZhllP2",
+        "cost_usd": 0.04,
+        "prompt": "Extend this exact illustration into a wide 16:9 panorama. Keep the whole original picture unchanged in the center, same subject, same size, same composition, same lettering, same watercolor and ink style on cream paper, same colors (deep pine green, teal, amber gold, cream). Continue the scene naturally to the left and right with more of the same landscape and pine trees, and keep the soft uneven deckled cream paper edge all around. Do not add any new text or figures. AVOID: purple, violet, navy, red, glow, any new lettering."
+      }
+    },
+    {
+      "path": "heroes/network-signal-lanterns.webp",
+      "width": 1600,
+      "height": 1195,
+      "kind": "hero",
+      "title": "Signal lanterns",
+      "alt": "Night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
+      "use": "Architecture and topology (docs/architecture.md): VPS, home server and future hosts linked by encrypted tunnels. 4:3 like the promo paintings.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_TVNy2U1ihTjULqud9IOX1j5l",
+        "cost_usd": 0.04,
+        "prompt": "Night landscape in deep teal and pine-green washes, no blue-violet. Three hills: on the nearest hill a lantern on a tall wooden post beside a pine; on the middle hill a small log cabin with one warm amber lit window beside a pine; across a calm sea on a far hill a smaller lantern on a post beside a pine. Fine dashed ink lines arc from lantern to cabin to the far lantern, like signals passing between them. A small three-masted sailing ship on the water, drawn like the 1898 Pine Tree Flag booklet. Small amber stars in the teal night sky."
+      }
+    },
+    {
+      "path": "icons/application-discovery.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: application-discovery",
+      "alt": "A brass spyglass.",
+      "use": "The applicationDiscovery capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/authorization.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: authorization",
+      "alt": "A signet ring and a pine wax seal.",
+      "use": "The authorization capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/charter.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: charter",
+      "alt": "A rolled scroll with a seal.",
+      "use": "Site icon: charter. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/communications.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: communications",
+      "alt": "A green letter with an amber pine seal.",
+      "use": "The communications capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/docs.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: docs",
+      "alt": "A closed bound book.",
+      "use": "Site icon: docs. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/event.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: event",
+      "alt": "A brass hand bell.",
+      "use": "The event capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/federation.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: federation",
+      "alt": "Three linked rings.",
+      "use": "The federation capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/git.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: git",
+      "alt": "A pine twig branching in two.",
+      "use": "Site icon: git. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/home.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: home",
+      "alt": "A log cabin among pines.",
+      "use": "Site icon: home. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/identity.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: identity",
+      "alt": "An iron key with a pine-tree bow.",
+      "use": "The identity capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/install.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: install",
+      "alt": "A pine cone dropping seeds into a hand.",
+      "use": "Site icon: install. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/invite.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: invite",
+      "alt": "A calling card tied with a ribbon.",
+      "use": "Site icon: invite. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/mail.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: mail",
+      "alt": "An envelope with an @ wax seal.",
+      "use": "Site icon: mail. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/node.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: node",
+      "alt": "A lantern on a post.",
+      "use": "Site icon: node. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/publishing.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: publishing",
+      "alt": "A hand printing press and a broadside.",
+      "use": "The publishing capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "icons/recovery.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: recovery",
+      "alt": "Three hands each holding a key piece.",
+      "use": "Site icon: recovery. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/security.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: security",
+      "alt": "A padlock with a pine.",
+      "use": "Site icon: security. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_ewYk3iNrTF2LMd9jEt8V9XRM",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 a small log cabin; 2 a closed bound book; 3 a rolled scroll; 4 a padlock with a pine tree on its body; 5 a pine twig branching into two like a git branch; 6 a pine cone dropping seeds into an open hand; 7 a lantern on a wooden post; 8 an envelope sealed with a round wax seal showing an @ sign; 9 three hands each holding one piece of a key."
+      }
+    },
+    {
+      "path": "icons/storage.webp",
+      "width": 256,
+      "height": 256,
+      "kind": "icon",
+      "title": "Icon: storage",
+      "alt": "An iron-banded chest.",
+      "use": "The storage capability in specs/capabilities-v0.json. 256 px, transparent.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_lmFWOD5dQGVezaeWE2qKTmIS",
+        "cost_usd": 0.04,
+        "prompt": "A sheet of 9 icons in a 3 by 3 grid, left to right, top to bottom: 1 an iron key whose bow is a pine tree; 2 a signet ring beside a round wax seal; 3 an iron-banded wooden chest; 4 a folded letter with a wax seal; 5 a broadside sheet coming off a small wooden hand printing press; 6 three interlinked rings; 7 a brass hand bell; 8 a brass spyglass telescope; 9 a calling card tied with a ribbon."
+      }
+    },
+    {
+      "path": "spots/pillar-charter.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Pillar 1: civic charter and right to fork",
+      "alt": "A rolled charter tied with green ribbon, a forked pine twig under the ribbon and an amber wax seal.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_bihhfDTBOvgrtuum3cAUPZS3",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a rolled parchment charter tied with a deep green ribbon, a forked pine twig tucked under the ribbon, and a small amber wax seal hanging from a cord."
+      }
+    },
+    {
+      "path": "spots/pillar-independence.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Pillar 4: founder-independence",
+      "alt": "An open pine cone with winged seeds drifting away on the wind.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_mJDYHI9O7eNy23lb1jEZY5cU",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: an open pine cone with winged pine seeds drifting away on the breeze in a gentle arc."
+      }
+    },
+    {
+      "path": "spots/pillar-infrastructure.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Pillar 3: infrastructure and data sovereignty",
+      "alt": "A birdhouse on a pine trunk holding a tiny server, its cable running into the roots, an open ledger at the foot of the tree.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_QQiEYx5qL3qq7T1zhtkWVx9f",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a little wooden birdhouse nailed to a pine trunk with a tiny server computer inside showing one amber light, a cable running from it down into the tree roots, and an open ledger book resting at the foot of the tree."
+      }
+    },
+    {
+      "path": "spots/pillar-keys.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Pillar 2: cryptographic sovereignty",
+      "alt": "A pine-bow key on a closed laptop and a second key split into three puzzle pieces, two fitted together (2-of-3 friend recovery).",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_dG57tnUYP4z4rap3d2pibBUp",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: an iron skeleton key with a pine tree shaped bow lying on a closed silver laptop, and beside it a second key broken into three puzzle pieces, two of the pieces fitted together and the third waiting."
+      }
+    },
+    {
+      "path": "spots/pillar-network.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Pillar 5: network sovereignty",
+      "alt": "Two punched-tin lanterns on posts joined by a dashed line through a low hedge.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_it3HMy3BxbRLjnbRkZ9RhjFT",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: two punched-tin colonial lanterns on two short wooden posts, a fine dashed ink line running between them and passing through a small hedge, the pinholes of the lanterns shown as tiny amber dots, no light beams, no rays, no glow, no halo around the lanterns."
+      }
+    },
+    {
+      "path": "spots/rule-identity.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Rule 2: identity separated from membership",
+      "alt": "Four separate things on a wooden tray: a key, a pine token, a paper tag and a lantern.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_76XU56Cbae1Y7H9s2S7fck8i",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: four separate small objects laid out on a wooden tray with clear space between them: an iron key, a round wooden token carved with a pine tree, a small paper tag on a string, and a little lantern."
+      }
+    },
+    {
+      "path": "spots/rule-member-built.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Rule 3: small foundation, member-built world",
+      "alt": "A fieldstone carved with a pine, with a birdhouse, a small workbench and a toolbox built around it.",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_SqXmvz1P3HDHZHkMs4WrwMYS",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a squared fieldstone foundation stone carved with a small pine tree, with a handmade wooden birdhouse, a tiny workbench and an open wooden toolbox built on and around it."
+      }
+    },
+    {
+      "path": "spots/rule-two-ways.webp",
+      "width": 640,
+      "height": 640,
+      "kind": "spot",
+      "title": "Rule 1: one society, two ways to participate",
+      "alt": "A fork in a forest path with a signpost reading \"Members\" and \"Builders\".",
+      "use": "640 px spot illustration for the pillar and rule lists in docs/foundation.md and docs/index.md.",
+      "generated": {
+        "engine": "VidLab nano-banana-pro",
+        "vidlab_generation": "gen_PrfmLxvvlyC4yzMk4illuuWU",
+        "cost_usd": 0.04,
+        "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a fork in a forest footpath among small pines with a wooden signpost whose two arms read exactly \"Members\" and \"Builders\"."
+      }
+    },
+    {
+      "path": "wikipedia/appeal-to-heaven-flag-book.webp",
+      "width": 682,
+      "height": 494,
+      "kind": "reference",
+      "title": "Woodcut of the 1775 Appeal to Heaven flag",
+      "alt": "Woodcut of the 1775 Appeal to Heaven flag: a tiered pine on a mound under bold capitals.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "An-Appeal-to-Heavan-Flag-Book.png",
+        "license": "unknown: not found on Wikimedia Commons under this name",
+        "author": null,
+        "url": null
+      }
+    },
+    {
+      "path": "wikipedia/appeal-to-heaven-flag-engraving.webp",
+      "width": 221,
+      "height": 189,
+      "kind": "reference",
+      "title": "Engraving of the Appeal to Heaven flag waving on a pole.",
+      "alt": "Engraving of the Appeal to Heaven flag waving on a pole.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Appealtoheaven.png",
+        "license": "Public domain",
+        "author": "E. Benjamin Andrews (1844-1917)",
+        "url": "https://commons.wikimedia.org/wiki/File:Appealtoheaven.png"
+      }
+    },
+    {
+      "path": "wikipedia/appeal-to-heaven-flag.webp",
+      "width": 1280,
+      "height": 854,
+      "kind": "reference",
+      "title": "The Appeal to Heaven flag",
+      "alt": "The Appeal to Heaven flag: white field, green pine, \"AN APPEAL TO HEAVEN\".",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "An_Appeal_to_Heaven_Flag.svg",
+        "license": "Public domain",
+        "author": "Joseph Reed (flag design)",
+        "url": "https://commons.wikimedia.org/wiki/File:An_Appeal_to_Heaven_Flag.svg"
+      }
+    },
+    {
+      "path": "wikipedia/benjamin-franklin-portrait-duplessis.webp",
+      "width": 1625,
+      "height": 2000,
+      "kind": "reference",
+      "title": "Oil portrait of Benjamin Franklin.",
+      "alt": "Oil portrait of Benjamin Franklin.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "author": "Joseph-Siffred Duplessis",
+        "url": "https://commons.wikimedia.org/wiki/File:Joseph_Siffrein_Duplessis_-_Benjamin_Franklin_-_Google_Art_Project.jpg"
+      }
+    },
+    {
+      "path": "wikipedia/declaration-of-independence.webp",
+      "width": 1685,
+      "height": 2000,
+      "kind": "reference",
+      "title": "The engrossed Declaration of Independence.",
+      "alt": "The engrossed Declaration of Independence.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "United_States_Declaration_of_Independence.jpg",
+        "license": "Public domain",
+        "author": "Second Continental Congress; reproduction by William Stone",
+        "url": "https://commons.wikimedia.org/wiki/File:United_States_Declaration_of_Independence.jpg"
+      }
+    },
+    {
+      "path": "wikipedia/locke-civil-government-boston-1773.webp",
+      "width": 250,
+      "height": 405,
+      "kind": "reference",
+      "title": "Title page of Locke's Essay Concerning the True Original Extent and End of Civil Government, Boston 1773.",
+      "alt": "Title page of Locke's Essay Concerning the True Original Extent and End of Civil Government, Boston 1773.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "LockeTreatiseAmerica.png",
+        "license": "Public domain",
+        "author": "Edes and Gill, printers, Boston 1773",
+        "url": "https://commons.wikimedia.org/wiki/File:LockeTreatiseAmerica.png"
+      }
+    },
+    {
+      "path": "wikipedia/maine-ensign.webp",
+      "width": 1200,
+      "height": 800,
+      "kind": "reference",
+      "title": "Ensign of Maine",
+      "alt": "Ensign of Maine: DIRIGO over a pine with an anchor.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Ensign_of_Maine.svg",
+        "license": "Public domain",
+        "author": "Himasaram",
+        "url": "https://commons.wikimedia.org/wiki/File:Ensign_of_Maine.svg"
+      }
+    },
+    {
+      "path": "wikipedia/maine-flag-1901-1909.webp",
+      "width": 1200,
+      "height": 807,
+      "kind": "reference",
+      "title": "Maine flag 1901 to 1909",
+      "alt": "Maine flag 1901 to 1909: a pine and a blue star on a buff field.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Flag_of_Maine_(1901–1909).svg",
+        "license": "Public domain",
+        "author": "DevinCook",
+        "url": "https://commons.wikimedia.org/wiki/File:Flag_of_Maine_(1901–1909).svg"
+      }
+    },
+    {
+      "path": "wikipedia/maine-state-flag.webp",
+      "width": 1200,
+      "height": 946,
+      "kind": "reference",
+      "title": "Flag of the State of Maine with its seal.",
+      "alt": "Flag of the State of Maine with its seal.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Flag_of_the_State_of_Maine.svg",
+        "license": "CC BY-SA 4.0",
+        "author": "Enzwell",
+        "url": "https://commons.wikimedia.org/wiki/File:Flag_of_the_State_of_Maine.svg"
+      }
+    },
+    {
+      "path": "wikipedia/massachusetts-flag-1908-1971.webp",
+      "width": 1200,
+      "height": 720,
+      "kind": "reference",
+      "title": "Massachusetts flag 1908 to 1971",
+      "alt": "Massachusetts flag 1908 to 1971: a pine on a shield.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Flag_of_Massachusetts_(1908–1971).svg",
+        "license": "CC BY-SA 4.0",
+        "author": "RoyFocker 12",
+        "url": "https://commons.wikimedia.org/wiki/File:Flag_of_Massachusetts_(1908–1971).svg"
+      }
+    },
+    {
+      "path": "wikipedia/massachusetts-naval-ensign.webp",
+      "width": 960,
+      "height": 576,
+      "kind": "reference",
+      "title": "Naval ensign of Massachusetts",
+      "alt": "Naval ensign of Massachusetts: a flat green pine on white.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Naval_Ensign_of_Massachusetts.svg",
+        "license": "Public domain",
+        "author": "Himasaram",
+        "url": "https://commons.wikimedia.org/wiki/File:Naval_Ensign_of_Massachusetts.svg"
+      }
+    },
+    {
+      "path": "wikipedia/pine-tree-flag-illustration-1898.webp",
+      "width": 250,
+      "height": 341,
+      "kind": "reference",
+      "title": "Chromolithograph of the Pine Tree Flag of the Navy, 1775, with ships.",
+      "alt": "Chromolithograph of the Pine Tree Flag of the Navy, 1775, with ships.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Pine_Tree_Flag_illustration_(MADELIA,_MINN_1898_CHASE_&_SANBORN,_AMERICAN_FLAG_HISTORY_BOOKLET).jpg",
+        "license": "Public domain",
+        "author": "Chase and Sanborn, 1898 flag history booklet",
+        "url": "https://commons.wikimedia.org/wiki/File:Pine_Tree_Flag_illustration_(MADELIA,_MINN_1898_CHASE_&_SANBORN,_AMERICAN_FLAG_HISTORY_BOOKLET).jpg"
+      }
+    },
+    {
+      "path": "wikipedia/thomas-jefferson-portrait-mather-brown.webp",
+      "width": 1566,
+      "height": 2000,
+      "kind": "reference",
+      "title": "Oil portrait of Thomas Jefferson.",
+      "alt": "Oil portrait of Thomas Jefferson.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Mather_Brown_-_Thomas_Jefferson_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "author": "Mather Brown",
+        "url": "https://commons.wikimedia.org/wiki/File:Mather_Brown_-_Thomas_Jefferson_-_Google_Art_Project.jpg"
+      }
+    },
+    {
+      "path": "wikipedia/thomas-paine-portrait.webp",
+      "width": 1485,
+      "height": 2000,
+      "kind": "reference",
+      "title": "Portrait of Thomas Paine.",
+      "alt": "Portrait of Thomas Paine.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Thomas_Paine_rev1.jpg",
+        "license": "Public domain",
+        "author": "Auguste Millière after George Romney",
+        "url": "https://commons.wikimedia.org/wiki/File:Thomas_Paine_rev1.jpg"
+      }
+    },
+    {
+      "path": "wikipedia/us-flags-history-1885.webp",
+      "width": 921,
+      "height": 757,
+      "kind": "reference",
+      "title": "1885 poster of the growth of the US flag, with an eagle and crossed flags.",
+      "alt": "1885 poster of the growth of the US flag, with an eagle and crossed flags.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "1885_History_of_US_flags_med.jpg",
+        "license": "Public domain",
+        "author": "Unknown 1885 textbook artist",
+        "url": "https://commons.wikimedia.org/wiki/File:1885_History_of_US_flags_med.jpg"
+      }
+    },
+    {
+      "path": "wikipedia/vermont-flag.webp",
+      "width": 1200,
+      "height": 720,
+      "kind": "reference",
+      "title": "Flag of Vermont with its pine seal.",
+      "alt": "Flag of Vermont with its pine seal.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Flag_of_Vermont.svg",
+        "license": "Public domain",
+        "author": "Simtropolitan, after Denelson83",
+        "url": "https://commons.wikimedia.org/wiki/File:Flag_of_Vermont.svg"
+      }
+    },
+    {
+      "path": "wikipedia/washington-cruisers-flag-stamp-1968.webp",
+      "width": 1278,
+      "height": 805,
+      "kind": "reference",
+      "title": "1968 6-cent US stamp of Washington's Cruisers Flag, 1775.",
+      "alt": "1968 6-cent US stamp of Washington's Cruisers Flag, 1775.",
+      "use": "Historical seed image the generated set was drawn from. Converted to WebP, at most 2000 px.",
+      "source": {
+        "original_file": "Washington's_Cruisers_Flag_-_Historic_Flag_Series_-_6c_1968_issue_U.S._stamp.jpg",
+        "license": "Public domain",
+        "author": "Bureau of Engraving and Printing",
+        "url": "https://commons.wikimedia.org/wiki/File:Washington's_Cruisers_Flag_-_Historic_Flag_Series_-_6c_1968_issue_U.S._stamp.jpg"
+      }
+    }
+  ]
+}
