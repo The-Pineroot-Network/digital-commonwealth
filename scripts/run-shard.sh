@@ -73,6 +73,7 @@ required_files = [
     "flake.nix",
     "nix/package.nix",
     "nix/module.nix",
+    "nix/mail-bridge-module.nix",
     "nix/disko.nix",
     "scripts/kexec-install-operator.sh",
     "deploy/systemd/commonwealth-operator.service",
@@ -121,6 +122,7 @@ PY
     if command -v nix >/dev/null 2>&1; then
       nix_out="$(nix build --no-write-lock-file --no-link --print-out-paths .#commonwealth-operator)"
       "${nix_out}/bin/commonwealth-operator" --help >/dev/null
+      "${nix_out}/bin/commonwealth-mail-bridge" --help >/dev/null
       "${nix_out}/bin/cw" --help >/dev/null
 
       python3 -B - "${nix_out}" <<'PY'

@@ -66,6 +66,16 @@
             imports = [ ./nix/module.nix ];
             services.commonwealth-operator.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.commonwealth-operator;
           };
+        commonwealth-mail-bridge =
+          {
+            pkgs,
+            lib,
+            ...
+          }:
+          {
+            imports = [ ./nix/mail-bridge-module.nix ];
+            services.commonwealth-mail-bridge.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.commonwealth-operator;
+          };
         default = self.nixosModules.commonwealth-operator;
       };
 

@@ -22,7 +22,7 @@
     "test:bridges": "node --test bridges/test/*.test.js",
     "drills": "node cli/cw.js drills",
     "start:operator": "node cli/operator_daemon.js",
-    "test:operator": "node --test test/operator_daemon.test.js"
+    "test:operator": "node --test test/operator_daemon.test.js test/mail_bridge_daemon.test.js"
   },
   "dependencies": {
     "hypercore": "11.41.2",

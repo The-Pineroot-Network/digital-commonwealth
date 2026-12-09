@@ -311,12 +311,17 @@
     const isExternal = isExternalRecipient(toValue);
     const consentWrap = document.getElementById('mail-external-consent-wrap');
     const sendBtn = document.getElementById('mail-send-btn');
+    const liveOutbound = Boolean(state.status && state.status.outboundGatewayConfigured);
 
     consentWrap.hidden = !isExternal;
     if (!isExternal) {
       document.getElementById('mail-external-consent').checked = false;
     }
-    sendBtn.textContent = isExternal ? 'Queue external mail' : 'Send internal mail';
+    sendBtn.textContent = isExternal
+      ? liveOutbound
+        ? 'Send external mail'
+        : 'Queue external mail'
+      : 'Send internal mail';
   }
 
   function isExternalMailItem(item) {
@@ -589,6 +594,7 @@
     renderTopbarStatus();
     renderIdentity();
     renderPeers();
+    updateMailComposeMode();
   }
 
   async function refreshAll() {
@@ -715,16 +721,21 @@
           ? document.getElementById('mail-external-consent').checked
           : false;
 
-        await apiRequest('/api/mail/send', {
+        const sendRes = await apiRequest('/api/mail/send', {
           method: 'POST',
           body: { to, subject, body, acknowledgeUnencryptedGateway }
         });
         document.getElementById('mail-compose-form').reset();
         updateMailComposeMode();
         await loadMail();
+        const sentViaResend = Boolean(
+          sendRes && sendRes.result && sendRes.result.deliveryStatus === 'sent'
+        );
         showBanner(
           isExternalRecipient(to)
-            ? 'External mail queued for gateway delivery.'
+            ? sentViaResend
+              ? 'External mail sent via Resend.'
+              : 'External mail queued for gateway delivery.'
             : 'Encrypted internal mail sent.'
         );
       }).catch((err) => showBanner(err.message, true));

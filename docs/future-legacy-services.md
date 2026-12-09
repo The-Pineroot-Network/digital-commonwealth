@@ -21,9 +21,9 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
   Messages route directly peer-to-peer over `Hyperswarm` and `BlindMirrorStore` between Pineroot members.
   Internal member correspondence never touches SMTP or DNS.
 
-- **Outside internet inbound (`25/tcp` to `X25519` in RAM):**
-  When an outsider emails `you@pineroot.net`, a small SMTP receiver on the `$5` NixOS VPS looks up the member's `X25519` public key from `CharterLedger`.
-  It seals the message with `ChaCha20-Poly1305` in memory, writes only ciphertext into `BlindMirrorStore` labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` and discards the plaintext immediately.
+- **Outside internet inbound (Resend MX + Svix webhook to `X25519` in RAM):**
+  When an outsider emails `you@pineroot.net`, Resend's receiving MX (`receive.forge.rmta.net`) fires a Svix-signed `email.received` webhook to `https://inbound.pineroot.net/webhooks/resend` on the NixOS operator (`commonwealth-mail-bridge`).
+  The bridge fetches the message over TLS into memory, resolves `<handle>@pineroot.net` against `CharterLedger`, seals the message to the member's `X25519` public key with `ChaCha20-Poly1305` in RAM, appends only ciphertext labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` to `Hypercore` and `BlindMirrorStore` and writes zero plaintext to disk.
 
 - **Outside internet outbound (HTTPS API or `465`/`587` TLS via Resend):**
   Operators pair **Cloudflare Registrar + Free DNS** (`~$10` to `$12/year` wholesale) on `pineroot.net` with **Resend** using verified `resend._domainkey` DKIM and `send` / `rsend` return-path SPF records ([terraform/dns.tf](../terraform/dns.tf)).
