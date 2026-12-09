@@ -8,7 +8,7 @@ resource "cloudflare_dns_record" "pages_a_108" {
   type    = "A"
   content = "185.199.108.153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv4 anycast address 1"
 }
 
@@ -18,7 +18,7 @@ resource "cloudflare_dns_record" "pages_a_109" {
   type    = "A"
   content = "185.199.109.153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv4 anycast address 2"
 }
 
@@ -28,7 +28,7 @@ resource "cloudflare_dns_record" "pages_a_110" {
   type    = "A"
   content = "185.199.110.153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv4 anycast address 3"
 }
 
@@ -38,7 +38,7 @@ resource "cloudflare_dns_record" "pages_a_111" {
   type    = "A"
   content = "185.199.111.153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv4 anycast address 4"
 }
 
@@ -48,7 +48,7 @@ resource "cloudflare_dns_record" "pages_aaaa_8000" {
   type    = "AAAA"
   content = "2606:50c0:8000::153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv6 anycast address 1"
 }
 
@@ -58,7 +58,7 @@ resource "cloudflare_dns_record" "pages_aaaa_8001" {
   type    = "AAAA"
   content = "2606:50c0:8001::153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv6 anycast address 2"
 }
 
@@ -68,7 +68,7 @@ resource "cloudflare_dns_record" "pages_aaaa_8002" {
   type    = "AAAA"
   content = "2606:50c0:8002::153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv6 anycast address 3"
 }
 
@@ -78,7 +78,7 @@ resource "cloudflare_dns_record" "pages_aaaa_8003" {
   type    = "AAAA"
   content = "2606:50c0:8003::153"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages IPv6 anycast address 4"
 }
 
@@ -88,7 +88,7 @@ resource "cloudflare_dns_record" "www" {
   type    = "CNAME"
   content = "the-pineroot-network.github.io"
   ttl     = 1
-  proxied = false
+  proxied = true
   comment = "GitHub Pages www subdomain CNAME"
 }
 
