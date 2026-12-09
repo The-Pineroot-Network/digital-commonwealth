@@ -1,3 +1,5 @@
+import html
+import json
 import re
 import sys
 import tempfile
@@ -322,16 +324,48 @@ class SiteArtTests(unittest.TestCase):
                 self.assertIn(
                     '<link rel="apple-touch-icon" href="images/brand/favicon/apple-touch-icon.png">', page_html
                 )
-                self.assertIn(
-                    '<meta property="og:image" content="https://pineroot.net/images/decor/social-card.png">',
-                    page_html,
-                )
+                self.assertIn('<link rel="manifest" href="site.webmanifest">', page_html)
+                self.assertRegex(page_html, r'<meta property="og:image" content="https://pineroot\.net/images/[^"]+\.png">')
                 self.assertIn('<meta name="twitter:card" content="summary_large_image">', page_html)
                 self.assertIn(
                     '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">', page_html
                 )
                 self.assertIn('class="brand-mark"', page_html)
                 self.assertIn('class="foot-forest"', page_html)
+
+    def test_share_tags_are_unique_per_page_and_point_at_real_cards(self):
+        pages = list(self.rendered) + [self.out / "404.html"]
+        seen_desc, seen_image = {}, {}
+        for html_file in pages:
+            page_html = html_file.read_text(encoding="utf-8")
+            desc = re.search(r'<meta name="description" content="([^"]+)">', page_html)[1]
+            image = re.search(r'<meta property="og:image" content="https://pineroot\.net/([^"]+)">', page_html)[1]
+            with self.subTest(page=html_file.name):
+                self.assertNotIn(desc, seen_desc, f"same description as {seen_desc.get(desc)}")
+                self.assertNotIn(image, seen_image, f"same og:image as {seen_image.get(image)}")
+                self.assertLessEqual(len(html.unescape(desc)), 160)
+                self.assertIn(f'<meta property="og:description" content="{desc}">', page_html)
+                self.assertIn(f'<meta name="twitter:image" content="https://pineroot.net/{image}">', page_html)
+                self.assertIn('<meta name="twitter:image:alt" content="', page_html)
+                self.assertTrue((self.out / image).is_file(), image)
+            seen_desc[desc] = seen_image[image] = html_file.name
+
+    def test_root_favicon_and_web_manifest(self):
+        self.assertTrue((self.out / "favicon.ico").is_file())
+        manifest = json.loads(self._read("site.webmanifest"))
+        self.assertEqual(manifest["short_name"], "Pineroot")
+        for icon in manifest["icons"]:
+            self.assertTrue((self.out / icon["src"].lstrip("/")).is_file(), icon["src"])
+
+    def test_readme_only_art_stays_off_the_site(self):
+        index_html = self._read("index.html")
+        self.assertNotIn("readme-only", index_html)
+        self.assertNotIn("home-planted-2026-wide", index_html)
+        self.assertNotIn('alt="The Pineroot Network" width="420"', index_html)
+        self.assertIn("<title>The Pineroot Network: root access to your own identity</title>", index_html)
+        readme = (REPO_ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+        self.assertIn("images/heroes/home-planted-2026-wide.webp", readme)
+        self.assertIn("images/brand/seal.webp", readme)
 
     def test_not_found_page(self):
         not_found_html = self._read("404.html")

@@ -345,12 +345,12 @@
     },
     {
       "path": "brand/seal.png",
-      "width": 1200,
-      "height": 1200,
+      "width": 500,
+      "height": 500,
       "kind": "seal",
       "title": "The Pineroot seal",
       "alt": "A round seal reading \"THE PINEROOT NETWORK\" and \"PLANTED 2026\" with four amber stars, a pine with roots in the center over a crossed key and quill, and a ribbon reading \"LIBERTAS · COMMUNITAS · SCIENTIA\".",
-      "use": "PNG copy of seal.webp for GitHub (organization avatar, README) and other places that need PNG. Transparent outside the ring.",
+      "use": "500x500 PNG copy of seal.webp, kept under GitHub's 1 MB limit for the organization avatar. Transparent outside the ring.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
         "vidlab_generation": "gen_n7aZlIukeBFVlx1uBeL2xjNs",
@@ -611,6 +611,111 @@
         "prompt": "A wide landscape banner: on the right third a single eastern white pine on a grassy mound with its roots showing in cutaway below the ground line, with a small white pine flag on a pole and an amber star; the left two thirds is calm empty cream paper with only a faint teal sky wash, left empty for text."
       },
       "mode": "both"
+    },
+    {
+      "path": "social/foundation.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Charter and founding principles",
+      "alt": "\"Charter and founding principles\" and \"Five pillars, three rules and the right to fork.\" on cream paper, beside a painting: an open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone.",
+      "use": "Open Graph and Twitter card for docs/foundation.md (og:image and twitter:image on foundation.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/charter-writing-desk-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/architecture.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: System architecture",
+      "alt": "\"System architecture\" and \"Peer to peer on Holepunch, from one VPS and a home server.\" on cream paper, beside a painting: night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
+      "use": "Open Graph and Twitter card for docs/architecture.md (og:image and twitter:image on architecture.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/network-signal-lanterns-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/specifications.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Protocol and capability specifications",
+      "alt": "\"Protocol and capability specifications\" and \"Keys, the charter ledger and eight capabilities.\" on cream paper, beside a painting: two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind.",
+      "use": "Open Graph and Twitter card for docs/specifications.md (og:image and twitter:image on specifications.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/fork-seedling-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/security-and-drills.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Security model and survival drills",
+      "alt": "\"Security model and survival drills\" and \"Built to outlive any host, founder or server.\" on cream paper, beside a painting: an iron skeleton key whose bow is a pine tree and whose bit is roots, hanging from a kite string; the kite carries a pine and flies in a teal sky with a tiny lightning bolt, a nod to Franklin's kite and key.",
+      "use": "Open Graph and Twitter card for docs/security-and-drills.md (og:image and twitter:image on security-and-drills.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/keys-kite-and-key-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/future-legacy-services.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Clearnet gatehouse and mail bridge",
+      "alt": "\"Clearnet gatehouse and mail bridge\" and \"you@pineroot.net with zero plaintext on disk.\" on cream paper, beside a painting: a colonial post rider on a brown horse on a road through pines, and in front a sealed letter with an amber pine wax seal addressed \"you@pineroot.net\".",
+      "use": "Open Graph and Twitter card for docs/future-legacy-services.md (og:image and twitter:image on future-legacy-services.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/mail-post-rider-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/README.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Documentation and roadmap",
+      "alt": "\"Documentation and roadmap\" and \"Every document and what comes next.\" on cream paper, beside a painting: four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "use": "Open Graph and Twitter card for docs/README.md (og:image and twitter:image on README.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "heroes/fellowship-campfire-wide.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
+    },
+    {
+      "path": "social/404.png",
+      "width": 1200,
+      "height": 630,
+      "kind": "social",
+      "title": "Social card: Page not found",
+      "alt": "\"Page not found\" and \"This trail leads nowhere.\" on cream paper, beside a painting: a hiker with a lantern looking puzzled at a trail post whose blank signs point every way, empty space on the left for text.",
+      "use": "Open Graph and Twitter card for docs/404.md (og:image and twitter:image on 404.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
+      "generated": {
+        "engine": "ImageMagick",
+        "converted_from": "decor/404-lost-in-the-pines.webp",
+        "note": "Painting cropped to 680x630 on the right with a cream fade; text set in P052 on #fefaf0."
+      },
+      "mode": "light"
     },
     {
       "path": "decor/social-card.webp",
