@@ -56,7 +56,7 @@ flowchart TD
 | [commonwealth/bridges/](commonwealth/bridges/index.js) | Optional bridges | Optional two-way identity link for Urbit ships (`%commonwealth`) and optional public announcer for Nostr readers |
 | [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS server packaging | One-command reproducible Linux server image, firewall rules, automated off-site SSH backup timer and outbound home-ISP mode |
 | [deploy/](deploy/README.md) | Standard Linux fallback | Plain `systemd` setup script (`scripts/bootstrap-operator.sh`) for running an operator node on Ubuntu or Debian without NixOS or Docker |
-| [terraform/](terraform/README.md) | GitHub safety rules | Protects the `main` branch on the public GitHub mirror with required tests and secret-leak blocking |
+| [terraform/](terraform/README.md) | GitHub and Cloudflare edge | Protects `main` on GitHub and manages `pineroot.net` Cloudflare DNSSEC, TLS and Resend mail records |
 | [scripts/run-shard.sh](scripts/run-shard.sh) | Portable test runner | Runs all six parallel test suites locally, on GitHub Actions or on any future self-hosted Git runner |
 
 ### Quickstart

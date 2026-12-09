@@ -16,7 +16,7 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 | [Capability Schema](../specs/capabilities-v0.json) | Language-agnostic 8-capability JSON schema for app builders |
 | [JavaScript Workspace](../commonwealth/README.md) | JavaScript workspace layout, test commands and `cw` CLI usage |
 | [Operator Deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, outbound home-ISP CGNAT and plain `systemd` operator setup |
-| [Terraform Guardrails](../terraform/README.md) | GitHub `main` branch rulesets and secret-scanning guardrails |
+| [Terraform Guardrails](../terraform/README.md) | GitHub `main` branch rulesets, `pineroot.net` Cloudflare edge and Resend DNS records |
 
 ### Suggested reading paths
 
@@ -27,7 +27,7 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 ## Current status and active roadmap
 
 Pineroot's core software and operator packaging are built and verified locally.
-The next milestones verify live WAN and home-ISP resilience, ship the daily client and `pineroot.net` gatehouse bridge and confirm onboarding with real volunteers.
+The next milestones verify live WAN and home-ISP resilience, ship the daily member client and `you@pineroot.net` mail bridge and confirm onboarding with real volunteers.
 
 | Milestone | Status | Details |
 |---|---|---|
@@ -36,8 +36,9 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily clie
 | Tier 2 optional bridges (`Urbit`, `Nostr`) | Complete | Passes `4/4` tests (`35/35` total across `commonwealth/`) for `%commonwealth` ship links and public posts |
 | Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, outbound home-ISP profile and plain `systemd` installer |
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
+| Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
 | Live WAN and home-ISP drill | Next | Launch 1 public `$5` NixOS VPS plus `$0` home `--outbound-only` server, then expand to 3-node failover |
-| Daily member client, `pineroot.net` gatehouse and `you@pineroot.net` mail bridge | Queued | Daily terminal or `127.0.0.1` client, static `pineroot.net` gatehouse and zero-plaintext mail bridge |
+| Daily member client and `you@pineroot.net` mail bridge | Queued | Daily terminal or `127.0.0.1` client over `@commonwealth/sdk` plus zero-plaintext `X25519` inbound and Resend outbound mail bridge |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
 ### Recommended next steps
@@ -46,9 +47,9 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily clie
    Stand up `1` public `$5` NixOS VPS plus the `$0` home `--outbound-only` NixOS server (on ordinary cable, fiber, cellular or satellite CGNAT) for complete data survival.
    Verify live `Hypercore` mirroring, `git bundle` sync and encrypted SSH `.cwbackup` pulls, then expand to `OVHcloud US` + `Hetzner Europe` + home server for cross-region live failover and lower latency.
 
-2. **Daily member client, static `pineroot.net` gatehouse and `you@pineroot.net` mail bridge:**
-   Ship the daily terminal or `127.0.0.1` client over `@commonwealth/sdk` alongside the 1-page static `pineroot.net` gatehouse.
-   Wire the zero-plaintext-at-rest `X25519` inbound and Amazon SES outbound mail bridge ([future-legacy-services.md](future-legacy-services.md)).
+2. **Daily member client and `you@pineroot.net` mail bridge:**
+   Ship the daily terminal or `127.0.0.1` client over `@commonwealth/sdk` so members can chat, read mail and sync Git repositories directly.
+   Wire the zero-plaintext-at-rest `X25519` inbound and Resend outbound mail bridge ([future-legacy-services.md](future-legacy-services.md)).
 
 3. **Three-person onboarding usability check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)):**
    Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12`.

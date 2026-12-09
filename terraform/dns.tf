@@ -1,6 +1,6 @@
 # GitHub Pages apex A/AAAA and www CNAME records for pineroot.net, plus
-# defensive anti-spoofing mail records until the you@pineroot.net X25519
-# and Amazon SES mail bridge goes live.
+# Resend outbound DKIM/SPF records and defensive anti-spoofing mail records
+# ahead of the you@pineroot.net X25519 inbound mail bridge.
 
 resource "cloudflare_dns_record" "pages_a_108" {
   zone_id = var.cloudflare_zone_id
@@ -110,17 +110,17 @@ resource "cloudflare_dns_record" "spf_deny" {
   content = "\"v=spf1 -all\""
   ttl     = 1
   proxied = false
-  comment = "Reject unauthorized senders until Amazon SES outbound is enabled"
+  comment = "Reject direct apex senders; outbound mail uses Resend send.pineroot.net return-path"
 }
 
 resource "cloudflare_dns_record" "dmarc_reject" {
   zone_id = var.cloudflare_zone_id
   name    = "_dmarc.pineroot.net"
   type    = "TXT"
-  content = "\"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;\""
+  content = "\"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=r;\""
   ttl     = 1
   proxied = false
-  comment = "Strict DMARC anti-spoofing policy for pineroot.net"
+  comment = "Strict DMARC anti-spoofing policy with subdomain return-path SPF alignment"
 }
 
 resource "cloudflare_dns_record" "dkim_wildcard_revoke" {

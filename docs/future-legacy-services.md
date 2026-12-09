@@ -8,10 +8,10 @@ Replacing or deleting the `pineroot.net` domain never interrupts member chat, in
 Active fellowship rooms, internal mail and `git bundle` code hosting run inside the peer mesh via signed numeric `contact-bundle.json` sockets (`49737/udp`).
 Nodes connect directly without domain names, cloud accounts or central servers ([specifications.md](specifications.md)).
 
-The clearnet domain (`https://pineroot.net`) hosts a single quiet, zero-tracker, zero-cookie static HTML gatehouse.
+The clearnet domain (`https://pineroot.net`) serves our live zero-JavaScript, zero-tracker, zero-cookie static HTML gatehouse, built from `docs/*.md` by [build_docs_html.py](../scripts/build_docs_html.py) and fronted by Cloudflare DNSSEC and TLS ([terraform/](../terraform/README.md)).
 It carries the pine-tree-with-roots emblem, `LIBERTAS · COMMUNITAS · SCIENTIA`, **The Pineroot Network** (`Planted 2026 · A Digital Commonwealth`) and `Founding Membership · By Invitation`.
-It points invited builders to the public code mirror and `cw-invite:v0:` onboarding instructions.
-The gatehouse exposes zero member rosters, runs no public sign-up spam form and verifies static artifacts against `sha256-bundle-manifest-v0`.
+It points invited builders to the public code mirror, charter and `cw-invite:v0:` onboarding instructions.
+The gatehouse exposes zero member rosters and runs no public sign-up spam form.
 
 ## Two-lane member mail and external SMTP bridge
 
@@ -25,10 +25,10 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
   When an outsider emails `you@pineroot.net`, a small SMTP receiver on the `$5` NixOS VPS looks up the member's `X25519` public key from `CharterLedger`.
   It seals the message with `ChaCha20-Poly1305` in memory, writes only ciphertext into `BlindMirrorStore` labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` and discards the plaintext immediately.
 
-- **Outside internet outbound (`465` or `587` TLS via Amazon SES):**
-  Operators pair **Cloudflare Registrar + Free DNS** (`~$10` to `$12/year` wholesale) on `pineroot.net` with **Amazon SES** (`$0.10` per `1,000` emails via three DKIM and MX records).
-  Paid AWS Route 53 DNS is skipped because Cloudflare Free DNS handles those records.
-  Amazon SES delivers member mail to Gmail and Outlook inboxes instead of hitting `$5` VPS port-25 blocks.
+- **Outside internet outbound (HTTPS API or `465`/`587` TLS via Resend):**
+  Operators pair **Cloudflare Registrar + Free DNS** (`~$10` to `$12/year` wholesale) on `pineroot.net` with **Resend** using verified `resend._domainkey` DKIM and `send` / `rsend` return-path SPF records ([terraform/dns.tf](../terraform/dns.tf)).
+  Cloudflare Free DNS publishes those records alongside strict DMARC (`p=reject; adkim=s; aspf=r`) and wildcard DKIM revocation for unconfigured selectors.
+  Resend delivers member mail to Gmail and Outlook inboxes without hitting `$5` VPS port-25 blocks.
 
 - **Billing-privacy fallback:**
   If registrar billing anonymity outweighs external SMTP deliverability, operators register through `Njalla` instead.
