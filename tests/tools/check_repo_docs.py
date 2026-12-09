@@ -12,6 +12,7 @@ RETIRED_DIRS = ("research", "lab", "results", "phases", "adr")
 REQUIRED_DOCS = (
     "README.md",
     "CLAUDE.md",
+    "docs/index.md",
     "docs/README.md",
     "docs/foundation.md",
     "docs/architecture.md",
@@ -202,20 +203,20 @@ def _check_required_docs(root, errors):
             if not non_empty or not TAGLINE_RE.match(non_empty[-1]):
                 errors.append(f"{rel}: must end with a standalone bold tagline ('**...**')")
 
-        if rel in ("README.md", "docs/README.md") and not REMAINS_OPEN_RE.search(text):
+        if rel in ("README.md", "docs/index.md", "docs/README.md") and not REMAINS_OPEN_RE.search(text):
             errors.append(f"{rel}: missing explicit open-scope statement matching 'remain(s) open'")
 
-        if rel == "README.md":
+        if rel in ("README.md", "docs/index.md"):
             saw_quickstart = False
             for lineno, line in prose_lines:
                 if line.strip() == "### Quickstart":
                     saw_quickstart = True
                     continue
                 if saw_quickstart and HEADING_2_OR_3_RE.match(line):
-                    errors.append(f"README.md:{lineno}: unexpected heading after '### Quickstart'")
+                    errors.append(f"{rel}:{lineno}: unexpected heading after '### Quickstart'")
                     break
             if not saw_quickstart:
-                errors.append("README.md: missing '### Quickstart' heading")
+                errors.append(f"{rel}: missing '### Quickstart' heading")
 
 
 def _check_markdown_hygiene(root, errors):

@@ -1,7 +1,7 @@
 resource "github_repository" "monorepo" {
   name        = var.github_repository_name
   description = "The Pineroot Network (pineroot.net, Planted 2026): An invite-only P2P digital commonwealth for hackers, builders and self-hosters."
-  # Keep GitHub Pages disabled so README.md is the repository front page.
+  # Keep homepage_url unset while GitHub Pages runs on the .github.io staging address.
   homepage_url = null
   visibility   = "public"
 
@@ -160,4 +160,27 @@ resource "github_repository_ruleset" "main" {
       }
     }
   }
+}
+
+resource "github_repository_pages" "docs" {
+  repository = github_repository.monorepo.name
+  build_type = "workflow"
+}
+
+resource "github_repository_environment" "github_pages" {
+  repository          = github_repository.monorepo.name
+  environment         = "github-pages"
+  can_admins_bypass   = true
+  prevent_self_review = false
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "github_pages_main" {
+  repository     = github_repository.monorepo.name
+  environment    = github_repository_environment.github_pages.environment
+  branch_pattern = "main"
 }

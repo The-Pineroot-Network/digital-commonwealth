@@ -59,6 +59,13 @@ def broken_links(root):
                 target = (source.parent / path).resolve()
                 if target.is_relative_to(root) and target.exists():
                     continue
+                if (
+                    (root / "README.md").is_symlink()
+                    and source.resolve() == (root / "README.md").resolve()
+                ):
+                    target = (root / path).resolve()
+                    if target.is_relative_to(root) and target.exists():
+                        continue
             except (OSError, RuntimeError, ValueError):
                 pass
             yield f"{source.relative_to(root)}:{number}: unresolved link {destination!r}"

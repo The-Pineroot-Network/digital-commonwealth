@@ -49,6 +49,37 @@ class MarkdownLinkTests(unittest.TestCase):
                 ["docs/source.md:5: unresolved link '../missing.md#section'"],
             )
 
+    def test_chained_readme_symlinks_resolve_root_and_doc_relative_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+            (root / "docs").mkdir()
+            (root / "flake.nix").touch()
+            (root / "docs" / "foundation.md").touch()
+            (root / "docs" / "index.md").write_text(
+                "[Root file](flake.nix)\n"
+                "[Doc via docs/](docs/foundation.md)\n"
+                "[Missing](missing.md)\n",
+                encoding="utf-8",
+            )
+            (root / "docs" / "README.md").symlink_to("index.md")
+            (root / "README.md").symlink_to("docs/README.md")
+
+            (root / "docs" / "other.md").write_text(
+                "[Bad root-relative link](docs/foundation.md)\n",
+                encoding="utf-8",
+            )
+
+            self.assertEqual(
+                list(broken_links(root)),
+                [
+                    "README.md:3: unresolved link 'missing.md'",
+                    "docs/README.md:3: unresolved link 'missing.md'",
+                    "docs/index.md:3: unresolved link 'missing.md'",
+                    "docs/other.md:1: unresolved link 'docs/foundation.md'",
+                ],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
