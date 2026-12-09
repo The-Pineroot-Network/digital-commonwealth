@@ -11,7 +11,7 @@ This workspace implements the open digital-commonwealth engine (`@commonwealth/*
 | [packages/sdk/](packages/sdk/index.js) | `@commonwealth/sdk` | Eight sandboxed app capabilities (`identity`, `authorization`, `storage`, `communications`, `publishing`, `federation`, `event` and `applicationDiscovery`) and `pear://` verification |
 | [cli/cw.js](cli/cw.js) and [cli/operator_daemon.js](cli/operator_daemon.js) | `cw` CLI and daemon | Member onboarding, steward voting, backup, recovery, Test 12 recording, survival drills and the raw-UDP operator node daemon |
 | [services/](services/index.js) | Member services | End-to-end encrypted channels, opt-in public archives, blind-mirrored private mail and P2P `git bundle` repository sharing |
-| [bridges/](bridges/index.js) | Optional bridges | Two-way Urbit ship attestations ([commonwealth-bridge.hoon](bridges/urbit/desk/app/commonwealth-bridge.hoon)) and Nostr BIP-340 public event export |
+| [bridges/](bridges/index.js) | Optional bridges | Two-way Urbit ship attestations ([commonwealth-bridge.hoon](bridges/urbit/desk/app/commonwealth-bridge.hoon)), Nostr BIP-340 public event export and the Resend `pineroot.net` zero-plaintext mail bridge ([resend_mail_bridge.js](bridges/resend/resend_mail_bridge.js)) |
 
 ## Locked dependencies and licenses
 

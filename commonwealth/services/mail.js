@@ -16,6 +16,7 @@ const REQUIRED_MAIL_SCOPES = Object.freeze([
 const INTERNAL_INDICATOR = '[INTERNAL-E2EE]';
 const EXTERNAL_INDICATOR = '[EXTERNAL-UNENCRYPTED-GATEWAY]';
 const EXTERNAL_GATEWAY_SCOPE = 'communications:external_gateway';
+const EXTERNAL_MAIL_TOPIC = 'mail-external';
 
 class SilentDowngradeError extends Error {
   constructor(codeOrMessage, details = null) {
@@ -171,6 +172,10 @@ class MailService {
       this.ctx.event.emit('mail:received', msg);
     }
 
+    return this._listSortedInbox();
+  }
+
+  async _listSortedInbox() {
     const keys = await this.ctx.storage.listKeys();
     const inboxMessages = [];
     for (const key of keys) {
@@ -192,6 +197,9 @@ class MailService {
     toExternalAddress,
     subject,
     body,
+    replyTo = null,
+    inReplyTo = null,
+    localDomain = null,
     acknowledgeUnencryptedGateway = false
   }) {
     if (typeof toExternalAddress !== 'string' || toExternalAddress.trim().length === 0) {
@@ -203,6 +211,19 @@ class MailService {
         'SILENT_DOWNGRADE_FORBIDDEN: internal member IDs must never be routed over the external unencrypted gateway'
       );
     }
+
+    if (typeof localDomain === 'string' && localDomain.trim().length > 0) {
+      const angleMatch = cleanAddress.match(/<([^<>]+)>/);
+      const addrPart = angleMatch ? angleMatch[1].trim() : cleanAddress;
+      const atIdx = addrPart.lastIndexOf('@');
+      const recipientDomain = atIdx >= 0 ? addrPart.slice(atIdx + 1).replace(/[<>]/g, '').trim() : '';
+      if (recipientDomain.toLowerCase() === localDomain.trim().toLowerCase()) {
+        throw new SilentDowngradeError(
+          'SILENT_DOWNGRADE_FORBIDDEN: internal commonwealth domain recipients must use peer-to-peer internal mail'
+        );
+      }
+    }
+
     if (acknowledgeUnencryptedGateway !== true) {
       throw new ExternalGatewayConsentError(
         'EXTERNAL_GATEWAY_CONSENT_REQUIRED: acknowledgeUnencryptedGateway must be true'
@@ -219,9 +240,92 @@ class MailService {
       toExternalAddress: cleanAddress,
       subject: String(subject || ''),
       body: String(body || ''),
+      replyTo: replyTo ? String(replyTo).trim() : null,
+      inReplyTo: inReplyTo ? String(inReplyTo).trim() : null,
       confidentialityIndicator: EXTERNAL_INDICATOR,
       queuedForTier3Gateway: true
     };
+  }
+
+  async syncExternalGatewayInbox({
+    gatewayFeedKeys = [],
+    trustedGatewayEd25519Pubs = null,
+    minBlocks = 0
+  } = {}) {
+    if (!this.ctx.authorization.hasScope(EXTERNAL_GATEWAY_SCOPE)) {
+      throw new ExternalGatewayConsentError(
+        `EXTERNAL_GATEWAY_SCOPE_REQUIRED: missing "${EXTERNAL_GATEWAY_SCOPE}"`
+      );
+    }
+
+    if (minBlocks > 0 && Array.isArray(gatewayFeedKeys)) {
+      for (const fk of gatewayFeedKeys) {
+        await this.ctx.communications.syncRemoteOutbox(fk, { minBlocks });
+      }
+    }
+
+    const envelopes = await this.ctx.communications.receiveEncrypted({
+      topic: EXTERNAL_MAIL_TOPIC,
+      senderFeedKeys: gatewayFeedKeys
+    });
+
+    let trustedSet = null;
+    if (Array.isArray(trustedGatewayEd25519Pubs)) {
+      trustedSet = new Set(
+        trustedGatewayEd25519Pubs
+          .map((pub) => String(pub || '').trim().toLowerCase())
+          .filter((pub) => /^[0-9a-f]{64}$/.test(pub))
+      );
+    }
+
+    for (const env of envelopes) {
+      if (trustedSet && !trustedSet.has(String(env.senderEd25519Pub || '').toLowerCase())) {
+        throw new SilentDowngradeError('UNTRUSTED_EXTERNAL_GATEWAY_SIGNER');
+      }
+
+      const payload = env.payload;
+      if (!payload || typeof payload !== 'object' || payload.confidentialityIndicator !== EXTERNAL_INDICATOR) {
+        throw new SilentDowngradeError('EXTERNAL_MAIL_MISSING_GATEWAY_INDICATOR');
+      }
+      if (!payload.messageId) continue;
+
+      const inboxKey = `inbox/${payload.messageId}`;
+      const existing = await this.ctx.storage.get(inboxKey);
+      if (existing) continue;
+
+      const msg = {
+        messageId: payload.messageId,
+        threadId: payload.threadId || payload.messageId,
+        senderId: env.senderId,
+        senderEd25519Pub: env.senderEd25519Pub,
+        recipientId: this.ctx.memberId,
+        externalFrom: String(payload.externalFrom || ''),
+        externalTo: Array.isArray(payload.externalTo) ? payload.externalTo.map(String) : [],
+        externalReplyTo: Array.isArray(payload.externalReplyTo) ? payload.externalReplyTo.map(String) : [],
+        rfcMessageId: payload.rfcMessageId ? String(payload.rfcMessageId) : null,
+        inReplyTo: payload.inReplyTo ? String(payload.inReplyTo) : null,
+        authentication:
+          payload.authentication && typeof payload.authentication === 'object'
+            ? {
+                spf: payload.authentication.spf || null,
+                dkim: payload.authentication.dkim || null,
+                dmarc: payload.authentication.dmarc || null
+              }
+            : null,
+        subject: String(payload.subject || ''),
+        body: String(payload.body || ''),
+        sentAt: env.sentAt,
+        sentAtMs: payload.sentAtMs || env.sentAt * 1000,
+        feedKeyHex: env.feedKeyHex,
+        seq: env.seq,
+        confidentialityIndicator: EXTERNAL_INDICATOR
+      };
+
+      await this.ctx.storage.put(inboxKey, msg);
+      this.ctx.event.emit('mail:received', msg);
+    }
+
+    return this._listSortedInbox();
   }
 }
 
@@ -231,6 +335,7 @@ module.exports = {
   INTERNAL_INDICATOR,
   EXTERNAL_INDICATOR,
   EXTERNAL_GATEWAY_SCOPE,
+  EXTERNAL_MAIL_TOPIC,
   SilentDowngradeError,
   ExternalGatewayConsentError,
   MailService
