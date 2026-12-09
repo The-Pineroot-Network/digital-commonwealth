@@ -69,6 +69,8 @@ node cli/cw.js --help
 ```
 
 <!-- readme-only -->
+<img src="images/decor/footer-forest.webp" alt="Rolling hills of pines in layered teal and pine-green washes with small amber lanterns." width="100%">
+
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="images/brand/seal-dark.webp"><img src="images/brand/seal.webp" alt="The Pineroot seal: a pine with roots over a crossed key and quill, ringed by THE PINEROOT NETWORK and PLANTED 2026." width="160"></picture></p>
 <!-- /readme-only -->
 
