@@ -14,7 +14,7 @@ This directory holds declarative Terraform configuration for **The Pineroot Netw
 
 1. **Zone and transport (`zone.tf`):** Enables DNSSEC, `full` SSL, Always Use HTTPS, automatic HTTPS rewrites, TLS 1.2 minimum, TLS 1.3, HTTP/3, Brotli and IPv6 on `pineroot.net`.
 2. **Bot and origin hygiene (`zone.tf`):** Disables browser edge caching (`browser_cache_ttl = 0`) and enables Cloudflare Bot Fight Mode without managed `robots.txt` overrides.
-3. **Mail and anti-spoofing DNS (`dns.tf`):** Publishes Resend outbound DKIM (`resend._domainkey`) and return-path SPF CNAMEs (`rsend` and `send`), alongside apex Null MX (`priority = 0`, `.`), strict `v=spf1 -all`, `v=DMARC1; p=reject` and wildcard DKIM revocation for unconfigured selectors.
+3. **Mail and anti-spoofing DNS (`dns.tf`):** Publishes Resend outbound DKIM (`resend._domainkey`) and return-path SPF CNAMEs (`rsend` and `send`), alongside apex Null MX (`priority = 0`, `.`), strict apex `v=spf1 -all`, `v=DMARC1; p=reject` (`adkim=s; aspf=r`) and wildcard DKIM revocation for unconfigured selectors.
 
 ## Remote state and CI gating
 
