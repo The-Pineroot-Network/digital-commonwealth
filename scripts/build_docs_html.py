@@ -838,12 +838,20 @@ def _collect_heading_ids(lines: list[str]) -> set[str]:
 
 
 def _strip_index_hero_preamble(lines: list[str]) -> list[str]:
-    """Omit leading H1 and Pineroot subtitle lines when rendering the index hero banner."""
+    """Omit leading H1, Pineroot subtitle lines and README hero art when rendering the index hero banner.
+
+    The README's <picture> above the first H2 is GitHub's copy of the hero art;
+    the site draws its own hero, so it is dropped here rather than shown twice.
+    """
     out: list[str] = []
     saw_h1 = False
     before_h2 = True
+    in_picture = False
     for line in lines:
         stripped = line.strip()
+        if before_h2 and (in_picture or stripped.startswith("<picture")):
+            in_picture = "</picture>" not in stripped
+            continue
         if before_h2:
             heading_match = ATX_HEADING_RE.match(line)
             if heading_match:
