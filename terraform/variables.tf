@@ -34,3 +34,17 @@ variable "github_org_billing_email" {
   default     = "redacted@pineroot.invalid"
   sensitive   = true
 }
+
+variable "inbound_mail_bridge_ipv4" {
+  type        = string
+  description = "IPv4 address of the zero-plaintext inbound mail webhook host, populated from a sealed Actions secret so live operator addresses stay out of public HCL."
+  default     = ""
+  sensitive   = true
+}
+
+variable "inbound_mail_bridge_ipv6" {
+  type        = string
+  description = "IPv6 address of the zero-plaintext inbound mail webhook host, populated from a sealed Actions secret so live operator addresses stay out of public HCL."
+  default     = ""
+  sensitive   = true
+}

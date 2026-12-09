@@ -171,6 +171,20 @@ resource "github_actions_secret" "resend_send_api_key" {
   value_encrypted = "H30pt7oIJNUeu8vwmpwuvek7fMaXF2POOcwMnXXiWUFnSa4MzCycBrqUbW1+MzmfiCY7NeglWGZpiz4Aes3dXxwcX+SKVmCE2iQyqKc6+9woD800"
 }
 
+resource "github_actions_secret" "inbound_mail_bridge_ipv4" {
+  repository      = github_repository.monorepo.name
+  secret_name     = "INBOUND_MAIL_BRIDGE_IPV4"
+  key_id          = "3380204578043523366"
+  value_encrypted = "kWovBapyItw7kXlP7yXG6zDrAy+H8Vb8q91XE/Tr6TwPEWXuTT0jPna/67EXDdbwAaaI6+xSMucwFDWeGQ=="
+}
+
+resource "github_actions_secret" "inbound_mail_bridge_ipv6" {
+  repository      = github_repository.monorepo.name
+  secret_name     = "INBOUND_MAIL_BRIDGE_IPV6"
+  key_id          = "3380204578043523366"
+  value_encrypted = "IkM3JYpAOKh5dPGveYYw2wYCJZRkIPnA/sI6OqjwGibpvNt1qVR8xu2OpcFvqw7WCLSU0ypISef4vtJgtIO+2NLNurV0FcLE5zrQbc5h+m1LeOjZ5VbW"
+}
+
 resource "github_repository_environment" "terraform_production" {
   repository          = github_repository.monorepo.name
   environment         = "terraform-production"

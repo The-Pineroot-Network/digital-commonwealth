@@ -92,15 +92,42 @@ resource "cloudflare_dns_record" "www" {
   comment = "GitHub Pages www subdomain CNAME"
 }
 
-resource "cloudflare_dns_record" "null_mx" {
+moved {
+  from = cloudflare_dns_record.null_mx
+  to   = cloudflare_dns_record.inbound_mx
+}
+
+resource "cloudflare_dns_record" "inbound_mx" {
   zone_id  = var.cloudflare_zone_id
   name     = "pineroot.net"
   type     = "MX"
   priority = 0
-  content  = "."
+  content  = "receive.forge.rmta.net"
   ttl      = 1
   proxied  = false
-  comment  = "RFC 7505 Null MX until X25519 inbound mail bridge is deployed"
+  comment  = "Resend inbound receiving MX forwarding to zero-plaintext X25519 mail bridge"
+}
+
+resource "cloudflare_dns_record" "inbound_webhook_a" {
+  count   = nonsensitive(var.inbound_mail_bridge_ipv4 != "") ? 1 : 0
+  zone_id = var.cloudflare_zone_id
+  name    = "inbound.pineroot.net"
+  type    = "A"
+  content = var.inbound_mail_bridge_ipv4
+  ttl     = 1
+  proxied = false
+  comment = "DNS-only ACME TLS endpoint for Resend Svix inbound mail webhooks"
+}
+
+resource "cloudflare_dns_record" "inbound_webhook_aaaa" {
+  count   = nonsensitive(var.inbound_mail_bridge_ipv6 != "") ? 1 : 0
+  zone_id = var.cloudflare_zone_id
+  name    = "inbound.pineroot.net"
+  type    = "AAAA"
+  content = var.inbound_mail_bridge_ipv6
+  ttl     = 1
+  proxied = false
+  comment = "DNS-only IPv6 ACME TLS endpoint for Resend Svix inbound mail webhooks"
 }
 
 resource "cloudflare_dns_record" "spf_deny" {
