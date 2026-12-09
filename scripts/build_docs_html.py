@@ -950,8 +950,8 @@ def _render_pineroot_hero() -> str:
         '    <p class="hero-lede">The Pineroot Network is an invitation-only, noncommercial peer-to-peer digital commonwealth grounded in classical liberal principles. Members hold their own keys and connect directly with end-to-end encryption that no government, cloud host or founder can shut down.</p>\n'
         '    <p class="hero-actions">\n'
         '      <a class="button primary" href="foundation.html">Read the charter</a>\n'
-        '      <a class="button" href="README.html">Roadmap</a>\n'
-        f'      <a class="button" href="{html.escape(SITE_SOURCE, quote=True)}">GitHub</a>\n'
+        '      <a class="button" href="README.html">View active roadmap</a>\n'
+        f'      <a class="hero-link" href="{html.escape(SITE_SOURCE, quote=True)}">Browse source on GitHub</a>\n'
         "    </p>\n"
         "  </div>\n"
         "</header>"
