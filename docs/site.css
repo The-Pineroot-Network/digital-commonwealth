@@ -1,5 +1,5 @@
 /* The Pineroot Network website: docs/*.md compiled by scripts/build_docs_html.py.
-   Warm cream paper, plum-lavender ink, gold and teal,
+   Warm cream paper, deep pine green, gold and teal,
    with deep twilight colors in dark mode. */
 
 :root {
@@ -8,8 +8,8 @@
   --paper-edge: #e7dcc4;
   --ink: #2a2733;
   --ink-soft: #5e5869;
-  --lavender: #6f4aa8;
-  --lavender-wash: #efe7f8;
+  --pine: #265c3b;
+  --pine-wash: #e6efe8;
   --gold: #b9822a;
   --teal: #3d7c77;
   --shadow: 0 1px 2px rgba(60, 45, 20, .08), 0 8px 24px rgba(60, 45, 20, .08);
@@ -26,8 +26,8 @@
     --paper-edge: #38364f;
     --ink: #ece5d5;
     --ink-soft: #b7afc3;
-    --lavender: #c3a6f1;
-    --lavender-wash: #2f2b48;
+    --pine: #8bd4a4;
+    --pine-wash: #223531;
     --gold: #e3b45a;
     --teal: #79c0b8;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px rgba(0, 0, 0, .35);
@@ -115,8 +115,8 @@ body {
   color: var(--ink-soft);
   text-decoration: none;
 }
-.pages a:hover { color: var(--ink); background: var(--lavender-wash); }
-.pages a[aria-current] { color: var(--lavender); background: var(--lavender-wash); font-weight: 600; }
+.pages a:hover { color: var(--ink); background: var(--pine-wash); }
+.pages a[aria-current] { color: var(--pine); background: var(--pine-wash); font-weight: 600; }
 .pages a.github { color: var(--teal); }
 
 .menu-toggle, .menu-button { display: none; }
@@ -174,7 +174,7 @@ h1.title::after {
   height: .3rem;
   margin-top: .6rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--lavender), var(--teal), var(--gold));
+  background: linear-gradient(90deg, var(--pine), var(--teal), var(--gold));
   opacity: .8;
 }
 h2 {
@@ -187,7 +187,7 @@ h3 { font-size: 1.35rem; margin: 2.2rem 0 .6rem; }
 h4 { font-size: 1.15rem; margin: 1.8rem 0 .5rem; }
 h5 { font-size: 1rem; margin: 1.5rem 0 .4rem; }
 
-a { color: var(--lavender); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a { color: var(--pine); text-decoration-thickness: 1px; text-underline-offset: .18em; }
 a:hover { text-decoration-thickness: 2px; }
 
 p, li { hyphens: auto; }
@@ -222,7 +222,7 @@ hr { border: 0; border-top: 1px solid var(--paper-edge); margin: 2.5rem 0; }
 #table-of-contents > div > ul { padding-left: 0; }
 #table-of-contents li { margin: .15rem 0; }
 #table-of-contents a { color: var(--ink-soft); text-decoration: none; }
-#table-of-contents a:hover { color: var(--lavender); }
+#table-of-contents a:hover { color: var(--pine); }
 
 @media (min-width: 80rem) {
   #table-of-contents { background: transparent; border: 0; padding: 0 .5rem 0 .3rem; }
@@ -233,7 +233,7 @@ hr { border: 0; border-top: 1px solid var(--paper-edge); margin: 2.5rem 0; }
 code, kbd, pre { font-family: var(--mono); }
 code {
   font-size: .86em;
-  background: var(--lavender-wash);
+  background: var(--pine-wash);
   padding: .08em .35em;
   border-radius: .3em;
   overflow-wrap: anywhere;
@@ -252,7 +252,7 @@ pre {
   line-height: 1.55;
   background: var(--paper-deep);
   border: 1px solid var(--paper-edge);
-  border-left: 3px solid var(--lavender);
+  border-left: 3px solid var(--pine);
   border-radius: .5rem;
   padding: .9rem 1.1rem;
   overflow-x: auto;
@@ -312,7 +312,7 @@ thead th {
   font-weight: 650;
   border-bottom: 2px solid var(--paper-edge);
 }
-tbody tr:hover { background: var(--lavender-wash); }
+tbody tr:hover { background: var(--pine-wash); }
 
 /* Pictures */
 
@@ -371,7 +371,7 @@ figcaption { font-size: .9rem; color: var(--ink-soft); margin-top: .6rem; font-s
   height: .32rem;
   margin-top: .8rem;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--lavender), var(--teal), var(--gold));
+  background: linear-gradient(90deg, var(--pine), var(--teal), var(--gold));
 }
 .hero-lede { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 1.5rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
@@ -385,8 +385,8 @@ figcaption { font-size: .9rem; color: var(--ink-soft); margin-top: .6rem; font-s
   font-weight: 600;
   text-decoration: none;
 }
-.button:hover { border-color: var(--lavender); }
-.button.primary { background: var(--lavender); border-color: var(--lavender); color: var(--paper); }
+.button:hover { border-color: var(--pine); }
+.button.primary { background: var(--pine); border-color: var(--pine); color: var(--paper); }
 .button.sponsor { color: #c2407f; }
 
 @media (max-width: 48rem) {
@@ -467,7 +467,7 @@ ul.chapters li a {
   text-decoration: none;
   font-weight: 650;
 }
-.page-turn a:hover { border-color: var(--lavender); background: var(--lavender-wash); }
+.page-turn a:hover { border-color: var(--pine); background: var(--pine-wash); }
 .page-turn a.after { text-align: right; margin-left: auto; }
 .page-turn span {
   display: block;
