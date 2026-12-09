@@ -25,7 +25,7 @@ variable "cloudflare_zone_id" {
 variable "pages_site_url" {
   type        = string
   description = "Published documentation URL shown on the GitHub organization and repository profiles."
-  default     = "https://the-pineroot-network.github.io/digital-commonwealth/"
+  default     = "https://pineroot.net"
 }
 
 variable "github_org_billing_email" {

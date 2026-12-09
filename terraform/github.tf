@@ -186,6 +186,7 @@ resource "github_repository_ruleset" "main" {
 resource "github_repository_pages" "docs" {
   repository = github_repository.monorepo.name
   build_type = "workflow"
+  cname      = "pineroot.net"
 }
 
 resource "github_repository_environment" "github_pages" {
