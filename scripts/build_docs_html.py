@@ -947,7 +947,7 @@ def _render_pineroot_hero() -> str:
         '<header class="hero" id="the-pineroot-network">\n'
         '  <div class="hero-text">\n'
         '    <p class="hero-tag">Root access to your own identity.</p>\n'
-        '    <p class="hero-lede">The Pineroot Network (Planted 2026) is an invite-only, peer-to-peer digital commonwealth for hackers, builders and self-hosters. Encrypted mail and chat on our own servers, your own keys and your address at <code>you@pineroot.net</code>.</p>\n'
+        '    <p class="hero-lede">The Pineroot Network is an invitation-only, noncommercial peer-to-peer digital commonwealth grounded in classical liberal principles. Members hold their own keys and connect directly with end-to-end encryption that no government, cloud host or founder can shut down.</p>\n'
         '    <p class="hero-actions">\n'
         '      <a class="button primary" href="foundation.html">Read the charter</a>\n'
         '      <a class="button" href="README.html">Roadmap</a>\n'

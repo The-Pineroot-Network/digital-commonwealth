@@ -5,7 +5,7 @@ Members talk, share private mail and exchange Git repositories without central d
 
 ```mermaid
 flowchart TD
-    M["Pineroot Members (Hackers, Builders and Self-Hosters)"] --> T1["Fellowship Services (Encrypted Channels, you@pineroot.net Mail, P2P Git and pear://)"]
+    M["Pineroot Members and Independent Builders"] --> T1["Member Services (Encrypted Channels, Private Mail, P2P Git and pear://)"]
     A["Allied Communities (Urbit Ships and Nostr Readers)"] --> T2["Optional Bridges (Urbit %commonwealth and Nostr Public Feed)"]
     T1 --> SDK["@commonwealth/sdk (8 Plain JSON App Capabilities)"]
     T2 --> SDK
@@ -44,7 +44,7 @@ Operators and members export cold `.cwbackup` snapshots, while home servers behi
 
 ### 3. Eight-part app SDK (`@commonwealth/sdk`)
 
-Hackers and builders write applications against `@commonwealth/sdk` and the language-agnostic contract in [capabilities-v0.json](../specs/capabilities-v0.json).
+Independent builders write applications against `@commonwealth/sdk` and the language-agnostic contract in [capabilities-v0.json](../specs/capabilities-v0.json).
 The runtime exposes eight sandboxed JSON capabilities:
 
 - `identity` and `authorization` for key proofs and scoped grants.

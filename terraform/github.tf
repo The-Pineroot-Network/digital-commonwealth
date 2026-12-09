@@ -1,7 +1,7 @@
 resource "github_organization_settings" "org" {
   billing_email                                                = var.github_org_billing_email
   name                                                         = "The Pineroot Network"
-  description                                                  = "An invite-only P2P digital commonwealth for hackers, builders and self-hosters (Planted 2026)."
+  description                                                  = "Invite-only, noncommercial P2P digital commonwealth with end-to-end encryption that no government, cloud host or founder can shut down."
   blog                                                         = var.pages_site_url
   default_repository_permission                                = "read"
   has_organization_projects                                    = false
@@ -22,7 +22,7 @@ resource "github_organization_settings" "org" {
 
 resource "github_repository" "monorepo" {
   name         = var.github_repository_name
-  description  = "The Pineroot Network (pineroot.net, Planted 2026): An invite-only P2P digital commonwealth for hackers, builders and self-hosters."
+  description  = "The Pineroot Network: Invite-only, noncommercial P2P digital commonwealth with end-to-end encryption that no government, cloud host or founder can shut down."
   homepage_url = var.pages_site_url
   visibility   = "public"
 
