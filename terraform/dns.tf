@@ -130,5 +130,35 @@ resource "cloudflare_dns_record" "dkim_wildcard_revoke" {
   content = "\"v=DKIM1; p=\""
   ttl     = 1
   proxied = false
-  comment = "Revoke forged DKIM selectors until SES DKIM records are added"
+  comment = "Revoke unconfigured DKIM selectors on pineroot.net"
+}
+
+resource "cloudflare_dns_record" "resend_dkim" {
+  zone_id = var.cloudflare_zone_id
+  name    = "resend._domainkey.pineroot.net"
+  type    = "TXT"
+  content = "\"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCXtfU4U9X3JntFQ1NRDyvGcBtGWCLJfMihv7JE6OXa4b+yfThCSjJfU4VM5qOXtyTsDTU8KAAvcJ/4D4Pweye+hiAt8u7c/5W7T0RfAnbwvjkzILsst5efbDmkeYvI5qN6rrVmIbQU9Myxw6xlI8cakaYBfrqioFu3PoHgR1Ad7wIDAQAB\""
+  ttl     = 1
+  proxied = false
+  comment = "Resend DKIM public key for pineroot.net outbound mail"
+}
+
+resource "cloudflare_dns_record" "resend_spf_rsend" {
+  zone_id = var.cloudflare_zone_id
+  name    = "rsend.pineroot.net"
+  type    = "CNAME"
+  content = "rsend.forge.rmta.net"
+  ttl     = 1
+  proxied = false
+  comment = "Resend return-path and SPF CNAME (rsend)"
+}
+
+resource "cloudflare_dns_record" "resend_spf_send" {
+  zone_id = var.cloudflare_zone_id
+  name    = "send.pineroot.net"
+  type    = "CNAME"
+  content = "send.forge.rmta.net"
+  ttl     = 1
+  proxied = false
+  comment = "Resend return-path and SPF CNAME (send)"
 }
