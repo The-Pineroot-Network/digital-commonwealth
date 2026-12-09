@@ -41,6 +41,9 @@ PAGE_ART: dict[str, str] = {
 }
 
 INDEX_HERO_ART = "heroes/home-planted-2026.webp"
+SEAL_ART = "brand/seal.webp"
+WORDMARK_ART = "brand/wordmark.webp"
+CHARTER_CLOSING_HTML = "<p><strong>Root access to your own identity. Deep roots. Your keys.</strong></p>"
 
 FOUNDATION_SPOTS: dict[str, str] = {
     "1-civic-charter-light-handed-stewardship-and-right-to-fork": "spots/pillar-charter.webp",
@@ -861,7 +864,7 @@ def _extract_description(lines: list[str], fallback: str) -> str:
     return fallback[:180]
 
 
-def _render_toc(toc_entries: list[tuple[int, str, str]]) -> str:
+def _render_toc(toc_entries: list[tuple[int, str, str]], wordmark_html: str = "") -> str:
     """Build #table-of-contents HTML for H2 and nested H3 entries when at least one H2 exists."""
     h2_groups: list[tuple[str, str, list[tuple[str, str]]]] = []
     for level, anchor, label_html in toc_entries:
@@ -897,7 +900,8 @@ def _render_toc(toc_entries: list[tuple[int, str, str]]) -> str:
         + "\n".join(items_html)
         + "\n</ul>\n"
         "</div>\n"
-        "</nav>"
+        + (f'<a class="toc-wordmark" href="index.html">{wordmark_html}</a>\n' if wordmark_html else "")
+        + "</nav>"
     )
 
 
@@ -931,6 +935,7 @@ def _render_postamble(
     current_stem: str | None,
     active_pages: list[tuple[str, str]],
     source_rel_path: str | None = None,
+    seal_html: str = "",
 ) -> str:
     before_entry = None
     after_entry = None
@@ -971,7 +976,8 @@ def _render_postamble(
         f'<nav class="page-turn">{before_html}{after_html}</nav>'
         '<div class="foot-forest" aria-hidden="true"></div>'
         '<footer class="site-foot">'
-        f'<p class="all-pages">{all_pages_html}</p>'
+        + seal_html
+        + f'<p class="all-pages">{all_pages_html}</p>'
         "<p><em>Root access to your own identity.</em> "
         + md_link_html
         + f'<a href="{html.escape(SITE_SOURCE, quote=True)}">Pineroot on GitHub</a> &middot; '
@@ -1218,8 +1224,15 @@ def _render_themed_document(
                         body_html,
                         count=1,
                     )
+            charter_seal = _picture_html(manifest, SEAL_ART, css_class="charter-seal")
+            if charter_seal and CHARTER_CLOSING_HTML in body_html:
+                body_html = body_html.replace(
+                    CHARTER_CLOSING_HTML,
+                    f'<div class="charter-close">{charter_seal}{CHARTER_CLOSING_HTML}</div>',
+                    1,
+                )
 
-    toc_html = _render_toc(tracker.toc)
+    toc_html = _render_toc(tracker.toc, _picture_html(manifest, WORDMARK_ART, css_class="toc-wordmark-art"))
 
     current_stem = stem or "page"
     heading_map = dict(page_heading_ids) if page_heading_ids is not None else {}
@@ -1228,7 +1241,12 @@ def _render_themed_document(
 
     pages_for_chrome = active_pages if active_pages is not None else SITE_PAGES
     preamble_html = _render_preamble(stem, pages_for_chrome)
-    postamble_html = _render_postamble(stem, pages_for_chrome, source_rel_path=source_rel_path)
+    postamble_html = _render_postamble(
+        stem,
+        pages_for_chrome,
+        source_rel_path=source_rel_path,
+        seal_html=_picture_html(manifest, SEAL_ART, css_class="foot-seal"),
+    )
 
     title_escaped = html.escape(page_title, quote=False)
     attr_title = html.escape(page_title, quote=True)

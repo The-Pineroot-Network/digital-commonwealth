@@ -280,6 +280,26 @@ class SiteArtTests(unittest.TestCase):
             self.assertGreater(banner_pos, page_html.index('<h1 class="title"'))
             self.assertLess(banner_pos, page_html.index('id="table-of-contents"'), stem)
 
+    def test_seal_closes_charter_and_every_footer(self):
+        foundation_html = self._read("foundation.html")
+        close = re.search(r'<div class="charter-close">(.*?)</div>', foundation_html, re.S)
+        self.assertIsNotNone(close)
+        self.assertIn('<picture class="charter-seal">', close[1])
+        self.assertIn('srcset="images/brand/seal-dark.webp"', close[1])
+        self.assertIn("Deep roots. Your keys.", close[1])
+        for name in ("index.html", "foundation.html", "architecture.html"):
+            page_html = self._read(name)
+            foot = page_html[page_html.index('<footer class="site-foot">'):]
+            self.assertIn('<picture class="foot-seal">', foot, name)
+            self.assertIn('src="images/brand/seal.webp"', foot, name)
+
+    def test_wordmark_follows_table_of_contents_items(self):
+        page_html = self._read("foundation.html")
+        toc = page_html[page_html.index('id="table-of-contents"'):page_html.index("</nav>", page_html.index('id="table-of-contents"'))]
+        self.assertIn('<a class="toc-wordmark" href="index.html"><picture class="toc-wordmark-art">', toc)
+        self.assertIn('srcset="images/brand/wordmark-dark.webp"', toc)
+        self.assertGreater(toc.index("toc-wordmark"), toc.index("</ul>"))
+
     def test_foundation_heading_spots(self):
         foundation_html = self._read("foundation.html")
         self.assertEqual(foundation_html.count('<picture class="spot">'), 8)
