@@ -1,6 +1,6 @@
 # Clearnet gatehouse and pineroot.net mail bridge
 
-The Pineroot Network keeps its peer-to-peer digital commonwealth independent of DNS while giving members a quiet clearnet front porch at `pineroot.net` and a `you@pineroot.net` email address.
+The Pineroot Network keeps its peer-to-peer digital commonwealth independent of DNS while operating a replaceable clearnet gatehouse at `pineroot.net` and an optional external email bridge.
 Replacing or deleting the `pineroot.net` domain never interrupts member chat, internal mail or `git bundle` replication.
 
 ## Clearnet gatehouse versus the peer society
@@ -13,10 +13,9 @@ It carries the pine-tree-with-roots emblem, `LIBERTAS · COMMUNITAS · SCIENTIA`
 It points invited builders to the public code mirror and `cw-invite:v0:` onboarding instructions.
 The gatehouse exposes zero member rosters, runs no public sign-up spam form and verifies static artifacts against `sha256-bundle-manifest-v0`.
 
-## Member email as a badge of belonging (you@pineroot.net)
+## Two-lane member mail and external SMTP bridge
 
-A `you@pineroot.net` address lives proudly on `git config user.email`, personal websites, PGP or SSH identities and business cards.
-The mail bridge runs as a two-lane system with **zero plaintext mail stored on disk**:
+Internal Pineroot correspondence stays peer-to-peer without DNS, while the optional `pineroot.net` bridge handles outside SMTP mail with **zero plaintext mail stored on disk**:
 
 - **Member-to-member (`[INTERNAL-E2EE]`):**
   Messages route directly peer-to-peer over `Hyperswarm` and `BlindMirrorStore` between Pineroot members.
@@ -42,7 +41,7 @@ The mail bridge runs as a two-lane system with **zero plaintext mail stored on d
 
 ## GitHub public code mirror and six-shard CI
 
-GitHub hosts the public clearnet code mirror where hackers discover, audit and contribute to **The Pineroot Network** (**Pineroot**).
+GitHub hosts the public clearnet code mirror where independent builders inspect source files, audit changes and open pull requests for **The Pineroot Network** (**Pineroot**).
 Free `ubuntu-latest` GitHub Actions VMs run all six parallel CI shards via [run-shard.sh](../scripts/run-shard.sh):
 
 - **Repo and operator checks:** `repo-integrity` and `infra-and-operator` validate links, schemas, NixOS packaging and operator scripts.

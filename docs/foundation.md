@@ -2,12 +2,12 @@
 
 **`LIBERTAS · COMMUNITAS · SCIENTIA`** · *Planted 2026 · A Digital Commonwealth*
 
-**Rooted in liberty.** **The Pineroot Network** (called **Pineroot** in conversation) is an independent digital commonwealth with its own servers, cryptographic identity, culture and fellowship, built as a place to belong for life.
+**Rooted in liberty.** **The Pineroot Network** (**Pineroot**) separates its social charter from its software architecture and hardware choices. Every technical rule exists to protect human liberty and keep the community independent of any single host or founder.
 
-## Who belongs in Pineroot
+## Who we are
 
-Pineroot is a private network for our crew, built as an invitation-only, noncommercial, community-supported and nonpartisan digital commonwealth for hackers, Linux enthusiasts, programmers, decentralization advocates, self-hosters and tinkerers.
-The name "root" carries two meanings here: members hold cryptographic root access to their own identity and data while putting down deep, permanent roots outside corporate platforms.
+The Pineroot Network is an invitation-only, noncommercial, community-supported and nonpartisan digital commonwealth and independent builder network.
+The name "root" carries two meanings here: members hold cryptographic root access to their own identity and data while putting down permanent roots outside corporate platforms.
 Our fellowship rests on classical liberal principles:
 
 - Individual liberty and personal responsibility.
@@ -16,8 +16,8 @@ Our fellowship rests on classical liberal principles:
 - Free and open-source software (`100%` permissive licenses) and voluntary cooperation.
 - Limited steward authority, written due process and equal protection for members who disagree with the founders.
 
-Membership rests on trust, craft and conduct rather than corporate accounts or political conformity.
-Every member receives a `you@pineroot.net` address for `git` commits, personal websites and business cards.
+Membership depends on personal trust and conduct instead of corporate accounts or political conformity.
+Any member may criticize the founders or propose changes without losing their identity or historical work.
 
 ## Five sovereignty pillars
 
