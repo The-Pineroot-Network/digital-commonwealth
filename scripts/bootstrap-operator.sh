@@ -76,6 +76,9 @@ COMMONWEALTH_ID="${CW_COMMONWEALTH_ID:-digital-commonwealth}"
 UDP_PORT="${CW_UDP_PORT:-49737}"
 SWARM_PORT="${CW_SWARM_PORT:-49738}"
 PEER_BOOTSTRAPS="${CW_PEER_BOOTSTRAPS:-}"
+OUTBOUND_ONLY="${CW_OUTBOUND_ONLY:-}"
+CHARTER_PUB_HEX="${CW_CHARTER_PUB_HEX:-}"
+MIRROR_FEEDS="${CW_MIRROR_FEEDS:-}"
 
 if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[dry-run] Verified required source files in ${REPO_ROOT}"
@@ -139,6 +142,15 @@ CW_SWARM_PORT=${SWARM_PORT}
 CW_PEER_BOOTSTRAPS=${PEER_BOOTSTRAPS}
 CW_DATA_DIR=${DATA_DIR}
 EOF
+  if [[ -n "${OUTBOUND_ONLY}" ]]; then
+    printf 'CW_OUTBOUND_ONLY=%s\n' "${OUTBOUND_ONLY}" >> "${ENV_FILE}"
+  fi
+  if [[ -n "${CHARTER_PUB_HEX}" ]]; then
+    printf 'CW_CHARTER_PUB_HEX=%s\n' "${CHARTER_PUB_HEX}" >> "${ENV_FILE}"
+  fi
+  if [[ -n "${MIRROR_FEEDS}" ]]; then
+    printf 'CW_MIRROR_FEEDS=%s\n' "${MIRROR_FEEDS}" >> "${ENV_FILE}"
+  fi
   chmod 0600 "${ENV_FILE}"
 fi
 
