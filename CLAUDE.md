@@ -18,7 +18,7 @@ Every document in this repository is short, plain-English and focused strictly o
 
 | File | Role | Scope rule |
 |---|---|---|
-| `docs/index.md` | Front page (`README.md` symlinks here) | Pineroot abstract, founding principles, 5 pillars, module table and quickstart; ends at `Quickstart` + tagline |
+| `docs/index.md` | Front page (`README.md` symlinks here) | GitHub hero art (a light and dark `<picture>` the site build drops for its own hero), Pineroot abstract, founding principles, 5 pillars, module table and quickstart; ends at `Quickstart` + tagline |
 | `docs/README.md` | Documentation map and active roadmap | Document index, `35/35` test baseline and recommended execution queue |
 | `docs/foundation.md` | Charter and founding principles | Pineroot charter (`Planted 2026`), classical liberal digital commonwealth, five pillars and operating rules |
 | `docs/architecture.md` | System architecture | Four-layer stack, phased 2-node to 3-node topology, services, bridges and NixOS packaging |
