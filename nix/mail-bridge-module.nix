@@ -133,8 +133,11 @@ in
     systemd.services.commonwealth-mail-bridge = {
       description = "The Pineroot Network zero-plaintext inbound mail webhook bridge";
       wantedBy = [ "multi-user.target" ];
-      after = [ "network-online.target" ];
+      after =
+        [ "network-online.target" ]
+        ++ lib.optional (config.services.commonwealth-operator.enable or false) "commonwealth-operator.service";
       wants = [ "network-online.target" ];
+      partOf = lib.optional (config.services.commonwealth-operator.enable or false) "commonwealth-operator.service";
 
       environment =
         {
