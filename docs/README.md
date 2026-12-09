@@ -39,7 +39,7 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily memb
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
 | Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` paper-and-pine browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
 | Live WAN and home-ISP drill | In progress | European NixOS operator live (`49737-49738/udp`) with verified Starlink charter replication; US VPS and home `--outbound-only` node next |
-| Live `you@pineroot.net` inbound MX cutover | Queued | Zero-plaintext `ResendMailBridge` merged; swap Null MX to live webhook listener once member handles are enrolled |
+| Live `you@pineroot.net` mail bridge | Complete | Resend receiving MX (`receive.forge.rmta.net`), `inbound.pineroot.net` ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) and outbound Resend delivery in `cw app` |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
 ### Recommended next steps

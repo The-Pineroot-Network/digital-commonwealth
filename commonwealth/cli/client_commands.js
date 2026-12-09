@@ -108,6 +108,37 @@ async function resolvePassphrase(values) {
   throw new CliCommandError('Missing passphrase (provide --passphrase, --passphrase-file, or CW_PASSPHRASE)');
 }
 
+async function resolveResendApiKey(values) {
+  if (typeof values['resend-api-key'] === 'string' && values['resend-api-key'].trim().length > 0) {
+    return values['resend-api-key'].trim();
+  }
+  const keyFileRaw =
+    typeof values['resend-api-key-file'] === 'string' && values['resend-api-key-file'].trim().length > 0
+      ? values['resend-api-key-file'].trim()
+      : typeof process.env.CW_RESEND_API_KEY_FILE === 'string' &&
+          process.env.CW_RESEND_API_KEY_FILE.trim().length > 0
+        ? process.env.CW_RESEND_API_KEY_FILE.trim()
+        : '';
+  if (keyFileRaw) {
+    const filePath = path.resolve(keyFileRaw);
+    let raw;
+    try {
+      raw = await fs.readFile(filePath, 'utf8');
+    } catch (err) {
+      throw new CliCommandError(`Failed to read --resend-api-key-file: ${err.message}`);
+    }
+    const trimmed = raw.trim();
+    if (trimmed.length === 0) {
+      throw new CliCommandError('Resend API key file is empty');
+    }
+    return trimmed;
+  }
+  if (typeof process.env.CW_RESEND_API_KEY === 'string' && process.env.CW_RESEND_API_KEY.trim().length > 0) {
+    return process.env.CW_RESEND_API_KEY.trim();
+  }
+  return undefined;
+}
+
 function resolveMemberDir(values) {
   const raw =
     typeof values.dir === 'string' && values.dir.trim().length > 0
@@ -129,6 +160,8 @@ async function openSessionFromValues(values, extra = {}) {
   const ledgerPath = values.ledger ? path.resolve(values.ledger.trim()) : undefined;
   const charterFeedKeyHex = values['charter-feed'] ? values['charter-feed'].trim() : undefined;
   const localDomain = values.domain ? values.domain.trim() : undefined;
+  const gatewayFeedKeys = splitCsv(values['gateway-feed']);
+  const trustedGatewayEd25519Pubs = splitCsv(values['gateway-pub']);
 
   let resendBridge;
   if (extra.resendApiKey) {
@@ -146,6 +179,9 @@ async function openSessionFromValues(values, extra = {}) {
     ledgerPath,
     charterFeedKeyHex,
     localDomain,
+    gatewayFeedKeys: gatewayFeedKeys.length > 0 ? gatewayFeedKeys : undefined,
+    trustedGatewayEd25519Pubs:
+      trustedGatewayEd25519Pubs.length > 0 ? trustedGatewayEd25519Pubs : undefined,
     resendBridge
   });
 }
@@ -478,6 +514,7 @@ async function handleMail(args, io, globalJson) {
         thread: { type: 'string' },
         'acknowledge-gateway': { type: 'boolean', default: false },
         'resend-api-key': { type: 'string' },
+        'resend-api-key-file': { type: 'string' },
         'resend-from': { type: 'string' }
       }
     });
@@ -488,8 +525,9 @@ async function handleMail(args, io, globalJson) {
       throw new CliCommandError('Missing required option --body');
     }
 
+    const resendApiKey = await resolveResendApiKey(values);
     const session = await openSessionFromValues(values, {
-      resendApiKey: values['resend-api-key'],
+      resendApiKey,
       resendFrom: values['resend-from']
     });
     try {
@@ -518,12 +556,14 @@ async function handleMail(args, io, globalJson) {
         ...SESSION_OPTIONS,
         from: { type: 'string' },
         gateway: { type: 'string' },
+        'gateway-feed': { type: 'string' },
+        'gateway-pub': { type: 'string' },
         'min-blocks': { type: 'string' }
       }
     });
     const asJson = Boolean(globalJson || values.json);
     const senderFeedKeys = splitCsv(values.from);
-    const gatewayFeedKeys = splitCsv(values.gateway);
+    const gatewayFeedKeys = [...splitCsv(values.gateway), ...splitCsv(values['gateway-feed'])];
     const minBlocks = parseNonNegativeInt(values['min-blocks'], 0, '--min-blocks');
 
     const session = await openSessionFromValues(values);
@@ -548,12 +588,14 @@ async function handleMail(args, io, globalJson) {
         sync: { type: 'boolean', default: false },
         from: { type: 'string' },
         gateway: { type: 'string' },
+        'gateway-feed': { type: 'string' },
+        'gateway-pub': { type: 'string' },
         'min-blocks': { type: 'string' }
       }
     });
     const asJson = Boolean(globalJson || values.json);
     const senderFeedKeys = splitCsv(values.from);
-    const gatewayFeedKeys = splitCsv(values.gateway);
+    const gatewayFeedKeys = [...splitCsv(values.gateway), ...splitCsv(values['gateway-feed'])];
     const minBlocks = parseNonNegativeInt(values['min-blocks'], 0, '--min-blocks');
 
     const session = await openSessionFromValues(values);
@@ -699,7 +741,12 @@ async function handleApp(args, io, globalJson) {
       host: { type: 'string' },
       port: { type: 'string' },
       'resend-api-key': { type: 'string' },
-      'resend-from': { type: 'string' }
+      'resend-api-key-file': { type: 'string' },
+      'resend-from': { type: 'string' },
+      'gateway-feed': { type: 'string' },
+      'gateway-pub': { type: 'string' },
+      'launch-url-file': { type: 'string' },
+      'auto-sync-seconds': { type: 'string' }
     }
   });
   const asJson = Boolean(globalJson || values.json);
@@ -708,16 +755,58 @@ async function handleApp(args, io, globalJson) {
   if (port > 65535) {
     throw new CliCommandError('--port must be between 0 and 65535');
   }
+  const autoSyncSeconds = parseNonNegativeInt(
+    values['auto-sync-seconds'],
+    0,
+    '--auto-sync-seconds'
+  );
+  const rawLaunchUrlFile =
+    typeof values['launch-url-file'] === 'string' && values['launch-url-file'].trim().length > 0
+      ? values['launch-url-file'].trim()
+      : typeof process.env.CW_LAUNCH_URL_FILE === 'string' &&
+          process.env.CW_LAUNCH_URL_FILE.trim().length > 0
+        ? process.env.CW_LAUNCH_URL_FILE.trim()
+        : '';
+  const launchUrlFile = rawLaunchUrlFile ? path.resolve(rawLaunchUrlFile) : null;
 
+  const resendApiKey = await resolveResendApiKey(values);
   const session = await openSessionFromValues(values, {
-    resendApiKey: values['resend-api-key'],
+    resendApiKey,
     resendFrom: values['resend-from']
   });
 
   let webServer = null;
+  let autoSyncTimer = null;
+  let wroteLaunchUrlFile = false;
   try {
     const { createLoopbackAppServer } = require('../client/web_server');
     webServer = await createLoopbackAppServer({ session, host, port });
+
+    if (launchUrlFile) {
+      await fs.mkdir(path.dirname(launchUrlFile), { recursive: true, mode: 0o700 });
+      await fs.writeFile(launchUrlFile, `${webServer.launchUrl}\n`, {
+        encoding: 'utf8',
+        mode: 0o600
+      });
+      await fs.chmod(launchUrlFile, 0o600);
+      wroteLaunchUrlFile = true;
+    }
+
+    if (autoSyncSeconds > 0) {
+      const intervalMs = Math.max(5, autoSyncSeconds) * 1000;
+      let syncInFlight = false;
+      autoSyncTimer = setInterval(() => {
+        if (syncInFlight) return;
+        syncInFlight = true;
+        session
+          .syncNetwork()
+          .catch(() => {})
+          .finally(() => {
+            syncInFlight = false;
+          });
+      }, intervalMs);
+      autoSyncTimer.unref();
+    }
 
     const readyPayload = {
       ok: true,
@@ -745,6 +834,13 @@ async function handleApp(args, io, globalJson) {
 
     return 0;
   } finally {
+    if (autoSyncTimer) {
+      clearInterval(autoSyncTimer);
+      autoSyncTimer = null;
+    }
+    if (wroteLaunchUrlFile && launchUrlFile) {
+      await fs.rm(launchUrlFile, { force: true }).catch(() => {});
+    }
     if (webServer && typeof webServer.close === 'function') {
       await webServer.close().catch(() => {});
     }

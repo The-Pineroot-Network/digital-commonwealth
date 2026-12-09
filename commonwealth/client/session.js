@@ -216,6 +216,7 @@ function normalizeConfig(raw) {
         : DEFAULT_LOCAL_DOMAIN,
     bootstrapEndpoints: normalizeEndpointArray(raw && raw.bootstrapEndpoints),
     knownPeers,
+    trustedGatewayEd25519Pubs: dedupeHexList(raw && raw.trustedGatewayEd25519Pubs, false),
     watchedFeeds: {
       mailOutboxes: dedupeHexList(watched.mailOutboxes, false),
       channelKeyOutboxes: dedupeHexList(watched.channelKeyOutboxes, false),
@@ -353,6 +354,21 @@ class MemberClientSession {
 
     if (typeof options.localDomain === 'string' && options.localDomain.trim().length > 0) {
       config.localDomain = options.localDomain.trim().toLowerCase();
+    }
+
+    if (Array.isArray(options.gatewayFeedKeys) && options.gatewayFeedKeys.length > 0) {
+      appendUniqueHex(config.watchedFeeds.gatewayFeeds, options.gatewayFeedKeys, 'gatewayFeedKeys');
+    }
+
+    if (
+      Array.isArray(options.trustedGatewayEd25519Pubs) &&
+      options.trustedGatewayEd25519Pubs.length > 0
+    ) {
+      appendUniqueHex(
+        config.trustedGatewayEd25519Pubs,
+        options.trustedGatewayEd25519Pubs,
+        'trustedGatewayEd25519Pubs'
+      );
     }
 
     if (config.bootstrapEndpoints.length === 0) {
@@ -684,7 +700,9 @@ class MemberClientSession {
       activePeerConnections: this.runtime._meshNode.activeSockets.size,
       outboxFeeds: this.getLocalOutboxFeedKeys(),
       knownMembers: this.listMembers(),
-      watchedFeeds: this.getWatchedFeeds()
+      watchedFeeds: this.getWatchedFeeds(),
+      outboundGatewayConfigured: Boolean(this.resendBridge && this.resendFromAddress),
+      outboundFromAddress: this.resendFromAddress || null
     };
   }
 
@@ -1145,9 +1163,16 @@ class MemberClientSession {
     });
 
     if (combinedGateway.length > 0) {
+      const effectiveTrustedGatewayPubs =
+        trustedGatewayEd25519Pubs !== null && trustedGatewayEd25519Pubs !== undefined
+          ? trustedGatewayEd25519Pubs
+          : Array.isArray(this.config.trustedGatewayEd25519Pubs) &&
+              this.config.trustedGatewayEd25519Pubs.length > 0
+            ? this.config.trustedGatewayEd25519Pubs
+            : null;
       await this.mail.syncExternalGatewayInbox({
         gatewayFeedKeys: combinedGateway,
-        trustedGatewayEd25519Pubs,
+        trustedGatewayEd25519Pubs: effectiveTrustedGatewayPubs,
         minBlocks
       });
     }
