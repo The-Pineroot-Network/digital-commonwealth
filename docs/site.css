@@ -1,13 +1,13 @@
 /* The Pineroot Network website: docs/*.md compiled by scripts/build_docs_html.py.
    Flat editorial book design: warm cream paper, deep pine green, gold and teal,
-   with deep twilight colors in dark mode. */
+   with pine-black colors in dark mode. */
 
 :root {
   --paper: #fefaf0;
   --paper-deep: #f5edda;
   --paper-edge: #dfd2b7;
-  --ink: #2a2733;
-  --ink-soft: #5e5869;
+  --ink: #2b2620;
+  --ink-soft: #5f584b;
   --pine: #265c3b;
   --pine-hover: #1e4a2f;
   --pine-active: #163823;
@@ -25,15 +25,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1b1a2c;
-    --paper-deep: #252439;
-    --paper-edge: #3a3852;
+    --paper: #141c18;
+    --paper-deep: #1b2520;
+    --paper-edge: #2f3b34;
     --ink: #ece5d5;
-    --ink-soft: #b7afc3;
+    --ink-soft: #b5ae9f;
     --pine: #8bd4a4;
     --pine-hover: #a3dfb7;
     --pine-active: #73c38f;
-    --pine-wash: #223531;
+    --pine-wash: #1f3329;
     --gold: #e3b45a;
     --teal: #79c0b8;
   }
@@ -45,11 +45,16 @@ html { scroll-padding-top: 4.5rem; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: url("images/decor/paper-tile.webp");
   color: var(--ink);
   font: 1.125rem/1.65 var(--serif);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background-image: url("images/decor/paper-tile-dark.webp"); }
 }
 
 /* Navigation bar: flat editorial links with bottom indicator rules */
@@ -86,24 +91,7 @@ body {
   border-radius: var(--radius-inline);
 }
 
-/* Emblem frame ready for future artwork */
-.logo {
-  position: relative;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--paper-edge);
-  overflow: hidden;
-  flex: none;
-}
-.logo img {
-  position: absolute;
-  max-width: none;
-  border-radius: 0;
-  width: 4.2rem;
-  left: -1rem;
-  top: -.4rem;
-}
+.brand-mark { display: block; height: 1.6rem; width: auto; }
 
 .pages {
   display: flex;
@@ -399,6 +387,33 @@ img[align="left"] { float: left; margin: .3rem 1.8rem 1rem 0; }
 }
 h2, h3, .outline-2 { clear: both; }
 
+/* Page banners and heading spot art */
+.page-banner { margin: 0 0 2rem; }
+.page-banner-art,
+.page-banner-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.spot {
+  float: right;
+  width: 9rem;
+  margin: .2rem 0 1rem 1.5rem;
+}
+.spot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Painted art carries its own deckled paper edge: no frame */
+.brand-mark,
+.hero-art img,
+.page-banner-art img,
+.spot img { border: 0; border-radius: 0; }
+@media (max-width: 40rem) {
+  .spot { width: 6.5rem; }
+}
+
 figure { margin: 2rem 0; text-align: center; }
 figure img[src$=".svg"] {
   background: var(--paper);
@@ -423,10 +438,11 @@ figcaption { font-size: .9rem; color: var(--ink-soft); margin-top: .6rem; font-s
   padding-bottom: 2rem;
   border-bottom: 1px solid var(--paper-edge);
 }
-.hero-art {
+.hero-art { display: block; }
+.hero-art img {
   width: 100%;
-  border-radius: var(--radius-surface);
-  border: 1px solid var(--paper-edge);
+  height: auto;
+  display: block;
 }
 .hero-tag {
   font-size: 2.45rem;
@@ -537,7 +553,7 @@ figcaption { font-size: .9rem; color: var(--ink-soft); margin-top: .6rem; font-s
 }
 
 @media (min-width: 64rem) {
-  .hero { margin-left: -6rem; margin-right: -6rem; }
+  .hero { margin-right: -8rem; }
 }
 
 .hero:not(:has(.hero-art)) {
@@ -552,7 +568,7 @@ video.tour {
   margin: 1.5rem 0 .5rem;
   border-radius: var(--radius-surface);
   border: 1px solid var(--paper-edge);
-  background: #1b1a2c;
+  background: #141c18;
 }
 .caption { text-align: center; color: var(--ink-soft); line-height: 1.4; }
 .caption p { margin: .4rem 0 2rem; }
@@ -633,6 +649,16 @@ ul.chapters li a {
   margin-bottom: .1rem;
 }
 
+.foot-forest {
+  position: relative;
+  z-index: 2;
+  height: clamp(6rem, 23vw, 18rem);
+  margin-top: 3rem;
+  background: url("images/decor/footer-forest.webp") center 70% / cover no-repeat;
+  background-color: var(--paper);
+}
+.foot-forest + .site-foot { margin-top: 0; border-top: 0; }
+
 .site-foot {
   margin-top: 3rem;
   padding: 2rem 1.25rem 3rem;
@@ -646,6 +672,6 @@ ul.chapters li a {
 .site-foot .all-pages { margin-bottom: 1rem; line-height: 1.9; }
 
 @media print {
-  #preamble, .page-turn, .site-foot, #table-of-contents { display: none; }
+  #preamble, .page-turn, .foot-forest, .site-foot, #table-of-contents { display: none; }
   #content { margin: 0 auto; }
 }
