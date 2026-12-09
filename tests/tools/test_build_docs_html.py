@@ -328,7 +328,7 @@ class SiteArtTests(unittest.TestCase):
                 self.assertRegex(page_html, r'<meta property="og:image" content="https://pineroot\.net/images/[^"]+\.png">')
                 self.assertIn('<meta name="twitter:card" content="summary_large_image">', page_html)
                 self.assertIn(
-                    '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">', page_html
+                    '<meta name="theme-color" content="#2d3a33" media="(prefers-color-scheme: dark)">', page_html
                 )
                 self.assertIn('class="brand-mark"', page_html)
                 self.assertIn('class="foot-forest"', page_html)
@@ -385,7 +385,7 @@ class SiteArtTests(unittest.TestCase):
 
     def test_site_css_uses_pine_black_palette_and_art(self):
         site_css = self._read("site.css")
-        for needle in ("#141c18", "paper-tile-dark.webp", "footer-forest.webp"):
+        for needle in ("#2d3a33", "paper-tile-dark.webp", "footer-forest.webp"):
             self.assertIn(needle, site_css)
         for old_color in ("#1b1a2c", "#252439", "#3a3852", "#b7afc3", "#2a2733", "#5e5869"):
             self.assertNotIn(old_color, site_css)

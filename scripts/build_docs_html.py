@@ -1337,7 +1337,7 @@ def _render_themed_document(
         '<link rel="manifest" href="site.webmanifest">\n'
         '<meta name="color-scheme" content="light dark">\n'
         '<meta name="theme-color" content="#fefaf0" media="(prefers-color-scheme: light)">\n'
-        '<meta name="theme-color" content="#141c18" media="(prefers-color-scheme: dark)">\n'
+        '<meta name="theme-color" content="#2d3a33" media="(prefers-color-scheme: dark)">\n'
         f'<meta name="description" content="{attr_desc}">\n'
         f'<meta property="og:site_name" content="{attr_site_name}">\n'
         '<meta property="og:type" content="website">\n'

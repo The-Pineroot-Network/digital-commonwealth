@@ -1,12 +1,12 @@
 # Image credits
 
-This folder holds the Pineroot asset pack and the historical images it was drawn from. `manifest.json` describes every file: what it shows, alt text, size, where it fits on the site and how it was made.
+This folder holds the Pineroot asset pack and the historical images it was drawn from. `manifest.json` describes every file: what it shows, alt text, size, where it fits on the site and how it was made. Files the site does not show live under `unused/`, in the same folder layout (`unused/heroes/`, `unused/icons/` and so on).
 
 ## Generated images
 
 The heroes, brand pieces, spots, icons and decorations were generated on VidLab with Nano Banana Pro and Flux 2 Pro in December 2026, then cut, sized and converted with ImageMagick, potrace and rsvg-convert. `manifest.json` lists the prompt and VidLab generation id for each one. The paper tile is procedural and the social card text is set in P052.
 
-## Historical seed images (`wikipedia/`)
+## Historical seed images (`unused/wikipedia/`)
 
 All come from Wikimedia Commons and were converted to WebP (at most 2000 px on the long side).
 

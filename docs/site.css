@@ -26,15 +26,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #141c18;
-    --paper-deep: #1b2520;
-    --paper-edge: #2f3b34;
+    --paper: #2d3a33;
+    --paper-deep: #34433b;
+    --paper-edge: #48594f;
     --ink: #ece5d5;
     --ink-soft: #b5ae9f;
     --pine: #8bd4a4;
     --pine-hover: #a3dfb7;
     --pine-active: #73c38f;
-    --pine-wash: #1f3329;
+    --pine-wash: #31453b;
     --gold: #e3b45a;
     --teal: #79c0b8;
   }
@@ -583,7 +583,7 @@ video.tour {
   margin: 1.5rem 0 .5rem;
   border-radius: var(--radius-surface);
   border: 1px solid var(--paper-edge);
-  background: #141c18;
+  background: var(--paper);
 }
 .caption { text-align: center; color: var(--ink-soft); line-height: 1.4; }
 .caption p { margin: .4rem 0 2rem; }
