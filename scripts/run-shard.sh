@@ -61,6 +61,8 @@ case "$1" in
 
     bash -n scripts/bootstrap-operator.sh
     bash scripts/bootstrap-operator.sh --dry-run
+    bash -n scripts/kexec-install-operator.sh
+    bash scripts/kexec-install-operator.sh --dry-run --host 203.0.113.10 --hostname pineroot-us1
 
     python3 -B - <<'PY'
 import pathlib
@@ -72,6 +74,7 @@ required_files = [
     "nix/package.nix",
     "nix/module.nix",
     "nix/disko.nix",
+    "scripts/kexec-install-operator.sh",
     "deploy/systemd/commonwealth-operator.service",
     "deploy/cloud-init/operator-cloud-init.yaml",
     "deploy/README.md",

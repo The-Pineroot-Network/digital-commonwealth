@@ -92,7 +92,13 @@ in
     udpPort = lib.mkOption {
       type = lib.types.port;
       default = 49737;
-      description = "UDP port bound by HyperDHT and Hyperswarm.";
+      description = "UDP port bound by HyperDHT bootstrap.";
+    };
+
+    swarmPort = lib.mkOption {
+      type = lib.types.port;
+      default = 49738;
+      description = "Fixed UDP port bound by OperatorMeshNode Hyperswarm on public operator hosts.";
     };
 
     peerBootstraps = lib.mkOption {
@@ -128,7 +134,7 @@ in
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Open udpPort on the NixOS host firewall.";
+      description = "Open udpPort and swarmPort on the NixOS host firewall.";
     };
 
     tuneKernelUdpBuffers = lib.mkOption {
@@ -209,6 +215,10 @@ in
         message = "services.commonwealth-operator.peerBootstraps must contain at least one public numeric ip:port when outboundOnly = true.";
       }
       {
+        assertion = cfg.outboundOnly || cfg.swarmPort != cfg.udpPort;
+        message = "services.commonwealth-operator.swarmPort must differ from udpPort.";
+      }
+      {
         assertion = !cfg.backupPull.enable || (cfg.backupPull.targets != [ ] && cfg.backupPull.passphraseFile != null);
         message = "services.commonwealth-operator.backupPull requires non-empty targets and passphraseFile.";
       }
@@ -216,12 +226,20 @@ in
 
     environment.systemPackages = [ cfg.package ];
 
-    networking.firewall.allowedUDPPorts = lib.mkIf (cfg.openFirewall && !cfg.outboundOnly) [ cfg.udpPort ];
+    networking.firewall.allowedUDPPorts = lib.mkIf (cfg.openFirewall && !cfg.outboundOnly) [
+      cfg.udpPort
+      cfg.swarmPort
+    ];
 
-    boot.kernel.sysctl = lib.mkIf cfg.tuneKernelUdpBuffers {
-      "net.core.rmem_max" = lib.mkDefault 7500000;
-      "net.core.wmem_max" = lib.mkDefault 7500000;
-    };
+    boot.kernel.sysctl = lib.mkMerge [
+      {
+        "net.ipv4.ip_nonlocal_bind" = lib.mkDefault 1;
+      }
+      (lib.mkIf cfg.tuneKernelUdpBuffers {
+        "net.core.rmem_max" = lib.mkDefault 7500000;
+        "net.core.wmem_max" = lib.mkDefault 7500000;
+      })
+    ];
 
     users.users.commonwealth = {
       isSystemUser = true;
@@ -247,6 +265,9 @@ in
         }
         // lib.optionalAttrs cfg.outboundOnly {
           CW_OUTBOUND_ONLY = "1";
+        }
+        // lib.optionalAttrs (!cfg.outboundOnly) {
+          CW_SWARM_PORT = toString cfg.swarmPort;
         }
         // lib.optionalAttrs (cfg.advertiseHost != null) {
           CW_ADVERTISE_HOST = cfg.advertiseHost;

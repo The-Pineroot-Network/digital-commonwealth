@@ -1,13 +1,13 @@
 # Operator deployment guide
 
 **The Pineroot Network** (`pineroot.net`) runs `commonwealth-operator` nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
-Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` so NAT hole-punching exchanges direct source ports.
+Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` and `49738/udp` so NAT hole-punching exchanges direct source ports.
 Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home server with `--outbound-only`).
 As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home server) for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
-1. Open `49737/udp` on public VPS hosts; leave inbound UDP ports closed on `--outbound-only` home servers.
+1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external provider control-panel firewall (UpCloud, OVH or Hetzner Firewall tab); leave inbound UDP ports closed on `--outbound-only` home servers.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
 3. Raise `net.core.rmem_max` and `net.core.wmem_max` to `7500000` bytes on Linux hosts that forward peer UDP traffic.
 
@@ -15,14 +15,22 @@ As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcl
 
 The root [flake.nix](../flake.nix) packages `commonwealth-operator` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) service and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
 
+### Remote kexec install without local Nix
+
+Convert any fresh `x86_64` Debian or Ubuntu VPS (`>= 2 GB` RAM, SSH root access) to declarative NixOS without installing `nix` locally:
+
+```bash
+bash scripts/kexec-install-operator.sh --host 203.0.113.10 --hostname pineroot-us1
+```
+
+The script auto-detects `/dev/vda` versus `/dev/sda`, boots the NixOS `kexec` RAM image, partitions with `disko` and runs `nixos-install` inside remote `tmux` (`/tmp/nixos-install.log`).
+
 ### Remote VPS or bare-metal install with nixos-anywhere
 
 Any fresh Linux host with `>= 2 GB` RAM and SSH root access can switch to NixOS in one command without uploading a custom ISO. Set your host SSH key, disk device and `bindHost` in an override module, then run `nixos-anywhere` from your workstation:
 
 ```bash
-nix run github:nix-community/nixos-anywhere -- \
-  --flake .#commonwealth-operator \
-  root@203.0.113.10
+nix run github:nix-community/nixos-anywhere -- --flake .#commonwealth-operator root@203.0.113.10
 ```
 
 `nixos-anywhere` partitions the target disk with `disko`, installs NixOS and starts `commonwealth-operator.service` on first boot.
@@ -42,9 +50,7 @@ Write the resulting ISO from `./result/iso/` to a USB drive or attach it in your
 Evaluate and build new system closures on your local workstation, then push only the binary store paths to the target node over SSH:
 
 ```bash
-nixos-rebuild switch \
-  --target-host root@203.0.113.10 \
-  --flake .#commonwealth-operator
+nixos-rebuild switch --target-host root@203.0.113.10 --flake .#commonwealth-operator
 ```
 
 Remote VPS nodes never run `npm` or compile native addons. Steady-state operator memory stays near `~200 MB` RAM.
@@ -62,6 +68,7 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
     operatorId = "operator-b";
     bindHost = "203.0.113.10";
     udpPort = 49737;
+    swarmPort = 49738;
     peerBootstraps = [ "198.51.100.12:49737" ];
     environmentFile = "/run/agenix/commonwealth-env";
   };
@@ -83,23 +90,14 @@ Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day on
     operatorId = "operator-c";
     outboundOnly = true;
     openFirewall = false;
-    peerBootstraps = [
-      "198.51.100.10:49737"
-      "203.0.113.20:49737" # Add when expanding to a second region
-    ];
+    peerBootstraps = [ "198.51.100.10:49737" "203.0.113.20:49737" ];
     backupPull = {
       enable = true;
       persistent = true;
       passphraseFile = "/run/agenix/cw-backup-pw";
       targets = [
-        {
-          name = "operator-a";
-          host = "root@198.51.100.10";
-        }
-        {
-          name = "operator-b";
-          host = "root@203.0.113.20";
-        }
+        { name = "operator-a"; host = "root@198.51.100.10"; }
+        { name = "operator-b"; host = "root@203.0.113.20"; }
       ];
     };
   };
@@ -116,8 +114,7 @@ That gives full data survival for a 5-minute rebuild onto any fresh `$5` VPS, wh
 Run `cw backup` from a home NixOS workstation over SSH on a `systemd.timer` to pull `scrypt` and `ChaCha20-Poly1305` snapshots from remote operator nodes:
 
 ```bash
-ssh root@203.0.113.10 \
-  "cw backup --source /var/lib/commonwealth --out /tmp/operator-b.cwbackup --operator operator-b --passphrase \"\$CW_BACKUP_PW\""
+ssh root@203.0.113.10 "cw backup --source /var/lib/commonwealth --out /tmp/operator-b.cwbackup --operator operator-b --passphrase \"\$CW_BACKUP_PW\""
 scp root@203.0.113.10:/tmp/operator-b.cwbackup ~/backups/operator-b.cwbackup
 ssh root@203.0.113.10 "rm -f /tmp/operator-b.cwbackup"
 ```

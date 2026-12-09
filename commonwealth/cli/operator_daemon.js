@@ -28,6 +28,7 @@ Options:
   --bind-host <ipv4>       Concrete numeric IPv4 interface to bind (env: CW_BIND_HOST, default: 127.0.0.1)
   --advertise-host <ipv4>  Public numeric IPv4 to advertise (env: CW_ADVERTISE_HOST, default: --bind-host)
   --udp-port <port>        UDP port 0..65535 (env: CW_UDP_PORT, default: 49737)
+  --swarm-port <port>      Fixed Hyperswarm UDP port 0..65535 (env: CW_SWARM_PORT, default: 0)
   --peers <list>           Comma-separated numeric ip:port peer bootstraps (env: CW_PEER_BOOTSTRAPS)
   --outbound-only          Outbound-only CGNAT replica mode: skips local HyperDHT bootstrap server and dials --peers outbound (env: CW_OUTBOUND_ONLY)
   --charter-pub <hex>      64-char hex Ed25519 charter verifying key (env: CW_CHARTER_PUB_HEX)
@@ -64,20 +65,20 @@ function validateConcreteIpv4(host, label) {
   return host
 }
 
-function parseUdpPort(rawPort) {
+function parseUdpPort(rawPort, label = 'udp-port') {
   if (typeof rawPort === 'number') {
     if (!Number.isInteger(rawPort) || rawPort < 0 || rawPort > 65535) {
-      throw new Error(`udp-port must be an integer 0..65535, got: ${rawPort}`)
+      throw new Error(`${label} must be an integer 0..65535, got: ${rawPort}`)
     }
     return rawPort
   }
   const text = String(rawPort).trim()
   if (!/^\d+$/.test(text)) {
-    throw new Error(`udp-port must be an integer 0..65535, got: ${rawPort}`)
+    throw new Error(`${label} must be an integer 0..65535, got: ${rawPort}`)
   }
   const port = Number(text)
   if (!Number.isInteger(port) || port < 0 || port > 65535) {
-    throw new Error(`udp-port must be an integer 0..65535, got: ${rawPort}`)
+    throw new Error(`${label} must be an integer 0..65535, got: ${rawPort}`)
   }
   return port
 }
@@ -129,6 +130,7 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
       'bind-host': { type: 'string' },
       'advertise-host': { type: 'string' },
       'udp-port': { type: 'string' },
+      'swarm-port': { type: 'string' },
       peers: { type: 'string' },
       'outbound-only': { type: 'boolean' },
       'charter-pub': { type: 'string' },
@@ -156,7 +158,11 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
     nonEmptyString(values['advertise-host']) || nonEmptyString(env.CW_ADVERTISE_HOST) || bindHost,
     'advertise-host'
   )
-  const udpPort = parseUdpPort(nonEmptyString(values['udp-port']) || nonEmptyString(env.CW_UDP_PORT) || '49737')
+  const udpPort = parseUdpPort(nonEmptyString(values['udp-port']) || nonEmptyString(env.CW_UDP_PORT) || '49737', 'udp-port')
+  const swarmPort = parseUdpPort(
+    nonEmptyString(values['swarm-port']) || nonEmptyString(env.CW_SWARM_PORT) || '0',
+    'swarm-port'
+  )
   const peerEndpoints = parsePeerBootstraps(
     values.peers !== undefined ? values.peers : env.CW_PEER_BOOTSTRAPS || ''
   )
@@ -178,6 +184,7 @@ function parseDaemonArgs(argv = process.argv.slice(2), env = process.env) {
     bindHost,
     advertiseHost,
     udpPort,
+    swarmPort,
     peerEndpoints,
     outboundOnly,
     charterPubHex: charterPubHexRaw ? charterPubHexRaw.toLowerCase() : null,
@@ -229,7 +236,11 @@ async function startOperatorDaemon(opts = {}) {
   const outboundOnly = Boolean(opts.outboundOnly)
   const bindHost = validateConcreteIpv4(nonEmptyString(opts.bindHost) || '127.0.0.1', 'bindHost')
   const advertiseHost = validateConcreteIpv4(nonEmptyString(opts.advertiseHost) || bindHost, 'advertiseHost')
-  const udpPort = parseUdpPort(opts.udpPort !== undefined ? opts.udpPort : 49737)
+  const udpPort = parseUdpPort(opts.udpPort !== undefined ? opts.udpPort : 49737, 'udp-port')
+  const swarmPort = parseUdpPort(opts.swarmPort !== undefined ? opts.swarmPort : 0, 'swarm-port')
+  if (!outboundOnly && swarmPort > 0 && udpPort > 0 && swarmPort === udpPort) {
+    throw new Error('swarm-port must differ from udp-port')
+  }
   const peerEndpoints = parsePeerBootstraps(opts.peerEndpoints || [])
   if (outboundOnly && peerEndpoints.length === 0) {
     throw new Error('outbound-only mode requires at least one numeric ip:port in --peers / CW_PEER_BOOTSTRAPS')
@@ -253,6 +264,7 @@ async function startOperatorDaemon(opts = {}) {
   try {
     let bindEndpoint = null
     let advertisedEndpoint = null
+    let swarmEndpoint = null
     let meshBootstrap
     let bundleEndpoints
 
@@ -269,11 +281,23 @@ async function startOperatorDaemon(opts = {}) {
       bundleEndpoints = dedupePreserveOrder([advertisedEndpoint, ...peerEndpoints])
     }
 
-    meshNode = new OperatorMeshNode({
-      nodeId: operatorId,
-      storageDir: meshDir,
-      bootstrap: meshBootstrap
-    })
+    if (!outboundOnly && swarmPort > 0) {
+      meshNode = new OperatorMeshNode({
+        nodeId: operatorId,
+        storageDir: meshDir,
+        bootstrap: meshBootstrap,
+        swarmPort,
+        swarmHost: bindHost,
+        firewalled: false
+      })
+      swarmEndpoint = `${bindHost}:${swarmPort}`
+    } else {
+      meshNode = new OperatorMeshNode({
+        nodeId: operatorId,
+        storageDir: meshDir,
+        bootstrap: meshBootstrap
+      })
+    }
     await meshNode.start()
 
     const heartbeatCore = await meshNode.openLocalFeed('operator-heartbeat')
@@ -328,6 +352,7 @@ async function startOperatorDaemon(opts = {}) {
       outboundOnly,
       bindEndpoint,
       advertisedEndpoint,
+      swarmEndpoint,
       operatorPubHex: identity.publicKeyHex,
       heartbeatFeedKeyHex: heartbeatCore.key.toString('hex'),
       contactBundlePath,
@@ -374,6 +399,7 @@ async function main() {
       outboundOnly: daemon.outboundOnly,
       bindEndpoint: daemon.bindEndpoint,
       advertisedEndpoint: daemon.advertisedEndpoint,
+      swarmEndpoint: daemon.swarmEndpoint,
       operatorPubHex: daemon.operatorPubHex,
       heartbeatFeedKeyHex: daemon.heartbeatFeedKeyHex,
       contactBundlePath: daemon.contactBundlePath

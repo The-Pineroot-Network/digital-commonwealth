@@ -4,6 +4,7 @@ const { mkdirSync, writeFileSync } = require('node:fs')
 const { mkdir, readdir, readFile, writeFile } = require('node:fs/promises')
 const { join } = require('node:path')
 const Hypercore = require('hypercore')
+const HyperDHT = require('hyperdht')
 const Hyperswarm = require('hyperswarm')
 const { ContactBundleError, parseNumericEndpoint } = require('./contact_bundle')
 
@@ -132,17 +133,23 @@ class BlindMirrorStore {
 }
 
 class OperatorMeshNode {
-  constructor({ nodeId, storageDir, bootstrap }) {
+  constructor({ nodeId, storageDir, bootstrap, swarmPort = 0, swarmHost = null, firewalled = true }) {
     if (typeof nodeId !== 'string' || !nodeId.trim()) {
       throw new MeshNodeError('INVALID_ARGUMENT', 'nodeId must be a non-empty string')
     }
     if (typeof storageDir !== 'string' || !storageDir) {
       throw new MeshNodeError('INVALID_ARGUMENT', 'storageDir must be a non-empty path')
     }
+    if (!Number.isInteger(swarmPort) || swarmPort < 0 || swarmPort > 65535) {
+      throw new MeshNodeError('INVALID_ARGUMENT', 'swarmPort must be an integer 0..65535')
+    }
 
     this.nodeId = nodeId
     this.storageDir = storageDir
     this.bootstrap = parseBootstrapList(bootstrap)
+    this.swarmPort = swarmPort
+    this.swarmHost = swarmHost || null
+    this.firewalled = firewalled !== false
     this.swarm = null
     this.started = false
     this.closed = false
@@ -219,6 +226,21 @@ class OperatorMeshNode {
     })
   }
 
+  async _createSwarm() {
+    if (!this.firewalled && this.swarmPort > 0) {
+      const dht = new HyperDHT({
+        bootstrap: this.bootstrap,
+        port: this.swarmPort,
+        host: this.swarmHost || '0.0.0.0',
+        firewalled: false,
+        anyPort: false
+      })
+      await dht.ready()
+      return new Hyperswarm({ dht })
+    }
+    return new Hyperswarm({ bootstrap: this.bootstrap })
+  }
+
   async start() {
     if (this.closed) {
       throw new MeshNodeError('NODE_CLOSED', `OperatorMeshNode ${this.nodeId} is already closed`)
@@ -231,7 +253,7 @@ class OperatorMeshNode {
     await mkdir(join(this.storageDir, 'mirrors'), { recursive: true, mode: 0o700 })
     await this._persistBootstrapConfig()
 
-    this.swarm = new Hyperswarm({ bootstrap: this.bootstrap })
+    this.swarm = await this._createSwarm()
     this._attachSwarmListeners(this.swarm)
     this.started = true
   }
@@ -356,7 +378,7 @@ class OperatorMeshNode {
     }
 
     this.replicatedSocketsByCore = new WeakMap()
-    this.swarm = new Hyperswarm({ bootstrap: this.bootstrap })
+    this.swarm = await this._createSwarm()
     this._attachSwarmListeners(this.swarm)
 
     const cores = this._allManagedCores()
