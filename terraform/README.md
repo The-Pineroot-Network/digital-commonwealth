@@ -1,16 +1,22 @@
-# GitHub repository guardrails
+# GitHub guardrails and Cloudflare edge
 
-This directory defines declarative Terraform configuration for **The Pineroot Network** (`pineroot.net`) repository in [github.tf](github.tf) and [imports.tf](imports.tf). Operator nodes still deploy directly onto raw-UDP Linux hosts through declarative NixOS ([flake.nix](../flake.nix)) or the plain `systemd` fallback in [deploy/](../deploy/README.md) with zero cloud-provider lock-in.
+This directory holds declarative Terraform configuration for **The Pineroot Network** (`pineroot.net`) across [github.tf](github.tf), [zone.tf](zone.tf), [dns.tf](dns.tf) and [imports.tf](imports.tf). Operator nodes still deploy onto raw-UDP Linux hosts through NixOS ([flake.nix](../flake.nix)) or [deploy/](../deploy/README.md).
 
 ## Managed GitHub settings
 
-1. **Branch protection on `main`:** Enforces pull requests, blocks deletion and non-fast-forward pushes and requires both `Commonwealth CI Gate` and `plan` checks pinned to GitHub Actions.
-2. **Secret and Actions hardening:** Enables secret scanning, push protection, Dependabot security updates and commit-SHA pinning on third-party GitHub Actions.
-3. **Environment approval gate (`terraform-production`):** Requires explicit reviewer approval before applying merged `terraform/` changes from `main`, refusing destructive plans unless manually dispatched.
-4. **Destruction guard:** Sets `prevent_destroy = true` on `github_repository.monorepo` and keeps GitHub Pages disabled so `README.md` stays the front page.
+1. **Branch protection on `main`:** Enforces pull requests, blocks deletion and non-fast-forward pushes and requires both `Commonwealth CI Gate` and `plan` status checks.
+2. **Organization and repository Actions:** Requires commit-SHA pinning across organization and repository workflows and restricts runs to GitHub-owned, verified and Nix installer actions.
+3. **Secrets and Dependabot:** Enables secret scanning, push protection, Dependabot vulnerability alerts and automated security updates while keeping `prevent_destroy = true` on the repository.
+4. **Deployment gate (`terraform-production`):** Requires explicit reviewer approval before applying merged `terraform/` changes from `main` and blocks destructive plans without manual dispatch.
 
-## CI validation and gated apply
+## Managed Cloudflare edge for `pineroot.net`
 
-Pull requests run `terraform fmt -check` and offline `terraform validate` with zero credentials exposed. Pushes to `main` touching `terraform/` generate a sanitized plan summary ([tf_plan_summary.py](../scripts/tf_plan_summary.py)) against remote state and wait on `terraform-production` approval ([ci_approve.sh](../scripts/ci_approve.sh)) before applying.
+1. **Zone and transport (`zone.tf`):** Enables DNSSEC, `full` SSL, Always Use HTTPS, automatic HTTPS rewrites, TLS 1.2 minimum, TLS 1.3, HTTP/3, Brotli and IPv6 on `pineroot.net`.
+2. **Bot and origin hygiene (`zone.tf`):** Disables browser edge caching (`browser_cache_ttl = 0`) and enables Cloudflare Bot Fight Mode without managed `robots.txt` overrides.
+3. **Anti-spoofing DNS (`dns.tf`):** Publishes Null MX (`priority = 0`, `.`), strict `v=spf1 -all`, `v=DMARC1; p=reject` and revoked wildcard DKIM records until the `you@pineroot.net` X25519 and Amazon SES mail bridge launches.
 
-**Declarative GitHub repository guardrails paired with self-hosted raw-UDP operator nodes.**
+## Remote state and CI gating
+
+Pull requests run `terraform fmt -check` and offline `terraform validate` with zero remote credentials exposed. Pushes to `main` touching `terraform/` read remote R2 state (`pineroot-tfstate`, unmanaged in HCL), post a sanitized summary ([tf_plan_summary.py](../scripts/tf_plan_summary.py)) and pause at `terraform-production` approval ([ci_approve.sh](../scripts/ci_approve.sh)).
+
+**Declarative GitHub guardrails and Cloudflare DNS hardening paired with self-hosted operator nodes.**

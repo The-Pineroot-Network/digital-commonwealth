@@ -54,6 +54,24 @@ resource "github_repository_dependabot_security_updates" "monorepo" {
   enabled    = true
 }
 
+resource "github_repository_vulnerability_alerts" "monorepo" {
+  repository = github_repository.monorepo.name
+}
+
+resource "github_actions_organization_permissions" "org" {
+  allowed_actions      = "selected"
+  enabled_repositories = "all"
+  sha_pinning_required = true
+
+  allowed_actions_config {
+    github_owned_allowed = true
+    verified_allowed     = true
+    patterns_allowed = [
+      "DeterminateSystems/nix-installer-action@*",
+    ]
+  }
+}
+
 resource "github_actions_repository_permissions" "monorepo" {
   repository           = github_repository.monorepo.name
   enabled              = true
@@ -67,6 +85,18 @@ resource "github_actions_repository_permissions" "monorepo" {
       "DeterminateSystems/nix-installer-action@*",
     ]
   }
+}
+
+resource "github_actions_variable" "cloudflare_account_id" {
+  repository    = github_repository.monorepo.name
+  variable_name = "CLOUDFLARE_ACCOUNT_ID"
+  value         = var.cloudflare_account_id
+}
+
+resource "github_actions_variable" "cloudflare_zone_id" {
+  repository    = github_repository.monorepo.name
+  variable_name = "CLOUDFLARE_ZONE_ID"
+  value         = var.cloudflare_zone_id
 }
 
 resource "github_repository_environment" "terraform_production" {
