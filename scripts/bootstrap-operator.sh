@@ -118,10 +118,10 @@ chmod 0700 "${DATA_DIR}"
 mkdir -p "${INSTALL_DIR}/commonwealth" "${INSTALL_DIR}/deploy/systemd"
 if [[ "${REPO_ROOT}" != "${INSTALL_DIR}" ]]; then
   rm -rf "${INSTALL_DIR}/commonwealth/packages" "${INSTALL_DIR}/commonwealth/cli" \
-    "${INSTALL_DIR}/commonwealth/services" "${INSTALL_DIR}/commonwealth/bridges"
+    "${INSTALL_DIR}/commonwealth/client" "${INSTALL_DIR}/commonwealth/services" "${INSTALL_DIR}/commonwealth/bridges"
   cp -a "${REPO_ROOT}/commonwealth/package.json" "${REPO_ROOT}/commonwealth/package-lock.json" "${INSTALL_DIR}/commonwealth/"
   cp -a "${REPO_ROOT}/commonwealth/packages" "${REPO_ROOT}/commonwealth/cli" \
-    "${REPO_ROOT}/commonwealth/services" "${REPO_ROOT}/commonwealth/bridges" "${INSTALL_DIR}/commonwealth/"
+    "${REPO_ROOT}/commonwealth/client" "${REPO_ROOT}/commonwealth/services" "${REPO_ROOT}/commonwealth/bridges" "${INSTALL_DIR}/commonwealth/"
   cp -a "${REPO_ROOT}/deploy/systemd/commonwealth-operator.service" "${INSTALL_DIR}/deploy/systemd/"
 fi
 

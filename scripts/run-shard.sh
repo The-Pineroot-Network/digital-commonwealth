@@ -202,7 +202,7 @@ PY
     ;;
 
   services-and-bridges)
-    (cd commonwealth && npm run test:services && npm run test:bridges)
+    (cd commonwealth && npm run test:services && npm run test:bridges && npm run test:client)
     ;;
 
   *)

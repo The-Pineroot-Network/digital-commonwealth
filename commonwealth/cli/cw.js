@@ -29,6 +29,14 @@ const {
 } = require('../packages/mesh');
 
 const { validateAndNormalizeUsabilityRecord } = require('./test12_recorder');
+const {
+  handleStatus,
+  handlePeer,
+  handleRoom,
+  handleMail,
+  handleGit,
+  handleApp
+} = require('./client_commands');
 
 class CliUsageError extends Error {
   constructor(message) {
@@ -53,6 +61,12 @@ Commands:
   restore         --in <file> --target <dir> --passphrase <pw> [--json]
   record-test12   --in <jsonFile> --out <sanitizedOutFile> [--json]
   drills          [--json]
+  status          --dir <memberDir> [--passphrase <pw> | --passphrase-file <file>] [--json]
+  peer            <add|list> --dir <memberDir> [--profile <path> | --member-id <id> --ed25519-pub <hex> --x25519-pub <hex>] [--mail-feed <hex>] [--room-key-feed <hex>] [--json]
+  room            <create|list|post|read|sync|watch> --dir <memberDir> [--slug <slug>] [--text <msg>] [--members <idOrLabel,...>] [--writer <hex,...>] [--from <hex,...>] [--json]
+  mail            <send|inbox|sent|sync> --dir <memberDir> [--to <memberOrEmail>] [--subject <text>] [--body <text>] [--acknowledge-gateway] [--from <hex,...>] [--json]
+  git             <publish|clone|list> --dir <memberDir> [--repo <dir> --slug <slug> | --feed <hex> --target <dir>] [--json]
+  app             --dir <memberDir> [--host 127.0.0.1] [--port 49740] [--json]
 `;
 
 function requireStringOption(values, name) {
@@ -482,6 +496,7 @@ async function handleOnboard(args, io, globalJson) {
 
   let decodedInvite;
   let ledgerCtx = null;
+  let updatedEntries = null;
 
   if (stewardsDir) {
     ledgerCtx = await loadLedgerFile(stewardsDir);
@@ -518,12 +533,12 @@ async function handleOnboard(args, io, globalJson) {
         ed25519Pub: identity.ed25519Pub,
         x25519Pub: identity.x25519Pub,
         inviteCode: invite,
-        scopes: ['correspondence:send', 'public-state:write']
+        scopes: ['correspondence:send', 'public-state:write', 'publishing:write']
       },
       signers: [attestor]
     });
     ledgerCtx.ledger.applyEntry(admitOp);
-    const updatedEntries = [...ledgerCtx.entries, admitOp];
+    updatedEntries = [...ledgerCtx.entries, admitOp];
     await writeJsonFile(
       ledgerCtx.ledgerPath,
       {
@@ -572,6 +587,40 @@ async function handleOnboard(args, io, globalJson) {
       0o600
     );
     shareFiles.push(sharePath);
+  }
+
+  if (Array.isArray(decodedInvite.operators) || decodedInvite.charterPub) {
+    await writeJsonFile(
+      path.join(memberDir, 'client-config.json'),
+      {
+        version: 1,
+        commonwealthName: ledgerCtx ? ledgerCtx.ledger.snapshot().commonwealthName : 'The Pineroot Network',
+        charterPubHex: decodedInvite.charterPub || null,
+        charterFeedKeyHex: null,
+        localDomain: 'pineroot.net',
+        bootstrapEndpoints:
+          Array.isArray(decodedInvite.operators) && decodedInvite.operators.length > 0
+            ? decodedInvite.operators
+            : ['127.0.0.1:49737'],
+        knownPeers: [],
+        watchedFeeds: {
+          mailOutboxes: [],
+          channelKeyOutboxes: [],
+          gatewayFeeds: [],
+          roomWriters: {},
+          gitFeeds: []
+        }
+      },
+      0o600
+    );
+  }
+
+  if (ledgerCtx && updatedEntries) {
+    await writeJsonFile(
+      path.join(memberDir, 'charter-cache.json'),
+      { entries: updatedEntries },
+      0o600
+    );
   }
 
   const result = {
@@ -824,7 +873,13 @@ const COMMAND_HANDLERS = {
   backup: handleBackup,
   restore: handleRestore,
   'record-test12': handleRecordTest12,
-  drills: handleDrills
+  drills: handleDrills,
+  status: handleStatus,
+  peer: handlePeer,
+  room: handleRoom,
+  mail: handleMail,
+  git: handleGit,
+  app: handleApp
 };
 
 async function runCli(argv, io = { stdout: process.stdout, stderr: process.stderr }) {

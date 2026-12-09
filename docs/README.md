@@ -37,8 +37,9 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily memb
 | Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, outbound home-ISP profile and plain `systemd` installer |
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
-| Live WAN and home-ISP drill | Next | Launch 1 public `$5` NixOS VPS plus `$0` home `--outbound-only` server, then expand to 3-node failover |
-| Daily member client and `you@pineroot.net` mail bridge | Queued | Daily terminal or `127.0.0.1` client over `@commonwealth/sdk` plus zero-plaintext `X25519` inbound and Resend outbound mail bridge |
+| Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` paper-and-pine browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
+| Live WAN and home-ISP drill | In progress | European NixOS operator live (`49737-49738/udp`) with verified Starlink charter replication; US VPS and home `--outbound-only` node next |
+| Live `you@pineroot.net` inbound MX cutover | Queued | Zero-plaintext `ResendMailBridge` merged; swap Null MX to live webhook listener once member handles are enrolled |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
 ### Recommended next steps

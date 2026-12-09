@@ -12,11 +12,12 @@
     "cw": "./cli/cw.js"
   },
   "scripts": {
-    "test": "node --test packages/*/test/*.test.js cli/test/*.test.js services/test/*.test.js bridges/test/*.test.js",
+    "test": "node --test packages/*/test/*.test.js cli/test/*.test.js client/test/*.test.js services/test/*.test.js bridges/test/*.test.js",
     "test:charter": "node --test packages/charter/test/*.test.js",
     "test:mesh": "node --test packages/mesh/test/*.test.js",
     "test:sdk": "node --test packages/sdk/test/*.test.js",
     "test:cli": "node --test cli/test/*.test.js",
+    "test:client": "node --test client/test/*.test.js",
     "test:services": "node --test services/test/*.test.js",
     "test:bridges": "node --test bridges/test/*.test.js",
     "drills": "node cli/cw.js drills",

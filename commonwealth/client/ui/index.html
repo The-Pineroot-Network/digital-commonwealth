@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Pineroot Network · Member Client</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.5L7.5 8.5h3L6.2 13.5h3.5L5.2 17.8h13.6l-4.5-4.3h3.5l-4.3-5h3L12 2.5z" />
+          <path d="M12 17.8v2.7" />
+          <path d="M12 19.6l-3.6 2.2M12 19.6l3.6 2.2M12 20.5v2" />
+        </svg>
+        <span class="brand-name">The Pineroot Network</span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Member workspaces">
+        <button type="button" class="nav-tab" role="tab" id="tab-rooms" data-view="rooms" aria-selected="true" aria-controls="panel-rooms">Rooms</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-mail" data-view="mail" aria-selected="false" aria-controls="panel-mail">Mail</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-code" data-view="code" aria-selected="false" aria-controls="panel-code">Code</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-identity" data-view="identity" aria-selected="false" aria-controls="panel-identity">Identity and peers</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-quiet" id="sync-network-btn">Sync network</button>
+        <span class="member-indicator" id="member-indicator" title="Local member handle and short ID">Connecting</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite" hidden></div>
+
+    <!-- Rooms view -->
+    <section class="view-panel" id="panel-rooms" role="tabpanel" aria-labelledby="tab-rooms">
+      <div class="split-layout">
+        <aside class="sidebar-column">
+          <div class="surface">
+            <div class="surface-head">
+              <h2>Rooms</h2>
+            </div>
+            <ul class="item-list" id="rooms-list"></ul>
+          </div>
+
+          <div class="surface">
+            <h3>Create room</h3>
+            <form id="create-room-form" class="stack-form">
+              <label class="field">
+                <span>Slug</span>
+                <input type="text" id="room-slug-input" name="slug" placeholder="town-hall" required>
+              </label>
+              <label class="field">
+                <span>Title</span>
+                <input type="text" id="room-title-input" name="title" placeholder="Town Hall" required>
+              </label>
+              <label class="field">
+                <span>Member IDs or handles (comma-separated)</span>
+                <input type="text" id="room-members-input" name="memberIds" placeholder="alice, bob">
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="room-public-input" name="isPublicArchive">
+                <span>Public archive (unencrypted, searchable record)</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="create-room-btn">Create room</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="surface">
+            <h3>Watch writer feed</h3>
+            <form id="watch-room-form" class="stack-form">
+              <label class="field">
+                <span>Writer feed key (64-hex)</span>
+                <input type="text" id="watch-feed-input" name="writerFeedKey" placeholder="64-character hex key" required>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary" id="watch-room-btn">Watch writer feed</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+
+        <div class="main-column">
+          <div class="surface room-stream-surface">
+            <div class="surface-head" id="active-room-header">
+              <div>
+                <h2 id="active-room-title">Select a room</h2>
+                <p class="meta-line" id="active-room-meta">Choose a room on the left or create a new one.</p>
+              </div>
+              <span class="tag" id="active-room-visibility" hidden></span>
+            </div>
+
+            <div class="message-stream" id="room-messages"></div>
+
+            <form id="room-post-form" class="stack-form composer-form">
+              <label class="field">
+                <span>Message</span>
+                <textarea id="room-post-text" name="text" rows="3" placeholder="Write to the active room" required></textarea>
+              </label>
+              <label class="checkbox-field consent-box" id="room-public-consent-wrap" hidden>
+                <input type="checkbox" id="room-public-consent" name="acknowledgePublicArchive">
+                <span>I acknowledge this message will be stored in a PUBLIC ARCHIVE and may be mirrored publicly.</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="room-post-btn">Post to room</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mail view -->
+    <section class="view-panel" id="panel-mail" role="tabpanel" aria-labelledby="tab-mail" hidden>
+      <div class="split-layout">
+        <aside class="sidebar-column">
+          <div class="surface">
+            <div class="surface-head">
+              <h2>Correspondence</h2>
+              <div class="sub-tabs" id="mail-box-tabs" role="tablist" aria-label="Mailbox folders">
+                <button type="button" class="sub-tab" data-box="all" aria-pressed="true">All</button>
+                <button type="button" class="sub-tab" data-box="inbox" aria-pressed="false">Inbox</button>
+                <button type="button" class="sub-tab" data-box="sent" aria-pressed="false">Sent</button>
+              </div>
+            </div>
+            <ul class="item-list" id="mail-list"></ul>
+          </div>
+
+          <div class="surface">
+            <h3>Sync correspondence</h3>
+            <form id="mail-sync-form" class="stack-form">
+              <label class="field">
+                <span>Sender outbox feed key (optional, 64-hex)</span>
+                <input type="text" id="mail-sync-feed-input" name="senderFeedKey" placeholder="Leave blank to sync known peers">
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary" id="mail-sync-btn">Sync correspondence</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+
+        <div class="main-column">
+          <div class="surface">
+            <div class="surface-head">
+              <h2 id="mail-reader-subject">No message selected</h2>
+              <span class="tag" id="mail-reader-tag" hidden></span>
+            </div>
+            <div class="meta-line" id="mail-reader-meta">Select a message from the list to read it here.</div>
+            <div class="auth-strip" id="mail-auth-summary" hidden></div>
+            <pre class="mail-body" id="mail-reader-body"></pre>
+          </div>
+
+          <div class="surface">
+            <h3>Compose mail</h3>
+            <form id="mail-compose-form" class="stack-form">
+              <label class="field">
+                <span>To</span>
+                <input type="text" id="mail-to-input" name="to" placeholder="Member handle, ID or external address (user@example.org)" required>
+              </label>
+              <label class="field">
+                <span>Subject</span>
+                <input type="text" id="mail-subject-input" name="subject" placeholder="Subject line" required>
+              </label>
+              <label class="field">
+                <span>Body</span>
+                <textarea id="mail-body-input" name="body" rows="5" placeholder="Write your message" required></textarea>
+              </label>
+              <label class="checkbox-field consent-box" id="mail-external-consent-wrap" hidden>
+                <input type="checkbox" id="mail-external-consent" name="acknowledgeUnencryptedGateway">
+                <span>I confirm this message leaves Pineroot unencrypted via the external SMTP gateway.</span>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="mail-send-btn">Send internal mail</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Code (Git bundles) view -->
+    <section class="view-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" hidden>
+      <div class="surface">
+        <div class="surface-head">
+          <h2>Git bundle feeds</h2>
+        </div>
+        <ul class="repo-list" id="repos-list"></ul>
+      </div>
+
+      <div class="two-column-grid">
+        <div class="surface">
+          <h3>Publish repository bundle</h3>
+          <form id="repo-publish-form" class="stack-form">
+            <label class="field">
+              <span>Repository directory</span>
+              <input type="text" id="repo-dir-input" name="repoDir" placeholder="/path/to/local/repo" required>
+            </label>
+            <label class="field">
+              <span>Repository slug</span>
+              <input type="text" id="repo-slug-input" name="repoSlug" placeholder="my-project" required>
+            </label>
+            <label class="field">
+              <span>Description</span>
+              <input type="text" id="repo-desc-input" name="description" placeholder="Short repository summary">
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="repo-publish-btn">Publish repository bundle</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="surface">
+          <h3>Clone repository bundle</h3>
+          <form id="repo-clone-form" class="stack-form">
+            <label class="field">
+              <span>Feed key (64-hex)</span>
+              <input type="text" id="repo-clone-feed-input" name="feedKeyHex" placeholder="64-character hex feed key" required>
+            </label>
+            <label class="field">
+              <span>Target directory</span>
+              <input type="text" id="repo-clone-dir-input" name="targetDir" placeholder="/path/to/clone/target" required>
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-secondary" id="repo-clone-btn">Clone repository bundle</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Identity and peers view -->
+    <section class="view-panel" id="panel-identity" role="tabpanel" aria-labelledby="tab-identity" hidden>
+      <div class="surface">
+        <div class="surface-head">
+          <h2>Local member identity</h2>
+        </div>
+        <dl class="kv-grid" id="identity-summary"></dl>
+      </div>
+
+      <div class="surface">
+        <div class="surface-head">
+          <h2>Known members</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Handle</th>
+                <th>Member ID</th>
+                <th>Ed25519 public key</th>
+                <th>Mail outbox feed</th>
+              </tr>
+            </thead>
+            <tbody id="peers-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface">
+        <h3>Register peer</h3>
+        <form id="register-peer-form" class="stack-form">
+          <label class="field">
+            <span>Paste public-profile.json (optional)</span>
+            <textarea id="peer-json-input" name="profileJson" rows="4" placeholder='{"id":"...","label":"alice","ed25519Pub":"...","x25519Pub":"..."}'></textarea>
+          </label>
+          <div class="two-column-grid">
+            <label class="field">
+              <span>Member ID</span>
+              <input type="text" id="peer-id-input" name="id" placeholder="Member ID">
+            </label>
+            <label class="field">
+              <span>Handle</span>
+              <input type="text" id="peer-label-input" name="label" placeholder="alice">
+            </label>
+            <label class="field">
+              <span>Ed25519 public key</span>
+              <input type="text" id="peer-ed-input" name="ed25519Pub" placeholder="64-hex Ed25519 key">
+            </label>
+            <label class="field">
+              <span>X25519 public key</span>
+              <input type="text" id="peer-x-input" name="x25519Pub" placeholder="64-hex X25519 key">
+            </label>
+          </div>
+          <label class="field">
+            <span>Mail outbox feed key (optional)</span>
+            <input type="text" id="peer-mail-feed-input" name="mailOutboxFeedKey" placeholder="64-hex feed key">
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="register-peer-btn">Register peer</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -47,7 +47,7 @@ buildNpmPackage {
 
     appDir="$out/lib/commonwealth"
     mkdir -p "$appDir" "$out/bin"
-    cp -r package.json packages cli services bridges node_modules "$appDir/"
+    cp -r package.json packages cli client services bridges node_modules "$appDir/"
 
     # Strip foreign OS, musl and non-host CPU prebuilds before autoPatchelfHook runs.
     for prebuildsDir in "$appDir"/node_modules/*/prebuilds "$appDir"/node_modules/@*/*/prebuilds; do
