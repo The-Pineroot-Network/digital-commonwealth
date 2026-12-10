@@ -15,11 +15,15 @@ INLINE_LINK = re.compile(r"(?<!\\)\[[^\]\n]*\]\(\s*" + DESTINATION + r"(?=[\s)])
 REFERENCE = re.compile(r"^ {0,3}\[[^\]\n]+\]:\s*" + DESTINATION)
 INLINE_CODE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+SIMPLE_BEGIN = re.compile(r"^([ \t]*<!--\s*BEGIN:\s*SIMPLE[ \t]*)$", re.MULTILINE)
+SIMPLE_END = re.compile(r"^([ \t]*END:\s*SIMPLE\s*-->[ \t]*)$", re.MULTILINE)
 COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 ESCAPE = re.compile(r"\\([^\w\s])")
 
 
 def destinations(markdown):
+    markdown = SIMPLE_BEGIN.sub(lambda match: " " * len(match[1]), markdown)
+    markdown = SIMPLE_END.sub(lambda match: " " * len(match[1]), markdown)
     markdown = COMMENT.sub(lambda match: re.sub(r"[^\n]", " ", match[0]), markdown)
     fence = ""
     for number, line in enumerate(markdown.splitlines(), start=1):

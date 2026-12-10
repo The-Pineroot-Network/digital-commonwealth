@@ -2,9 +2,28 @@
 
 This specification defines the wire formats, cryptographic primitives and eight-capability app boundary powering **The Pineroot Network** (`pineroot.net`) in [commonwealth/](../commonwealth/README.md) and [capabilities-v0.json](../specs/capabilities-v0.json). Members never edit these fields by hand because the client and `cw` CLI enforce every rule automatically.
 
+<!-- BEGIN: SIMPLE
+
+Behind the local Pineroot app sit clear rules that protect your identity, keep separate community apps from tracking you and require your approval before any tool touches your data.
+
+## Automatic protections, zero manual setup
+
+Members never have to manage encryption keys by hand or edit technical configuration files. The Pineroot app enforces every identity, privacy and permission rule automatically in the background as you use the network. You get strong personal safeguards simply by signing in and messaging friends.
+
+## What these rules guarantee for you
+
+- **Safe device changes and friend recovery:** You can retire a lost phone or old laptop without losing your main identity or message history. If you lose access completely, any two of three trusted friends you chose ahead of time can help restore your account.
+- **Separate masks across community apps:** Each app you install inside Pineroot uses a distinct public persona. Separate community apps cannot quietly match your identity or track your activity from one room to another.
+- **Ask-first app permissions:** Community apps start with zero access to your mail, files or contacts until you approve a specific request. You can revoke any app permission at any time without breaking the rest of your account.
+- **Private rooms by default:** Every room on the network starts private, encrypted end to end and hidden from search engines and artificial intelligence scrapers. Turning a discussion space into a public knowledge archive requires an explicit choice when the room is created.
+
+Software builders looking for JSON contracts, proof schemes and error codes can switch to Technical view.
+
+END: SIMPLE -->
+
 ## Keys, recovery and invites (`@commonwealth/charter`)
 
-Member identity, social recovery and fellowship admission use separate keys. Losing a device or leaving Pineroot never erases your cryptographic identity or breaks your past signatures.
+Member identity, social recovery and network admission use separate keys. Losing a device or leaving Pineroot never erases your cryptographic identity or breaks your past signatures.
 
 ### Master keys, device subkeys and app personas
 
@@ -30,7 +49,7 @@ Peer routing and offline storage use numeric addresses and authenticated encrypt
 
 ### DNS-free contact bundles
 
-Signed `contact-bundle.json` files list charter verifying keys, operator public keys and numeric `ip:port` endpoints (`49737/udp`). The verifier (`cw contact-verify`) rejects any DNS hostname or URI with `DNS_HOSTNAME_FORBIDDEN` so domain seizures cause zero downtime.
+Signed `contact-bundle.json` files list steward verifying keys, operator public keys and numeric `ip:port` endpoints (`49737/udp`). The verifier (`cw contact-verify`) rejects any DNS hostname or URI with `DNS_HOSTNAME_FORBIDDEN` so domain seizures cause zero downtime.
 
 ### Private envelopes and blind offline storage
 
@@ -63,7 +82,7 @@ Builders can write apps in JavaScript, Rust, C, Go, Zig, Python or Hoon over loc
 | Capability | Scopes | What it provides |
 |---|---|---|
 | `identity` | `identity:read`, `identity:verify`, `identity:rotate`, `identity:export` | Verify member keys, rotate device subkeys and export portable identities |
-| `authorization` | `authorization:grant`, `authorization:check`, `authorization:revoke` | Issue, evaluate and revoke scoped app grants and charter admissions |
+| `authorization` | `authorization:grant`, `authorization:check`, `authorization:revoke` | Issue, evaluate and revoke scoped app grants and member admissions |
 | `storage` | `storage:read`, `storage:write`, `storage:export` | Read, write and export client-encrypted Hypercore app compartments |
 | `communications` | `communications:send`, `communications:receive` | Send and receive private messages with explicit confidentiality labels |
 | `publishing` | `publishing:publish`, `publishing:subscribe` | Publish signed public feeds, knowledge archives and static site bundles |
@@ -76,7 +95,7 @@ Builders can write apps in JavaScript, Rust, C, Go, Zig, Python or Hoon over loc
 | `ERR_INVALID_PROOF` | `401` | Signature, threshold quorum or bundle SHA-256 verification failed |
 | `ERR_REPLAY_DETECTED` | `401` | Request nonce was already consumed or timestamp fell outside `300s` |
 | `ERR_SCOPE_DENIED` | `403` | Credential lacks the requested `<capability>:<action>` scope |
-| `ERR_MEMBERSHIP_REVOKED` | `403` | Charter due process revoked membership; standalone identity signatures remain valid |
+| `ERR_MEMBERSHIP_REVOKED` | `403` | Steward due process revoked membership; standalone identity signatures remain valid |
 | `ERR_DOWNGRADE_BLOCKED` | `426` | Operation attempted plaintext fallback where AEAD encryption is required |
 
 ## Service safety rules
@@ -88,4 +107,8 @@ Tier 1 member services and Tier 2 companion bridges enforce four safety invarian
 3. **Signed code and app bundles:** `GitExchangeService` replicates signed `git bundle` feeds. Community `pear://` apps verify against `sha256-bundle-manifest-v0` before execution.
 4. **Public-only bridge exports:** Optional Nostr export (`BIP-340` Schnorr `NIP-01`) and Urbit `%commonwealth` fact export accept only explicitly public posts. Both bridges refuse member rosters, private room messages and `non_indexable` entries.
 
+<!-- BEGIN: SHARED -->
+
 **Keep protocol primitives small, explicit and verifiable across any language.**
+
+<!-- END: SHARED -->

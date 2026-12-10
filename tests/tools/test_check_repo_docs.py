@@ -71,17 +71,42 @@ def build_valid_repo(root: Path):
         elif rel in ("README.md", "docs/index.md"):
             target.write_text(
                 "# Digital Commonwealth\n\n"
+                "<!-- BEGIN: SIMPLE\n\n"
+                "## Friendly overview\n\n"
+                "A private home for your community.\n\n"
+                "END: SIMPLE -->\n\n"
                 "Long-term hosting diversity and legal structure remain open.\n\n"
                 "### Quickstart\n\n"
                 "```bash\nnode cli/cw.js --help\n```\n\n"
-                "**Trust the mathematics.**\n",
+                "<!-- BEGIN: SHARED -->\n\n"
+                "**Trust the mathematics.**\n\n"
+                "<!-- END: SHARED -->\n",
                 encoding="utf-8",
             )
         elif rel == "docs/README.md":
             target.write_text(
                 "# Documentation and roadmap\n\n"
+                "<!-- BEGIN: SIMPLE\n\n"
+                "## Where things stand\n\n"
+                "Everything works today.\n\n"
+                "END: SIMPLE -->\n\n"
                 "Hosting diversity and permanent member applications remain open.\n\n"
-                "**Short docs for builders.**\n",
+                "<!-- BEGIN: SHARED -->\n\n"
+                "**Short docs for builders.**\n\n"
+                "<!-- END: SHARED -->\n",
+                encoding="utf-8",
+            )
+        elif rel.startswith("docs/"):
+            target.write_text(
+                f"# {target.stem}\n\n"
+                "<!-- BEGIN: SIMPLE\n\n"
+                "## Plain overview\n\n"
+                "Easy to understand.\n\n"
+                "END: SIMPLE -->\n\n"
+                "Plain English doc.\n\n"
+                "<!-- BEGIN: SHARED -->\n\n"
+                "**Bold closing tagline.**\n\n"
+                "<!-- END: SHARED -->\n",
                 encoding="utf-8",
             )
         else:
@@ -147,6 +172,10 @@ class CheckRepoDocsTests(unittest.TestCase):
             # Allowed occurrences inside code spans, fences, images, comments and TODO.md
             (root / "docs" / "architecture.md").write_text(
                 "# Architecture\n\n"
+                "<!-- BEGIN: SIMPLE\n\n"
+                "## Overview\n\n"
+                "Simple peer connections.\n\n"
+                "END: SIMPLE -->\n\n"
                 "<!-- HTML comment -->\n"
                 "![diagram](diagram.png)\n"
                 "Inline `<script>seamless — !</script>` is ignored.\n\n"
@@ -156,6 +185,32 @@ class CheckRepoDocsTests(unittest.TestCase):
             )
             (root / "TODO.md").write_text("# TODO\n\nseamless — ! 🚀\n", encoding="utf-8")
             self.assertEqual(check_repo_docs(root), [])
+
+            # Dual-layer validation: missing SIMPLE, premature '-->', empty SIMPLE, unclosed SHARED
+            (root / "docs" / "architecture.md").write_text(
+                "# Architecture\n\nTechnical only without overview.\n\n**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            self.assertIn("missing non-empty", "\n".join(check_repo_docs(root)))
+
+            (root / "docs" / "architecture.md").write_text(
+                "# Architecture\n\n"
+                "<!-- BEGIN: SIMPLE -->\nExposed on GitHub.\n<!-- END: SIMPLE -->\n\n"
+                "Technical body.\n\n**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            self.assertIn("without '-->'", "\n".join(check_repo_docs(root)))
+
+            (root / "docs" / "architecture.md").write_text(
+                "# Architecture\n\n"
+                "<!-- BEGIN: SIMPLE\n\n   \nEND: SIMPLE -->\n\n"
+                "Technical body.\n\n"
+                "<!-- BEGIN: SHARED -->\n\n**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            dual_errors = "\n".join(check_repo_docs(root))
+            self.assertIn("SIMPLE block must not be empty", dual_errors)
+            self.assertIn("unclosed SHARED directive block", dual_errors)
 
             # Forbidden occurrences in prose
             (root / "docs" / "architecture.md").write_text(

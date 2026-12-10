@@ -678,8 +678,8 @@
       "width": 1200,
       "height": 630,
       "kind": "social",
-      "title": "Social card: Charter and founding principles",
-      "alt": "\"Charter and founding principles\" and \"Five pillars, three rules and the right to fork.\" on cream paper, beside a painting: an open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone.",
+      "title": "Social card: Principles and governance",
+      "alt": "\"Principles and governance\" and \"Five pillars, three rules and the right to fork.\" on cream paper, beside a painting: an open wooden lap desk holding a parchment headed \"In Fellowship, Planted 2026.\" in copperplate script with signatures below, a quill in a pewter inkwell, an amber pine wax seal, a pine sprig and a cone.",
       "use": "Open Graph and Twitter card for docs/foundation.md (og:image and twitter:image on foundation.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
       "generated": {
         "engine": "ImageMagick",
@@ -709,7 +709,7 @@
       "height": 630,
       "kind": "social",
       "title": "Social card: Protocol and capability specifications",
-      "alt": "\"Protocol and capability specifications\" and \"Keys, the charter ledger and eight capabilities.\" on cream paper, beside a painting: two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind.",
+      "alt": "\"Protocol and capability specifications\" and \"Keys, the steward ledger and eight capabilities.\" on cream paper, beside a painting: two hands press a pine seedling into soil beside an open cone with winged seeds and an open brass pocket watch, a grown pine with exposed roots behind.",
       "use": "Open Graph and Twitter card for docs/specifications.md (og:image and twitter:image on specifications.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
       "generated": {
         "engine": "ImageMagick",
@@ -2099,7 +2099,7 @@
       "light_variant": "spots/pillar-charter.webp"
     },
     {
-      "path": "spots/dark/pillar-independence.webp",
+      "path": "unused/spots/dark/pillar-independence.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2119,10 +2119,10 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/pillar-independence.webp"
+      "light_variant": "unused/spots/pillar-independence.webp"
     },
     {
-      "path": "spots/dark/pillar-infrastructure.webp",
+      "path": "unused/spots/dark/pillar-infrastructure.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2142,7 +2142,7 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/pillar-infrastructure.webp"
+      "light_variant": "unused/spots/pillar-infrastructure.webp"
     },
     {
       "path": "spots/dark/pillar-keys.webp",
@@ -2168,7 +2168,7 @@
       "light_variant": "spots/pillar-keys.webp"
     },
     {
-      "path": "spots/dark/pillar-network.webp",
+      "path": "unused/spots/dark/pillar-network.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2188,10 +2188,10 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/pillar-network.webp"
+      "light_variant": "unused/spots/pillar-network.webp"
     },
     {
-      "path": "spots/dark/rule-identity.webp",
+      "path": "unused/spots/dark/rule-identity.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2211,10 +2211,10 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/rule-identity.webp"
+      "light_variant": "unused/spots/rule-identity.webp"
     },
     {
-      "path": "spots/dark/rule-member-built.webp",
+      "path": "unused/spots/dark/rule-member-built.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2234,7 +2234,7 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/rule-member-built.webp"
+      "light_variant": "unused/spots/rule-member-built.webp"
     },
     {
       "path": "spots/dark/rule-two-ways.webp",
@@ -2277,7 +2277,7 @@
       "dark_variant": "spots/dark/pillar-charter.webp"
     },
     {
-      "path": "spots/pillar-independence.webp",
+      "path": "unused/spots/pillar-independence.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2291,10 +2291,10 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: an open pine cone with winged pine seeds drifting away on the breeze in a gentle arc."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/pillar-independence.webp"
+      "dark_variant": "unused/spots/dark/pillar-independence.webp"
     },
     {
-      "path": "spots/pillar-infrastructure.webp",
+      "path": "unused/spots/pillar-infrastructure.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2308,7 +2308,7 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a little wooden birdhouse nailed to a pine trunk with a tiny server computer inside showing one amber light, a cable running from it down into the tree roots, and an open ledger book resting at the foot of the tree."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/pillar-infrastructure.webp"
+      "dark_variant": "unused/spots/dark/pillar-infrastructure.webp"
     },
     {
       "path": "spots/pillar-keys.webp",
@@ -2328,7 +2328,7 @@
       "dark_variant": "spots/dark/pillar-keys.webp"
     },
     {
-      "path": "spots/pillar-network.webp",
+      "path": "unused/spots/pillar-network.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2342,10 +2342,10 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: two punched-tin colonial lanterns on two short wooden posts, a fine dashed ink line running between them and passing through a small hedge, the pinholes of the lanterns shown as tiny amber dots, no light beams, no rays, no glow, no halo around the lanterns."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/pillar-network.webp"
+      "dark_variant": "unused/spots/dark/pillar-network.webp"
     },
     {
-      "path": "spots/rule-identity.webp",
+      "path": "unused/spots/rule-identity.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2359,10 +2359,10 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: four separate small objects laid out on a wooden tray with clear space between them: an iron key, a round wooden token carved with a pine tree, a small paper tag on a string, and a little lantern."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/rule-identity.webp"
+      "dark_variant": "unused/spots/dark/rule-identity.webp"
     },
     {
-      "path": "spots/rule-member-built.webp",
+      "path": "unused/spots/rule-member-built.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2376,7 +2376,7 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a squared fieldstone foundation stone carved with a small pine tree, with a handmade wooden birdhouse, a tiny workbench and an open wooden toolbox built on and around it."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/rule-member-built.webp"
+      "dark_variant": "unused/spots/dark/rule-member-built.webp"
     },
     {
       "path": "spots/rule-two-ways.webp",

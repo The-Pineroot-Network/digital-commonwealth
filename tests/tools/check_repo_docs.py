@@ -22,6 +22,29 @@ REQUIRED_DOCS = (
     "commonwealth/README.md",
     "deploy/README.md",
     "terraform/README.md",
+    "images/CREDITS.md",
+)
+
+SITE_DOCS = (
+    "README.md",
+    "docs/index.md",
+    "docs/README.md",
+    "docs/foundation.md",
+    "docs/architecture.md",
+    "docs/specifications.md",
+    "docs/security-and-drills.md",
+    "docs/future-legacy-services.md",
+)
+
+BEGIN_SIMPLE_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SIMPLE\s*$")
+BAD_BEGIN_SIMPLE_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SIMPLE\b.*?-->")
+END_SIMPLE_RE = re.compile(r"^\s*END:\s*SIMPLE\s*-->\s*$")
+BEGIN_SHARED_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SHARED\s*-->\s*$")
+END_SHARED_RE = re.compile(r"^\s*<!--\s*END:\s*SHARED\s*-->\s*$")
+BEGIN_TECHNICAL_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*TECHNICAL\s*-->\s*$")
+END_TECHNICAL_RE = re.compile(r"^\s*<!--\s*END:\s*TECHNICAL\s*-->\s*$")
+DIRECTIVE_COMMENT_RE = re.compile(
+    r"^\s*(?:<!--\s*BEGIN:\s*SIMPLE|END:\s*SIMPLE\s*-->|<!--\s*(?:BEGIN|END):\s*(?:SHARED|TECHNICAL)\s*-->|<!--\s*/?readme-only\s*-->)\s*$"
 )
 
 EXPECTED_CAPABILITY_IDS = (
@@ -201,6 +224,9 @@ def _iter_unfenced_lines(markdown_text, skip_claude_rules=False):
             if skip_section:
                 continue
 
+        if DIRECTIVE_COMMENT_RE.match(line):
+            continue
+
         yield lineno, line
 
 
@@ -239,7 +265,11 @@ def _check_required_docs(root, errors):
             errors.append(f"{rel}: missing H1 title ('# ...') outside fenced code blocks")
 
         if rel != "CLAUDE.md":
-            non_empty = [line.strip() for line in text.splitlines() if line.strip()]
+            non_empty = [
+                line.strip()
+                for line in text.splitlines()
+                if line.strip() and not DIRECTIVE_COMMENT_RE.match(line)
+            ]
             if not non_empty or not TAGLINE_RE.match(non_empty[-1]):
                 errors.append(f"{rel}: must end with a standalone bold tagline ('**...**')")
 
@@ -407,12 +437,139 @@ def _check_secret_hygiene(root, errors):
                     errors.append(f"{rel}:{lineno}: potential {label}")
 
 
+def _validate_dual_layer_directives(rel, text, require_simple, errors):
+    state = "default"
+    fence = ""
+    has_nonempty_simple = False
+    has_nonempty_tech = False
+    current_simple_lines = []
+
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if state != "simple":
+            marker = FENCE_RE.match(line)
+            if fence:
+                if marker and marker[1].startswith(fence) and not marker[2].strip():
+                    fence = ""
+                has_nonempty_tech = True
+                continue
+            if marker:
+                fence = marker[1]
+                has_nonempty_tech = True
+                continue
+
+        if state == "default":
+            if BAD_BEGIN_SIMPLE_RE.match(line):
+                errors.append(
+                    f"{rel}:{lineno}: use '<!-- BEGIN: SIMPLE' without '-->' so GitHub hides SIMPLE content"
+                )
+                continue
+            if BEGIN_SIMPLE_RE.match(line):
+                state = "simple"
+                current_simple_lines = []
+                continue
+            if BEGIN_SHARED_RE.match(line):
+                state = "shared"
+                continue
+            if BEGIN_TECHNICAL_RE.match(line):
+                state = "technical"
+                continue
+            if END_SIMPLE_RE.match(line) or END_SHARED_RE.match(line) or END_TECHNICAL_RE.match(line):
+                errors.append(f"{rel}:{lineno}: unexpected closing dual-layer directive")
+                continue
+            stripped = line.strip()
+            if stripped and not stripped.startswith("# ") and not DIRECTIVE_COMMENT_RE.match(line):
+                has_nonempty_tech = True
+            continue
+
+        if state == "simple":
+            if END_SIMPLE_RE.match(line):
+                if not any(item.strip() for item in current_simple_lines):
+                    errors.append(f"{rel}:{lineno}: SIMPLE block must not be empty")
+                else:
+                    has_nonempty_simple = True
+                current_simple_lines = []
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SHARED_RE.match(line)
+                or END_TECHNICAL_RE.match(line)
+            ):
+                errors.append(f"{rel}:{lineno}: nested or mismatched directive inside SIMPLE block")
+                continue
+            if "-->" in line:
+                errors.append(f"{rel}:{lineno}: stray '-->' inside SIMPLE block")
+                continue
+            current_simple_lines.append(line)
+            continue
+
+        if state == "shared":
+            if END_SHARED_RE.match(line):
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SIMPLE_RE.match(line)
+                or END_TECHNICAL_RE.match(line)
+            ):
+                errors.append(f"{rel}:{lineno}: nested or mismatched directive inside SHARED block")
+                continue
+            if line.strip():
+                has_nonempty_tech = True
+            continue
+
+        if state == "technical":
+            if END_TECHNICAL_RE.match(line):
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SIMPLE_RE.match(line)
+                or END_SHARED_RE.match(line)
+            ):
+                errors.append(f"{rel}:{lineno}: nested or mismatched directive inside TECHNICAL block")
+                continue
+            if line.strip():
+                has_nonempty_tech = True
+
+    if state != "default":
+        errors.append(f"{rel}: unclosed {state.upper()} directive block")
+
+    if require_simple:
+        if not has_nonempty_simple:
+            errors.append(f"{rel}: missing non-empty '<!-- BEGIN: SIMPLE ... END: SIMPLE -->' overview section")
+        if not has_nonempty_tech:
+            errors.append(f"{rel}: missing authoritative TECHNICAL content")
+
+
+def _check_dual_layer_docs(root, errors):
+    for path in _list_repo_files(root, markdown_only=True):
+        rel = path.relative_to(root).as_posix()
+        if rel in ("TODO.md", "CLAUDE.md", "AGENTS.md") or path.name == "TODO.md":
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        _validate_dual_layer_directives(rel, text, require_simple=(rel in SITE_DOCS), errors=errors)
+
+
 def check_repo_docs(root):
     """Validate repository docs, anti-slop rules, capabilities schema and secret hygiene."""
     root = Path(root).resolve()
     errors = []
     _check_retired_dirs(root, errors)
     _check_required_docs(root, errors)
+    _check_dual_layer_docs(root, errors)
     _check_markdown_hygiene(root, errors)
     _check_capabilities_schema(root, errors)
     _check_secret_hygiene(root, errors)

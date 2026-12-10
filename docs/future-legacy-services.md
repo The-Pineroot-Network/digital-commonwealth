@@ -3,14 +3,35 @@
 The Pineroot Network keeps its peer-to-peer digital commonwealth independent of DNS while operating a replaceable clearnet gatehouse at `pineroot.net` and an optional external email bridge.
 Replacing or deleting the `pineroot.net` domain never interrupts member chat, internal mail or `git bundle` replication.
 
+<!-- BEGIN: SIMPLE
+
+Pineroot runs without needing a web domain while keeping `pineroot.net` as a welcoming front porch and an optional email bridge to the outside internet.
+
+## A front porch, not a single point of failure
+
+Daily life inside Pineroot does not depend on `pineroot.net` or any web domain. If the website vanished tomorrow, members would keep chatting, writing to each other and sharing projects without interruption. The public site is a quiet front porch where visitors and invited friends can read our principles and inspect the source code without tracking cookies or analytics.
+
+## How your @pineroot.net email works
+
+Pineroot separates private member letters from regular internet email so outside mail never weakens internal privacy:
+
+- **Between Pineroot members:** Letters travel directly peer-to-peer with end-to-end privacy and never touch regular internet email providers or domain servers.
+- **With the outside world:** Members can still send and receive everyday email at `you@pineroot.net` when talking to people outside the network. Incoming outside mail is locked to your personal key in memory on arrival so zero readable letters ever sit on a gateway disk. Every message from an outside inbox also carries a clear warning label in your mail client.
+
+## Open source without platform lock-in
+
+Pineroot mirrors its public code on GitHub so anyone can read the software, audit changes and run automated checks. Inside the network, live peer-to-peer copies stay synced across member computers.
+
+END: SIMPLE -->
+
 ## Clearnet gatehouse versus the peer society
 
-Active fellowship rooms, internal mail and `git bundle` code hosting run inside the peer mesh via signed numeric `contact-bundle.json` sockets (`49737/udp`).
+Active member rooms, internal mail and `git bundle` code hosting run inside the peer mesh via signed numeric `contact-bundle.json` sockets (`49737/udp`).
 Nodes connect directly without domain names, cloud accounts or central servers ([specifications.md](specifications.md)).
 
-The clearnet domain (`https://pineroot.net`) serves our live zero-JavaScript, zero-tracker, zero-cookie static HTML gatehouse, built from `docs/*.md` by [build_docs_html.py](../scripts/build_docs_html.py) and fronted by Cloudflare DNSSEC and TLS ([terraform/](../terraform/README.md)).
+The clearnet domain (`https://pineroot.net`) serves our live zero-tracker, zero-cookie static HTML gatehouse (with `Overview` and `Technical` reading modes and a pure CSS fallback when JavaScript is disabled), built from `docs/*.md` by [build_docs_html.py](../scripts/build_docs_html.py) and fronted by Cloudflare DNSSEC and TLS ([terraform/](../terraform/README.md)).
 It carries the pine-tree-with-roots emblem, `LIBERTAS · COMMUNITAS · SCIENTIA`, **The Pineroot Network** (`Planted 2026 · A Digital Commonwealth`) and `Founding Membership · By Invitation`.
-It points invited builders to the public code mirror, charter and `cw-invite:v0:` onboarding instructions.
+It points invited builders to the public code mirror, network principles and `cw-invite:v0:` onboarding instructions.
 The gatehouse exposes zero member rosters and runs no public sign-up spam form.
 
 ## Two-lane member mail and external SMTP bridge
@@ -52,7 +73,7 @@ GitHub stores zero runtime secrets, private keys or member data.
 
 ### Fifteen-minute Forgejo exit
 
-`GitExchangeService` continuously replicates signed `git bundle` feeds across operator and outbound-only mirror vaults.
+`GitExchangeService` continuously replicates signed `git bundle` feeds across operator and outbound-only mirror nodes.
 If GitHub changes terms, operators can move `git push` and run the exact same six shards on self-hosted Forgejo in under 15 minutes:
 
 ```bash
@@ -64,4 +85,8 @@ If GitHub changes terms, operators can move `git push` and run the exact same si
 ./scripts/run-shard.sh services-and-bridges
 ```
 
+<!-- BEGIN: SHARED -->
+
 **Keep the pineroot.net gatehouse disposable and keep the peer network rooted in your keys.**
+
+<!-- END: SHARED -->

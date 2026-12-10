@@ -3,6 +3,29 @@
 **The Pineroot Network** (`pineroot.net`, `Planted 2026`) assumes individual devices, networks and server hosts will fail or turn hostile.
 Every security control isolates authority so no single operator or founder can read private mail, forge member signatures or shut down Pineroot.
 
+<!-- BEGIN: SIMPLE
+
+Pineroot assumes laptops break, servers go dark and operators can lose trust. We test recovery continuously with automated disaster drills so the network outlives real-world failures.
+
+## Built for the worst day
+
+Most online services ask you to hope their company servers never get breached, sold or shut down. Pineroot assumes individual computers and servers will eventually fail or turn hostile and protects your community when they do. Every security rule keeps your private keys on your own hardware so no volunteer host or founder can impersonate you or lock you out.
+
+## More servers never buy more votes
+
+Volunteer relay servers pass locked mail and offline updates while holding zero power to read messages, mint invites, censor rooms or outvote stewards. An outsider spinning up hundreds of servers gains zero control over the network. If a founder disappears or loses trust, members can carry their existing identities and history to a fresh steward team in minutes.
+
+## Proven with automated disaster drills
+
+Pineroot runs four automated disaster drills on live software so members know recovery works before an emergency arrives:
+
+- **The founder vanishes and the website goes dark:** Members keep talking, inviting friends and syncing shared work even when the domain name and founder hardware disappear.
+- **A laptop is lost or stolen:** The owner restores their account through two trusted friends and locks out the missing device without losing past messages.
+- **A relay operator tries to read stored mail:** Stored envelopes stay unreadable gibberish to the server holding them. Revoking one app permission leaves other approvals intact.
+- **An app download is tampered with:** The client catches even a single altered byte in a community package and blocks it before it runs, while operators restore wiped servers from encrypted archives.
+
+END: SIMPLE -->
+
 ## Trust boundaries
 
 Every layer in [architecture.md](architecture.md) and [specifications.md](specifications.md) restricts who holds keys and what an operator can observe:
@@ -10,7 +33,7 @@ Every layer in [architecture.md](architecture.md) and [specifications.md](specif
 | Domain | Who holds authority | What relay operators cannot do |
 |---|---|---|
 | Member keys and recovery shares | The member and their `2-of-3` trusted friends | Read root secrets, impersonate members or recover keys alone |
-| Invites and steward ledger | Issuing steward (`1-of-1` or `2-of-3` quorum) | Invent admissions, alter the charter or vote with server count |
+| Invites and steward ledger | Issuing steward (`1-of-1` or `2-of-3` quorum) | Invent admissions, alter network rules or vote with server count |
 | Private rooms and mail | Sender and recipient keyholders only | Decrypt `[INTERNAL-E2EE]` payloads or strip AEAD headers |
 | Public feeds and `pear://` apps | Signed publisher (`Ed25519` + `SHA-256`) | Alter published archives or slip unsigned app updates past clients |
 | Operator nodes and backups | Each independent host operator (`scrypt` + AEAD) | Read another operator's raw state without its backup passphrase |
@@ -27,7 +50,7 @@ Members who need protection against network traffic analysis must route traffic 
 ## Zero server-count voting and 10-minute right to fork
 
 Operator servers are dumb encrypted pipes and blind storage with zero voting power.
-Someone spinning up 6 or 600 servers cannot outvote a steward, mint invites, kick members, alter the charter or read private mail.
+Someone spinning up 6 or 600 servers cannot outvote a steward, mint invites, kick members, alter network rules or read private mail.
 On day one, `cw init-stewards` defaults to `1-of-1` founder-steward governance (`threshold: 1`) so an early community avoids committee deadlock or co-steward coups while logging every action publicly.
 Member Ed25519 keys, local `Hypercore` history, `git bundle` repos and `100%` open-source code stay independent of any steward.
 If a founder turns corrupt or vanishes, members run `cw init-stewards --fork-from charter-ledger.json` on any Linux host and swap `contact-bundle.json` to fork in 10 minutes with all identities intact.
@@ -54,7 +77,7 @@ The automated `npm run drills` harness tests four failure scenarios in software,
 ### 1. Founder destruction and DNS denial
 
 Operators wipe Founder A's keys, disk and network routes, then disable DNS resolution across the test hosts.
-Surviving operators or forked stewards still admit fresh member E, verify signed `contact-bundle.json` records and sync charter state.
+Surviving operators or forked stewards still admit fresh member E, verify signed `contact-bundle.json` records and sync membership state.
 
 ### 2. Device loss and subkey rotation
 
@@ -84,4 +107,8 @@ The consenting onboarding check tests whether three nontechnical newcomers can c
 Each participant receives only a one-page sheet and a `cw-invite:v0:` code, installs the client and sends a private message.
 Then `cw record-test12` checks `consentObtained === true` and strips all personal names, emails, IPs and timestamps.
 
+<!-- BEGIN: SHARED -->
+
 **Assume every host is temporary and verify survival with live drills.**
+
+<!-- END: SHARED -->

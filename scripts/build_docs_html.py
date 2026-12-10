@@ -18,7 +18,7 @@ SITE_NAME = "The Pineroot Network"
 
 SITE_PAGES: list[tuple[str, str]] = [
     ("index", "Home"),
-    ("foundation", "Charter"),
+    ("foundation", "Principles"),
     ("architecture", "Architecture"),
     ("specifications", "Specifications"),
     ("security-and-drills", "Security"),
@@ -53,7 +53,7 @@ PAGE_SOCIAL: dict[str, tuple[str, str]] = {
         "decor/social-card.png",
     ),
     "foundation": (
-        "The Pineroot charter: five sovereignty pillars, three operating rules and "
+        "Pineroot principles and governance: five sovereignty pillars, three operating rules and "
         "every member's right to fork the network with one command.",
         "social/foundation.png",
     ),
@@ -64,7 +64,7 @@ PAGE_SOCIAL: dict[str, tuple[str, str]] = {
     ),
     "specifications": (
         "Pineroot wire formats: the Ed25519 and X25519 key lifecycle, the 1-of-1 to 2-of-3 "
-        "charter ledger, --fork-from and eight app capabilities.",
+        "steward ledger, --fork-from and eight app capabilities.",
         "social/specifications.png",
     ),
     "security-and-drills": (
@@ -87,17 +87,16 @@ PAGE_SOCIAL: dict[str, tuple[str, str]] = {
         "social/404.png",
     ),
 }
-CHARTER_CLOSING_HTML = "<p><strong>Root access to your own identity. Deep roots. Your keys.</strong></p>"
 
 FOUNDATION_SPOTS: dict[str, str] = {
-    "1-civic-charter-light-handed-stewardship-and-right-to-fork": "spots/pillar-charter.webp",
-    "2-cryptographic-sovereignty": "spots/pillar-keys.webp",
-    "3-infrastructure-and-data-sovereignty": "spots/pillar-infrastructure.webp",
-    "4-institutional-founder-independence": "spots/pillar-independence.webp",
-    "5-network-sovereignty-and-optional-anonymity-by-choice": "spots/pillar-network.webp",
-    "1-one-society-two-ways-to-participate": "spots/rule-two-ways.webp",
-    "2-identity-separated-from-membership": "spots/rule-identity.webp",
-    "3-small-foundation-member-built-world": "spots/rule-member-built.webp",
+    # Technical H2 categories
+    "who-we-are": "spots/pillar-charter.webp",
+    "five-sovereignty-pillars": "spots/pillar-keys.webp",
+    "three-operating-rules": "spots/rule-two-ways.webp",
+    # Overview (SIMPLE) H2 categories
+    "what-pineroot-stands-for": "spots/pillar-charter.webp",
+    "five-promises-to-every-member": "spots/pillar-keys.webp",
+    "simple-for-members-open-for-builders": "spots/rule-two-ways.webp",
 }
 
 NOT_FOUND_MD = (
@@ -121,6 +120,150 @@ TAG_RE = re.compile(r"<[^>]+>")
 README_ONLY_RE = re.compile(r"^<!-- readme-only -->\n.*?^<!-- /readme-only -->\n?", re.M | re.S)
 # An H1 made of an image (the README wordmark) becomes a plain H1 of its alt text on the site
 IMAGE_H1_RE = re.compile(r'^# [^\n]*?<img [^>]*?alt="([^"]+)"[^\n]*$', re.M)
+
+# Dual-layer presentation directives:
+# - SIMPLE sits inside a single multi-line HTML comment so GitHub hides it.
+# - SHARED renders on GitHub and in both Overview and Technical website views.
+# - TECHNICAL is the implicit default for unmarked Markdown (explicit markers optional).
+BEGIN_SIMPLE_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SIMPLE\s*$")
+BAD_BEGIN_SIMPLE_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SIMPLE\b.*?-->")
+END_SIMPLE_RE = re.compile(r"^\s*END:\s*SIMPLE\s*-->\s*$")
+BEGIN_SHARED_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*SHARED\s*-->\s*$")
+END_SHARED_RE = re.compile(r"^\s*<!--\s*END:\s*SHARED\s*-->\s*$")
+BEGIN_TECHNICAL_RE = re.compile(r"^\s*<!--\s*BEGIN:\s*TECHNICAL\s*-->\s*$")
+END_TECHNICAL_RE = re.compile(r"^\s*<!--\s*END:\s*TECHNICAL\s*-->\s*$")
+
+
+def split_dual_layers(markdown: str) -> tuple[bool, str, str]:
+    """Split site Markdown into (has_simple, simple_markdown, technical_markdown)."""
+    has_simple = False
+    has_nonempty_simple = False
+    simple_lines: list[str] = []
+    tech_lines: list[str] = []
+    state = "default"
+    fence = ""
+    saw_first_h1 = False
+    current_simple_chunk: list[str] = []
+
+    for lineno, line in enumerate(markdown.splitlines(), start=1):
+        if state != "simple":
+            marker = FENCE_RE.match(line)
+            if fence:
+                if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                    fence = ""
+                if state == "shared":
+                    simple_lines.append(line)
+                    tech_lines.append(line)
+                else:
+                    tech_lines.append(line)
+                continue
+            if marker:
+                fence = marker[1]
+                if state == "shared":
+                    simple_lines.append(line)
+                    tech_lines.append(line)
+                else:
+                    tech_lines.append(line)
+                continue
+
+        if state == "default":
+            if BAD_BEGIN_SIMPLE_RE.match(line):
+                raise ValueError(
+                    f"Line {lineno}: use '<!-- BEGIN: SIMPLE' without '-->' so GitHub hides the SIMPLE block"
+                )
+            if BEGIN_SIMPLE_RE.match(line):
+                state = "simple"
+                has_simple = True
+                current_simple_chunk = []
+                continue
+            if BEGIN_SHARED_RE.match(line):
+                state = "shared"
+                continue
+            if BEGIN_TECHNICAL_RE.match(line):
+                state = "technical"
+                continue
+            if END_SIMPLE_RE.match(line) or END_SHARED_RE.match(line) or END_TECHNICAL_RE.match(line):
+                raise ValueError(f"Line {lineno}: unexpected closing directive outside an open block")
+
+            if not saw_first_h1:
+                hm = ATX_HEADING_RE.match(line)
+                if hm and len(hm[1]) == 1:
+                    saw_first_h1 = True
+                    simple_lines.append(line)
+                    tech_lines.append(line)
+                    continue
+
+            tech_lines.append(line)
+            continue
+
+        if state == "simple":
+            if END_SIMPLE_RE.match(line):
+                if not any(item.strip() for item in current_simple_chunk):
+                    raise ValueError(f"Line {lineno}: SIMPLE block must not be empty")
+                has_nonempty_simple = True
+                simple_lines.extend(current_simple_chunk)
+                current_simple_chunk = []
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SHARED_RE.match(line)
+                or END_TECHNICAL_RE.match(line)
+            ):
+                raise ValueError(f"Line {lineno}: nested or mismatched directive inside SIMPLE block")
+            if "-->" in line:
+                raise ValueError(f"Line {lineno}: stray '-->' inside SIMPLE block would break GitHub comment hiding")
+            current_simple_chunk.append(line)
+            continue
+
+        if state == "shared":
+            if END_SHARED_RE.match(line):
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SIMPLE_RE.match(line)
+                or END_TECHNICAL_RE.match(line)
+            ):
+                raise ValueError(f"Line {lineno}: nested or mismatched directive inside SHARED block")
+            if not saw_first_h1:
+                hm = ATX_HEADING_RE.match(line)
+                if hm and len(hm[1]) == 1:
+                    saw_first_h1 = True
+            simple_lines.append(line)
+            tech_lines.append(line)
+            continue
+
+        if state == "technical":
+            if END_TECHNICAL_RE.match(line):
+                state = "default"
+                continue
+            if (
+                BEGIN_SIMPLE_RE.match(line)
+                or BAD_BEGIN_SIMPLE_RE.match(line)
+                or BEGIN_SHARED_RE.match(line)
+                or BEGIN_TECHNICAL_RE.match(line)
+                or END_SIMPLE_RE.match(line)
+                or END_SHARED_RE.match(line)
+            ):
+                raise ValueError(f"Line {lineno}: nested or mismatched directive inside TECHNICAL block")
+            if not saw_first_h1:
+                hm = ATX_HEADING_RE.match(line)
+                if hm and len(hm[1]) == 1:
+                    saw_first_h1 = True
+                    simple_lines.append(line)
+            tech_lines.append(line)
+
+    if state != "default":
+        raise ValueError(f"Unclosed {state.upper()} directive block at end of file")
+
+    return (has_simple and has_nonempty_simple), "\n".join(simple_lines), "\n".join(tech_lines)
 
 
 def _site_markdown(markdown: str) -> str:
@@ -584,22 +727,31 @@ def _render_list_item(item_lines: list[str], url_rewriter=None) -> str:
 class _HeadingTracker:
     """Assign deduplicated GitHub-compatible heading IDs and collect TOC entries."""
 
-    def __init__(self) -> None:
-        self.used: set[str] = set()
+    def __init__(
+        self,
+        reserved_ids: set[str] | None = None,
+        collision_prefix: str = "",
+    ) -> None:
+        self.used: set[str] = set(reserved_ids) if reserved_ids else set()
         self.counts: dict[str, int] = {}
         self.toc: list[tuple[int, str, str]] = []
+        self.collision_prefix = collision_prefix
 
     def next_id(self, raw_heading: str) -> str:
         base = github_slug(raw_heading) or "section"
         if base not in self.used:
             anchor = base
             self.counts[base] = 1
+        elif self.collision_prefix and f"{self.collision_prefix}{base}" not in self.used:
+            anchor = f"{self.collision_prefix}{base}"
+            self.counts[anchor] = 1
         else:
-            idx = self.counts.get(base, 1)
-            while f"{base}-{idx}" in self.used:
+            stem_base = f"{self.collision_prefix}{base}" if self.collision_prefix else base
+            idx = self.counts.get(stem_base, 1)
+            while f"{stem_base}-{idx}" in self.used:
                 idx += 1
-            anchor = f"{base}-{idx}"
-            self.counts[base] = idx + 1
+            anchor = f"{stem_base}-{idx}"
+            self.counts[stem_base] = idx + 1
         self.used.add(anchor)
         return anchor
 
@@ -811,9 +963,14 @@ def _extract_title(lines: list[str], fallback: str) -> str:
     return fallback
 
 
-def _collect_heading_ids(lines: list[str]) -> set[str]:
+def _collect_heading_ids(
+    lines: list[str],
+    *,
+    reserved_ids: set[str] | None = None,
+    collision_prefix: str = "",
+) -> set[str]:
     """Collect all heading anchor IDs for a Markdown line list without full rendering."""
-    tracker = _HeadingTracker()
+    tracker = _HeadingTracker(reserved_ids=reserved_ids, collision_prefix=collision_prefix)
     fence = ""
     for line in lines:
         fence_match = FENCE_RE.match(line)
@@ -835,6 +992,45 @@ def _collect_heading_ids(lines: list[str]) -> set[str]:
             heading_text = re.sub(r"[ \t]+#+$", "", heading_text).strip()
             tracker.next_id(heading_text)
     return tracker.used
+
+
+def _split_leading_intro(
+    lines: list[str],
+    *,
+    skip_first_h1: bool = False,
+) -> tuple[list[str], list[str]]:
+    """Split leading plain-prose paragraphs after the page H1 from the remaining body lines."""
+    intro_lines: list[str] = []
+    i = 0
+    n = len(lines)
+    skipped_h1 = False
+
+    while i < n:
+        line = lines[i]
+        if not line.strip():
+            intro_lines.append(line)
+            i += 1
+            continue
+        heading_match = ATX_HEADING_RE.match(line)
+        if heading_match:
+            if skip_first_h1 and not skipped_h1 and len(heading_match[1]) == 1:
+                skipped_h1 = True
+                i += 1
+                continue
+            break
+        if (
+            FENCE_RE.match(line)
+            or HR_RE.match(line)
+            or BLOCKQUOTE_RE.match(line)
+            or UL_ITEM_RE.match(line)
+            or OL_ITEM_RE.match(line)
+            or _is_table_start(lines, i)
+        ):
+            break
+        intro_lines.append(line)
+        i += 1
+
+    return intro_lines, lines[i:]
 
 
 def _strip_index_hero_preamble(lines: list[str]) -> list[str]:
@@ -918,8 +1114,7 @@ def _extract_description(lines: list[str], fallback: str) -> str:
     return fallback[:180]
 
 
-def _render_toc(toc_entries: list[tuple[int, str, str]], wordmark_html: str = "") -> str:
-    """Build #table-of-contents HTML for H2 and nested H3 entries when at least one H2 exists."""
+def _toc_ul_html(toc_entries: list[tuple[int, str, str]]) -> str:
     h2_groups: list[tuple[str, str, list[tuple[str, str]]]] = []
     for level, anchor, label_html in toc_entries:
         if level == 2:
@@ -946,16 +1141,74 @@ def _render_toc(toc_entries: list[tuple[int, str, str]], wordmark_html: str = ""
         else:
             items_html.append(f'  <li><a href="{href}">{label_html}</a></li>')
 
+    return "<ul>\n" + "\n".join(items_html) + "\n</ul>"
+
+
+def _render_toc(toc_entries: list[tuple[int, str, str]], wordmark_html: str = "") -> str:
+    """Build #table-of-contents HTML for H2 and nested H3 entries when at least one H2 exists."""
+    ul_html = _toc_ul_html(toc_entries)
+    if not ul_html:
+        return ""
+
     return (
         '<nav id="table-of-contents" role="doc-toc">\n'
         "<h2>On this page</h2>\n"
         '<div id="text-table-of-contents" role="doc-toc">\n'
-        "<ul>\n"
-        + "\n".join(items_html)
-        + "\n</ul>\n"
+        f"{ul_html}\n"
         "</div>\n"
         + (f'<a class="toc-wordmark" href="index.html">{wordmark_html}</a>\n' if wordmark_html else "")
         + "</nav>"
+    )
+
+
+def _render_dual_toc(
+    simple_toc: list[tuple[int, str, str]],
+    tech_toc: list[tuple[int, str, str]],
+    wordmark_html: str = "",
+) -> str:
+    """Build dual-mode #table-of-contents switching between Overview and Technical headings."""
+    simple_ul = _toc_ul_html(simple_toc)
+    tech_ul = _toc_ul_html(tech_toc)
+    if not simple_ul and not tech_ul:
+        return ""
+
+    parts = [
+        '<nav id="table-of-contents" role="doc-toc">',
+        "<h2>On this page</h2>",
+        '<div id="text-table-of-contents" role="doc-toc">',
+    ]
+    if simple_ul:
+        parts.append(f'<div class="toc-simple">\n{simple_ul}\n</div>')
+    if tech_ul:
+        parts.append(f'<div class="toc-technical">\n{tech_ul}\n</div>')
+    parts.append("</div>")
+    if wordmark_html:
+        parts.append(f'<a class="toc-wordmark" href="index.html">{wordmark_html}</a>')
+    parts.append("</nav>")
+    return "\n".join(parts)
+
+
+def _render_reading_mode_bar() -> str:
+    return (
+        '<div class="reading-mode-bar" role="region" aria-label="Reading mode">\n'
+        '  <input type="radio" name="pineroot-mode" id="mode-overview" value="overview" class="mode-radio" checked>\n'
+        '  <input type="radio" name="pineroot-mode" id="mode-technical" value="technical" class="mode-radio">\n'
+        '  <div class="mode-switch">\n'
+        '    <label for="mode-overview" class="mode-tab mode-tab-overview">Overview</label>\n'
+        '    <label for="mode-technical" class="mode-tab mode-tab-technical">Technical</label>\n'
+        "  </div>\n"
+        '  <p class="mode-caption mode-note-simple">Plain-English overview. Switch to Technical for full specifications and code.</p>\n'
+        '  <p class="mode-caption mode-note-technical">Authoritative technical documentation. Switch to Overview for a plain-English guide.</p>\n'
+        "</div>"
+    )
+
+
+def _render_layer_handoff() -> str:
+    return (
+        '<div class="layer-handoff">\n'
+        "  <p>Looking for wire formats, architecture diagrams or command-line instructions on this page?</p>\n"
+        '  <label for="mode-technical" class="button" data-set-mode="technical" data-scroll-top="1">Read technical details</label>\n'
+        "</div>"
     )
 
 
@@ -1090,15 +1343,33 @@ def _picture_html(
     return "".join(parts)
 
 
-def _render_pineroot_hero(image_manifest: dict[str, dict] | None = None) -> str:
+def _render_pineroot_hero(
+    image_manifest: dict[str, dict] | None = None,
+    *,
+    dual_mode: bool = False,
+) -> str:
     art_html = _picture_html(image_manifest or {}, INDEX_HERO_ART, css_class="hero-art", loading="eager")
+    tech_lede = (
+        "The Pineroot Network is an invitation-only, noncommercial peer-to-peer digital commonwealth grounded in "
+        "classical liberal principles. Members hold their own keys and connect directly with end-to-end encryption "
+        "that no government, cloud host or founder can shut down."
+    )
+    if dual_mode:
+        lede_html = (
+            '    <p class="hero-lede hero-lede-simple">A private digital home for people who value liberty, '
+            "community and independence. Own your identity, keep your conversations and work in your own hands "
+            "and build together without a corporate landlord.</p>\n"
+            f'    <p class="hero-lede hero-lede-technical">{tech_lede}</p>\n'
+        )
+    else:
+        lede_html = f'    <p class="hero-lede">{tech_lede}</p>\n'
     return (
         '<header class="hero" id="the-pineroot-network">\n'
         '  <div class="hero-text">\n'
         '    <p class="hero-tag">Root access to your own identity.</p>\n'
-        '    <p class="hero-lede">The Pineroot Network is an invitation-only, noncommercial peer-to-peer digital commonwealth grounded in classical liberal principles. Members hold their own keys and connect directly with end-to-end encryption that no government, cloud host or founder can shut down.</p>\n'
-        '    <p class="hero-actions">\n'
-        '      <a class="button primary" href="foundation.html">Read the charter</a>\n'
+        + lede_html
+        + '    <p class="hero-actions">\n'
+        '      <a class="button primary" href="foundation.html">Read our principles</a>\n'
         '      <a class="button" href="README.html">View active roadmap</a>\n'
         f'      <a class="hero-link" href="{html.escape(SITE_SOURCE, quote=True)}">Browse source on GitHub</a>\n'
         "    </p>\n"
@@ -1205,6 +1476,7 @@ def _render_themed_document(
     stem: str | None = None,
     active_pages: list[tuple[str, str]] | None = None,
     css_href: str = "site.css",
+    js_href: str = "site-mode.js",
     url_rewriter=None,
     page_heading_ids: dict[str, set[str]] | None = None,
     source_rel_path: str | None = None,
@@ -1212,8 +1484,11 @@ def _render_themed_document(
     base_href: str | None = None,
 ) -> str:
     manifest = image_manifest or {}
-    cleaned = _strip_html_comments_outside_fences(_site_markdown(markdown))
-    lines = cleaned.splitlines()
+    site_md = _site_markdown(markdown)
+    has_simple, simple_raw_md, tech_raw_md = split_dual_layers(site_md)
+
+    cleaned_tech = _strip_html_comments_outside_fences(tech_raw_md)
+    lines = cleaned_tech.splitlines()
     h1_text = _extract_title(lines, fallback_title)
     h1_raw = _extract_h1_raw(lines)
     use_pineroot_hero = stem == "index" and h1_text == SITE_NAME
@@ -1240,15 +1515,25 @@ def _render_themed_document(
         return rewritten
 
     tracker = _HeadingTracker()
+    mode_bar_html = _render_reading_mode_bar() if has_simple else ""
+    banner_art = (
+        _picture_html(manifest, PAGE_ART[stem], css_class="page-banner-art", loading="eager")
+        if not use_pineroot_hero and stem in PAGE_ART
+        else ""
+    )
+    use_page_hero = bool(banner_art)
+    h1_anchor = ""
+    h1_inner = ""
+    tech_intro_html = ""
+
     if use_pineroot_hero:
         tracker.next_id(h1_raw or h1_text)
-        body_html = render_blocks(
+        tech_body_html = render_blocks(
             body_lines,
             url_rewriter=tracking_rewriter,
             tracker=tracker,
             skip_first_h1=False,
         )
-        top_html = _render_pineroot_hero(manifest)
     else:
         if h1_raw is not None:
             h1_anchor = tracker.next_id(h1_raw)
@@ -1256,43 +1541,137 @@ def _render_themed_document(
         else:
             h1_anchor = tracker.next_id(fallback_title)
             h1_inner = html.escape(fallback_title, quote=False)
-        top_html = f'<h1 class="title" id="{html.escape(h1_anchor, quote=True)}">{h1_inner}</h1>'
-        banner_art = (
-            _picture_html(manifest, PAGE_ART[stem], css_class="page-banner-art", loading="eager")
-            if stem in PAGE_ART
-            else ""
-        )
-        if banner_art:
-            top_html += f'\n<figure class="page-banner">{banner_art}</figure>'
-        body_html = render_blocks(
-            body_lines,
-            url_rewriter=tracking_rewriter,
-            tracker=tracker,
-            skip_first_h1=(h1_raw is not None),
-        )
+
+        if use_page_hero:
+            tech_intro_lines, tech_rest_lines = _split_leading_intro(
+                body_lines,
+                skip_first_h1=(h1_raw is not None),
+            )
+            tech_intro_html = render_blocks(
+                tech_intro_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=None,
+                skip_first_h1=False,
+            )
+            tech_body_html = render_blocks(
+                tech_rest_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=tracker,
+                skip_first_h1=False,
+            )
+        else:
+            tech_body_html = render_blocks(
+                body_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=tracker,
+                skip_first_h1=(h1_raw is not None),
+            )
+
         if stem == "foundation":
             for heading_id, spot_path in FOUNDATION_SPOTS.items():
                 spot_html = _picture_html(manifest, spot_path, css_class="spot")
                 if spot_html:
-                    body_html = re.sub(
-                        rf'(<h3 id="{re.escape(heading_id)}"[^>]*>.*?</h3>)',
+                    tech_body_html = re.sub(
+                        rf'(<h[23] id="{re.escape(heading_id)}"[^>]*>.*?</h[23]>)',
                         lambda m: m[1] + "\n" + spot_html,
-                        body_html,
+                        tech_body_html,
                         count=1,
                     )
-            charter_seal = _picture_html(manifest, SEAL_ART, css_class="charter-seal")
-            if charter_seal and CHARTER_CLOSING_HTML in body_html:
-                body_html = body_html.replace(
-                    CHARTER_CLOSING_HTML,
-                    f'<div class="charter-close">{charter_seal}{CHARTER_CLOSING_HTML}</div>',
-                    1,
-                )
 
-    toc_html = _render_toc(tracker.toc, _picture_html(manifest, WORDMARK_ART, css_class="toc-wordmark-art"))
+    wordmark_html = _picture_html(manifest, WORDMARK_ART, css_class="toc-wordmark-art")
+
+    simple_intro_html = ""
+    if has_simple:
+        cleaned_simple = _strip_html_comments_outside_fences(simple_raw_md)
+        simple_lines = (
+            _strip_index_hero_preamble(cleaned_simple.splitlines())
+            if use_pineroot_hero
+            else cleaned_simple.splitlines()
+        )
+        simple_tracker = _HeadingTracker(reserved_ids=tracker.used, collision_prefix="overview-")
+        simple_h1_raw = _extract_h1_raw(simple_lines) if not use_pineroot_hero else None
+        if use_page_hero:
+            if simple_h1_raw is not None:
+                simple_tracker.next_id(simple_h1_raw)
+            simple_intro_lines, simple_rest_lines = _split_leading_intro(
+                simple_lines,
+                skip_first_h1=(simple_h1_raw is not None),
+            )
+            simple_intro_html = render_blocks(
+                simple_intro_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=None,
+                skip_first_h1=False,
+            )
+            simple_body_html = render_blocks(
+                simple_rest_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=simple_tracker,
+                skip_first_h1=False,
+            )
+        else:
+            simple_body_html = render_blocks(
+                simple_lines,
+                url_rewriter=tracking_rewriter,
+                tracker=simple_tracker,
+                skip_first_h1=(simple_h1_raw is not None),
+            )
+        handoff_html = _render_layer_handoff()
+        if stem == "foundation":
+            for heading_id, spot_path in FOUNDATION_SPOTS.items():
+                spot_html = _picture_html(manifest, spot_path, css_class="spot")
+                if spot_html:
+                    simple_body_html = re.sub(
+                        rf'(<h[23] id="{re.escape(heading_id)}"[^>]*>.*?</h[23]>)',
+                        lambda m: m[1] + "\n" + spot_html,
+                        simple_body_html,
+                        count=1,
+                    )
+        simple_body_html = f"{simple_body_html}\n{handoff_html}"
+
+        body_html = (
+            f'<div class="doc-layer layer-simple">\n{simple_body_html}\n</div>\n'
+            f'<div class="doc-layer layer-technical">\n{tech_body_html}\n</div>'
+        )
+        toc_html = _render_dual_toc(simple_tracker.toc, tracker.toc, wordmark_html)
+        all_heading_ids = simple_tracker.used
+    else:
+        body_html = tech_body_html
+        toc_html = _render_toc(tracker.toc, wordmark_html)
+        all_heading_ids = tracker.used
+
+    if use_pineroot_hero:
+        hero_html = _render_pineroot_hero(manifest, dual_mode=has_simple)
+        top_html = f"{mode_bar_html}\n{hero_html}" if mode_bar_html else hero_html
+    elif use_page_hero:
+        h1_tag = f'<h1 class="title" id="{html.escape(h1_anchor, quote=True)}">{h1_inner}</h1>'
+        lede_parts: list[str] = []
+        if has_simple:
+            if simple_intro_html:
+                lede_parts.append(f'    <div class="page-hero-lede page-lede-simple">\n{simple_intro_html}\n    </div>')
+            if tech_intro_html:
+                lede_parts.append(f'    <div class="page-hero-lede page-lede-technical">\n{tech_intro_html}\n    </div>')
+        elif tech_intro_html:
+            lede_parts.append(f'    <div class="page-hero-lede">\n{tech_intro_html}\n    </div>')
+        lede_block = ("\n" + "\n".join(lede_parts)) if lede_parts else ""
+        page_hero_html = (
+            '<header class="page-hero">\n'
+            '  <div class="page-hero-text">\n'
+            f"    {h1_tag}{lede_block}\n"
+            "  </div>\n"
+            f'  <figure class="page-banner">{banner_art}</figure>\n'
+            "</header>"
+        )
+        top_html = f"{mode_bar_html}\n{page_hero_html}" if mode_bar_html else page_hero_html
+    else:
+        top_parts = [f'<h1 class="title" id="{html.escape(h1_anchor, quote=True)}">{h1_inner}</h1>']
+        if mode_bar_html:
+            top_parts.append(mode_bar_html)
+        top_html = "\n".join(top_parts)
 
     current_stem = stem or "page"
     heading_map = dict(page_heading_ids) if page_heading_ids is not None else {}
-    heading_map[current_stem] = tracker.used
+    heading_map[current_stem] = all_heading_ids
     _verify_page_links(current_stem, recorded_links, heading_map)
 
     pages_for_chrome = active_pages if active_pages is not None else SITE_PAGES
@@ -1309,17 +1688,22 @@ def _render_themed_document(
     attr_desc = html.escape(description, quote=True)
     attr_url = html.escape(canonical_url, quote=True)
     attr_css = html.escape(css_href, quote=True)
+    attr_js = html.escape(js_href, quote=True)
+    script_html = f'<script src="{attr_js}"></script>\n' if has_simple else ""
     attr_site_name = html.escape(SITE_NAME, quote=True)
     base_html = f'<base href="{html.escape(base_href, quote=True)}">\n' if base_href is not None else ""
     attr_social_card = html.escape(f"{SITE_URL}images/{social_card}", quote=True)
     card_alt = (manifest.get(social_card) or {}).get("alt") or f"{page_title}."
     attr_card_alt = html.escape(str(card_alt), quote=True)
 
-    main_parts = [top_html]
     if toc_html:
-        main_parts.append(toc_html)
-    if body_html:
-        main_parts.append(body_html)
+        main_parts = [f'<div class="content-top">\n{top_html}\n</div>', toc_html]
+        if body_html:
+            main_parts.append(f'<div class="content-body">\n{body_html}\n</div>')
+    else:
+        main_parts = [top_html]
+        if body_html:
+            main_parts.append(body_html)
 
     return (
         "<!DOCTYPE html>\n"
@@ -1331,7 +1715,8 @@ def _render_themed_document(
         f"<title>{title_escaped}</title>\n"
         f'<link rel="canonical" href="{attr_url}">\n'
         f'<link rel="stylesheet" href="{attr_css}">\n'
-        '<link rel="icon" href="images/brand/favicon/favicon.svg" type="image/svg+xml">\n'
+        + script_html
+        + '<link rel="icon" href="images/brand/favicon/favicon.svg" type="image/svg+xml">\n'
         '<link rel="icon" href="images/brand/favicon/favicon.ico" sizes="48x48">\n'
         '<link rel="apple-touch-icon" href="images/brand/favicon/apple-touch-icon.png">\n'
         '<link rel="manifest" href="site.webmanifest">\n'
@@ -1425,6 +1810,26 @@ def _copy_site_assets(src_dir: Path, out_dir: Path, repo_root: Path | None) -> s
     return css_href
 
 
+def _copy_mode_script(src_dir: Path, out_dir: Path, repo_root: Path | None) -> str:
+    """Copy site-mode.js into out_dir; return versioned JS href."""
+    js_src = src_dir / "site-mode.js"
+    if not js_src.is_file() and repo_root is not None:
+        fallback_js = repo_root / "docs" / "site-mode.js"
+        if fallback_js.is_file():
+            js_src = fallback_js
+    if not js_src.is_file():
+        script_fallback = Path(__file__).resolve().parents[1] / "docs" / "site-mode.js"
+        if script_fallback.is_file():
+            js_src = script_fallback
+
+    if js_src.is_file():
+        js_bytes = js_src.read_bytes()
+        (out_dir / "site-mode.js").write_bytes(js_bytes)
+        js_ver = hashlib.sha256(js_bytes).hexdigest()[:8]
+        return f"site-mode.js?v={js_ver}"
+    return "site-mode.js"
+
+
 def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> list[Path]:
     """Render all non-symlink-duplicate Markdown files in src_dir into themed out_dir."""
     src_resolved = src_dir.resolve()
@@ -1442,6 +1847,7 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
 
     out_dir.mkdir(parents=True, exist_ok=True)
     css_href = _copy_site_assets(src_dir, out_dir, repo_root)
+    js_href = _copy_mode_script(src_dir, out_dir, repo_root)
     manifest = _load_image_manifest(repo_root)
 
     docs_by_stem: dict[str, tuple[Path, str, list[str], str]] = {}
@@ -1449,12 +1855,23 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
 
     for path in md_files:
         md_text = path.read_text(encoding="utf-8")
-        cleaned = _strip_html_comments_outside_fences(_site_markdown(md_text))
-        lines = cleaned.splitlines()
+        site_md = _site_markdown(md_text)
+        has_simple, simple_raw_md, tech_raw_md = split_dual_layers(site_md)
+        cleaned_tech = _strip_html_comments_outside_fences(tech_raw_md)
+        lines = cleaned_tech.splitlines()
         stem = path.stem
         h1_title = _extract_title(lines, stem)
         docs_by_stem[stem] = (path, md_text, lines, h1_title)
-        page_heading_ids[stem] = _collect_heading_ids(lines)
+        tech_ids = _collect_heading_ids(lines)
+        if has_simple:
+            cleaned_simple = _strip_html_comments_outside_fences(simple_raw_md)
+            page_heading_ids[stem] = _collect_heading_ids(
+                cleaned_simple.splitlines(),
+                reserved_ids=tech_ids,
+                collision_prefix="overview-",
+            )
+        else:
+            page_heading_ids[stem] = tech_ids
 
     active_pages: list[tuple[str, str]] = []
     known_stems = set()
@@ -1499,6 +1916,7 @@ def build_site(src_dir: Path, out_dir: Path, repo_root: Path | None = None) -> l
             stem=stem,
             active_pages=active_pages,
             css_href=css_href,
+            js_href=js_href,
             url_rewriter=page_rewriter,
             page_heading_ids=page_heading_ids,
             source_rel_path=source_rel_path,

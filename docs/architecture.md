@@ -1,7 +1,31 @@
 # System architecture
 
 **The Pineroot Network** (**Pineroot**, `pineroot.net`, `Planted 2026`) is an independent peer-to-peer digital commonwealth (`Libertas · Communitas · Scientia`) running directly on Linux hosts and member hardware.
-Members talk, share private mail and exchange Git repositories without central databases, Docker containers or required DNS names.
+Members connect, communicate and run shared services directly with one another without central databases, Docker containers or required DNS names.
+
+<!-- BEGIN: SIMPLE
+
+Pineroot connects member computers directly to one another without a central company database. Your conversations and shared work live with the people taking part in them, backed by blind volunteer mailboxes whenever a friend is offline.
+
+## How Pineroot runs without a central server
+
+Traditional apps route every message through a company database. When that server goes down or changes its rules, everyone inside loses access at once.
+
+Pineroot connects member computers directly over encrypted peer-to-peer links. Conversations and shared projects live on the machines of the people taking part in them, so no central warehouse holds the community's records.
+
+## What happens when a friend is offline
+
+Pure peer-to-peer tools often stall when someone closes their laptop. A message cannot arrive if both devices have to sit awake at the same moment.
+
+Pineroot uses blind community mailboxes run by independent volunteer operators. Those relay nodes hold locked envelopes until your friend returns online and never hold the keys to open or read what is inside.
+
+## Small core, member-built tools
+
+The built-in app covers everyday essentials: identity, invites, private rooms, mail and code sharing. Keeping the foundation compact makes the software easier to inspect and verify.
+
+Builders on the network can create new tools on top of that foundation without asking a company for permission. Members can share reading rooms, wikis and publishing apps straight from computer to computer.
+
+END: SIMPLE -->
 
 ```mermaid
 flowchart TD
@@ -26,7 +50,7 @@ A `300`-line portable layer adds founder-steward and co-steward governance, comm
 
 ## Four software layers
 
-### 1. Charter and identity (`@commonwealth/charter`)
+### 1. Identity and governance (`@commonwealth/charter`)
 
 Members generate Ed25519 signing keys, X25519 encryption keys and per-device subkeys locally.
 Three trusted friends hold `2-of-3` Shamir recovery shares so a lost laptop never locks a member out permanently.
@@ -86,4 +110,8 @@ Declarative NixOS configurations in [flake.nix](../flake.nix) and [nix/module.ni
 Operators on standard Ubuntu or Debian hosts use the plain `systemd` installer in [deploy/README.md](../deploy/README.md) and [scripts/bootstrap-operator.sh](../scripts/bootstrap-operator.sh).
 Portable six-shard CI via [scripts/run-shard.sh](../scripts/run-shard.sh) runs identically locally, on GitHub Actions or on self-hosted Forgejo.
 
+<!-- BEGIN: SHARED -->
+
 **Trust the mathematics. Verify the software. Make the infrastructure disposable.**
+
+<!-- END: SHARED -->

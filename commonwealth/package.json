@@ -1,7 +1,7 @@
 {
   "name": "digital-commonwealth-platform",
   "version": "0.1.0",
-  "description": "Ratified Pear / Bare / Hypercore founding substrate, 8-capability SDK, Tier 1 community services and Tier 2 Urbit / Nostr bridges (ADR 0001).",
+  "description": "The Pineroot Network open digital-commonwealth substrate (@commonwealth/*), 8-capability SDK, member client, member services and bridges.",
   "license": "MIT",
   "private": true,
   "pear": {
