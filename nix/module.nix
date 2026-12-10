@@ -152,7 +152,7 @@ in
     outboundOnly = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Run as an outbound-only CGNAT peer (for example behind Starlink) without binding a public HyperDHT bootstrap port.";
+      description = "Run as an outbound-only CGNAT peer (for example behind residential or satellite internet) without binding a public HyperDHT bootstrap port.";
     };
 
     backupPull = {

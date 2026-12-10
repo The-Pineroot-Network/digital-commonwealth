@@ -21,7 +21,7 @@ Member identity, social recovery and fellowship admission use separate keys. Los
 
 - **Single-use invitations:** A steward creates a `cw-invite:v0:` token carrying an Ed25519 steward signature and an expiration TTL. Invite tokens store zero legal names, email addresses or phone numbers.
 - **Progressive steward ledger:** `cw init-stewards` defaults to `1-of-1` founder-steward governance (`threshold: 1`) on `CharterLedger` to avoid day-one committee deadlock. As trust matures, `ROTATE_STEWARD` or `cw init-stewards --stewards 3 --threshold 2` upgrades quorum (`charter-threshold-v0`) to `2-of-3` co-stewards.
-- **Ten-minute community fork:** Running `cw init-stewards --fork-from charter-ledger.json` initializes a fresh steward ledger on any `$5` VPS with a new `1 KB` `contact-bundle.json` while preserving the active roster and past signatures.
+- **Ten-minute community fork:** Running `cw init-stewards --fork-from charter-ledger.json` initializes a fresh steward ledger on any Linux host with a new `1 KB` `contact-bundle.json` while preserving the active roster and past signatures.
 - **Due-process safeguards:** `DueProcessLedger` requires written conduct violations before any removal vote, preserves minority steward dissent and forbids political or ideological kickouts.
 
 ## Mesh addressing, private envelopes and cold backups (`@commonwealth/mesh`)

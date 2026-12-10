@@ -2,12 +2,12 @@
 
 **The Pineroot Network** (`pineroot.net`) runs `commonwealth-operator` nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
 Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` and `49738/udp` so NAT hole-punching exchanges direct source ports.
-Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home server with `--outbound-only`).
-As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `UpCloud Europe` + home server) for live failover and lower cross-region latency.
+Operators can launch on two independent Linux hosts (one static-IP public bootstrap host paired with one `--outbound-only` private mirror).
+As Pineroot grows, operators expand to multi-region public bootstrap hosts across North America and Europe for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
-1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external provider control-panel firewall (UpCloud, OVH or Hetzner Firewall tab); leave inbound UDP ports closed on `--outbound-only` home servers.
+1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external cloud provider network firewall; leave inbound UDP ports closed on `--outbound-only` home servers.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
 3. Set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (`16 MiB`), `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (`1 MiB`) and `net.core.netdev_max_backlog` to `5000` on Linux `6.2+` hosts. Those `1 MiB` defaults give `libudx` symmetrical `2 MiB` receive and transmit socket buffers without `SndbufErrors` during large `git bundle` syncs. Set `net.core.default_qdisc = fq` and `net.ipv4.tcp_congestion_control = bbr` (with `tcp_bbr` loaded via `modules-load.d` or `boot.kernelModules`) to raise high-RTT and satellite TCP throughput for `.cwbackup` SSH pulls and HTTPS mail webhooks. Leave `net.ipv4.ip_forward` at `0` because `commonwealth-operator` uses userspace UDP sockets rather than Layer-3 `tun` packet forwarding.
 
@@ -20,7 +20,7 @@ The root [flake.nix](../flake.nix) packages `commonwealth-operator` and `cw` via
 Convert any fresh `x86_64` Debian or Ubuntu VPS (`>= 2 GB` RAM, SSH root access) to declarative NixOS without installing `nix` locally:
 
 ```bash
-bash scripts/kexec-install-operator.sh --host 203.0.113.10 --hostname pineroot-us1
+bash scripts/kexec-install-operator.sh --host 203.0.113.10 --hostname operator-a
 ```
 
 The script auto-detects `/dev/vda` versus `/dev/sda`, boots the NixOS `kexec` RAM image, partitions with `disko` and runs `nixos-install` inside remote `tmux` (`/tmp/nixos-install.log`).
@@ -37,7 +37,7 @@ nix run github:nix-community/nixos-anywhere -- --flake .#commonwealth-operator r
 
 ### Custom bootable NixOS ISO
 
-Operators provisioning bare-metal machines via USB or VPS control panels on Hetzner, Vultr, Linode, BuyVM or Netcup can build a bootable installer ISO that bundles `commonwealth-operator` and `cw`:
+Operators provisioning hosts via USB or VPS control panels across bare-metal machines or KVM virtual-machine hosts can build a bootable installer ISO that bundles `commonwealth-operator` and `cw`:
 
 ```bash
 nix build .#nixosConfigurations.commonwealth-operator-iso.config.system.build.isoImage
@@ -79,7 +79,7 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 
 Home internet and CGNAT connections (cable, fiber, cellular or satellite) need zero router port forwarding or static IP because `--outbound-only` (`outboundOnly = true`) dials outbound to the VPS like Tailscale.
 Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix) for outbound-only home servers) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
-Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `UpCloud Europe`) as Pineroot grows:
+Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (for example North America plus Europe) as Pineroot grows:
 
 ```nix
 {
@@ -104,10 +104,10 @@ Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day on
 }
 ```
 
-Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after occasional 1-day power outages.
+Enable `Restore on AC Power Loss: Power On` in the home server BIOS and use NVMe or SSD storage for unattended recovery after local power interruptions.
 Because `--outbound-only` leaves the home server out of `contact-bundle.json`, home ISP IP shifts or power outages never break member connections.
 Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks and `git bundle` feeds. The `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
-That gives full data survival for a 5-minute rebuild onto any fresh `$5` VPS, while a second regional VPS adds zero-downtime live rendezvous failover and lower cross-region latency.
+That gives full data survival for a 5-minute rebuild onto any replacement Linux host, while a second regional public host adds zero-downtime live rendezvous failover and lower cross-region latency.
 
 ## Encrypted home-workstation backup pull
 

@@ -11,7 +11,7 @@ flowchart TD
     T2 --> SDK
     SDK --> CH["@commonwealth/charter (Ed25519 Keys, 1-of-1 to 2-of-3 Stewards, Friend Recovery, 10-Min Fork)"]
     SDK --> MS["@commonwealth/mesh (Hyperswarm Noise Mesh and BlindMirrorStore Relays)"]
-    CH --> OP["Operator Nodes (1 $5 Public VPS + $0 Home Server, Scaling to US and Europe)"]
+    CH --> OP["Operator Nodes (Regional Public Linux Hosts + Outbound-Only Private Mirror)"]
     MS --> OP
 ```
 
@@ -33,7 +33,7 @@ Three trusted friends hold `2-of-3` Shamir recovery shares so a lost laptop neve
 Newcomers join through single-use `cw-invite:v0:` invite codes that require zero legal names, email addresses or phone numbers.
 `cw init-stewards` starts with light-handed `1-of-1` founder-steward governance (`threshold: 1`) on `CharterLedger` paired with `DueProcessLedger`.
 As trust grows, stewards upgrade to `2-of-3` co-stewards via `ROTATE_STEWARD`.
-Members can fork anytime via `cw init-stewards --fork-from charter-ledger.json` onto any `$5` VPS in 10 minutes while keeping their keys, active roster and signatures.
+Members can fork anytime via `cw init-stewards --fork-from charter-ledger.json` onto any Linux host in 10 minutes while keeping their keys, active roster and signatures.
 
 ### 2. Peer mesh and offline delivery (`@commonwealth/mesh`)
 
@@ -65,18 +65,19 @@ Tier 2 bridges connect outward optionally without exposing private member data: 
 
 ## Phased deployment topology
 
-Pineroot launches on two machines (`~$5/month`) and grows to three machines (`~$10/month`) alongside `1-of-1` to `2-of-3` governance.
-On day one, one static-IP `$5` Linux VPS (`49737/udp`) handles public UDP rendezvous and `BlindMirrorStore` relays alongside a `$0` home NixOS server (`--outbound-only`).
-Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static IPs or router port forwarding, so the home server dials outbound to the VPS like Tailscale.
-Keeping the home server out of `contact-bundle.json` means home ISP IP changes or 1-day power outages never break member connections.
-Meanwhile, the home server mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if the VPS dies.
-That launch pair guarantees complete data survival for a 5-minute rebuild onto any fresh `$5` VPS, though a single offline VPS pauses new incoming connections until rebuilt.
-Adding a second `$5` VPS in another region (`OVHcloud US` + `UpCloud Europe` + home server) delivers zero-downtime cross-region live rendezvous failover and lower cross-region latency.
+Pineroot launches on two independent Linux hosts and grows to three machines alongside `1-of-1` to `2-of-3` governance.
+On day one, one static-IP public bootstrap host (`49737/udp` and `49738/udp`) handles public UDP rendezvous and `BlindMirrorStore` relays alongside one outbound-only private mirror (`--outbound-only`).
+Residential and CGNAT links often lack static IP addresses or port forwarding, so the private mirror dials outbound to the bootstrap host.
+
+Omitting the outbound-only mirror from `contact-bundle.json` keeps ISP address changes or local power interruptions invisible to members.
+The private mirror replicates every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so no data is lost if the bootstrap host fails.
+That launch pair preserves all society data for a five-minute rebuild onto any Linux host.
+Adding a second regional public bootstrap host (North America and Europe) delivers zero-downtime cross-region rendezvous failover and lower latency.
 
 | Operator role | Network path | Software profile |
 |---|---|---|
-| Public bootstrap VPS (`OVHcloud US`, `UpCloud Europe`) | Direct inbound and outbound `49737/udp` | `services.commonwealth-operator` or plain `systemd` |
-| Home NixOS server (home internet and CGNAT) | Outbound-only `49737/udp` (`--outbound-only`) | `outboundOnly = true` (`nixosConfigurations.commonwealth-operator-starlink`) |
+| Public bootstrap host (North America, Europe) | Direct inbound and outbound `49737/udp` and `49738/udp` | `services.commonwealth-operator` or plain `systemd` |
+| Outbound-only mirror (residential or CGNAT internet) | Outbound-only `49737/udp` (`--outbound-only`) | `outboundOnly = true` (`nixosConfigurations.commonwealth-operator-starlink`) |
 | Member desktop or laptop | Direct peer-to-peer or `BlindMirrorStore` relay | `cw` CLI and `@commonwealth/sdk` local runtime |
 
 ## Operator packaging and six-shard CI
