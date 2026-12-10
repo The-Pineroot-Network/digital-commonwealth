@@ -1033,3 +1033,161 @@ test('GitExchangeService: multi-chunk git bundle publish, clone, mid-upload refe
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('GitExchangeService: tail-first clone skips superseded multi-chunk repository pushes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cw-svc-git-tail-'));
+  const bs = new BootstrapNode({ host: '127.0.0.1', port: 0 });
+
+  let founderA;
+  let operatorB;
+  let aliceNode;
+  let charlieNode;
+
+  try {
+    await bs.start();
+    const bootstrap = [bs.bootstrapEntry];
+
+    founderA = new CommonwealthRuntime({
+      nodeId: 'founder-a',
+      storageDir: join(root, 'founder-a'),
+      bootstrap
+    });
+    operatorB = new CommonwealthRuntime({
+      nodeId: 'operator-b',
+      storageDir: join(root, 'operator-b'),
+      bootstrap
+    });
+    aliceNode = new CommonwealthRuntime({
+      nodeId: 'alice-node',
+      storageDir: join(root, 'alice-node'),
+      bootstrap
+    });
+
+    await Promise.all([founderA.start(), operatorB.start(), aliceNode.start()]);
+
+    const alice = createMemberIdentity({ label: 'Alice' });
+    const charlie = createMemberIdentity({ label: 'Charlie' });
+
+    const { charterFeedKeyHex, totalOps } = await setupFoundingCharter(founderA, [alice, charlie]);
+    await operatorB._meshNode.registerBlindMirror(charterFeedKeyHex);
+    await operatorB._meshNode.waitForFeedLength(
+      operatorB._meshNode.blindMirrorStore.mirrors.get(charterFeedKeyHex),
+      totalOps
+    );
+
+    aliceNode.registerLocalMember(alice);
+    await aliceNode.syncCharterFromFeed(charterFeedKeyHex, { minBlocks: totalOps });
+    aliceNode.authorizeApp({
+      memberId: alice.id,
+      appId: GIT_APP_ID,
+      scopes: [...REQUIRED_GIT_SCOPES],
+      approvedByUser: true
+    });
+
+    const aliceGitCtx = aliceNode.getAppContext(alice.id, GIT_APP_ID);
+    const aliceGit = new GitExchangeService(aliceGitCtx, { maxInlineBundleBytes: 256 });
+
+    const sourceRepoDir = join(root, 'tail-source-repo');
+    execFileSync('git', ['init', sourceRepoDir], { stdio: 'pipe' });
+    execFileSync('git', ['-C', sourceRepoDir, 'config', 'user.email', 'alice@commonwealth.local'], {
+      stdio: 'pipe'
+    });
+    execFileSync('git', ['-C', sourceRepoDir, 'config', 'user.name', 'Alice'], { stdio: 'pipe' });
+
+    const makePayload = (tag) => {
+      const lines = [];
+      for (let i = 0; i < 64; i++) {
+        lines.push(`${tag}-${i}-${((i * 2654435761) >>> 0).toString(16)}-${(i * 1103515245).toString(36)}`);
+      }
+      return lines.join('\n') + '\n';
+    };
+
+    const v1Content = makePayload('v1');
+    await writeFile(join(sourceRepoDir, 'data.txt'), v1Content, 'utf8');
+    execFileSync('git', ['-C', sourceRepoDir, 'add', 'data.txt'], { stdio: 'pipe' });
+    execFileSync('git', ['-C', sourceRepoDir, 'commit', '-m', 'v1 multi-chunk commit'], {
+      stdio: 'pipe'
+    });
+
+    const v1Pub = await aliceGit.publishRepositoryBundle({
+      repoDir: sourceRepoDir,
+      repoSlug: 'large-repo',
+      description: 'v1 push',
+      operatorMirror: operatorB
+    });
+    assert.ok(v1Pub.chunkCount >= 3, `expected >= 3 chunks for v1, got ${v1Pub.chunkCount}`);
+
+    const v2Content = makePayload('v2');
+    await writeFile(join(sourceRepoDir, 'data.txt'), v2Content, 'utf8');
+    await writeFile(join(sourceRepoDir, 'release.txt'), 'release-v2\n', 'utf8');
+    execFileSync('git', ['-C', sourceRepoDir, 'add', 'data.txt', 'release.txt'], { stdio: 'pipe' });
+    execFileSync('git', ['-C', sourceRepoDir, 'commit', '-m', 'v2 multi-chunk commit'], {
+      stdio: 'pipe'
+    });
+
+    const v2Pub = await aliceGit.publishRepositoryBundle({
+      repoDir: sourceRepoDir,
+      repoSlug: 'large-repo',
+      description: 'v2 push',
+      operatorMirror: operatorB
+    });
+    assert.equal(v2Pub.feedKeyHex, v1Pub.feedKeyHex);
+    assert.ok(v2Pub.chunkCount >= 3, `expected >= 3 chunks for v2, got ${v2Pub.chunkCount}`);
+    assert.ok(v2Pub.seq > v1Pub.seq + v2Pub.chunkCount);
+
+    // Shut down Alice and Founder so Charlie clones solely via Operator B mirror
+    await aliceNode.close();
+    aliceNode = null;
+    await founderA.close();
+    founderA = null;
+
+    charlieNode = new CommonwealthRuntime({
+      nodeId: 'charlie-node',
+      storageDir: join(root, 'charlie-node'),
+      bootstrap
+    });
+    await charlieNode.start();
+    charlieNode.registerLocalMember(charlie);
+    await charlieNode.syncCharterFromFeed(charterFeedKeyHex, { minBlocks: totalOps });
+    charlieNode.authorizeApp({
+      memberId: charlie.id,
+      appId: GIT_APP_ID,
+      scopes: [...REQUIRED_GIT_SCOPES],
+      approvedByUser: true
+    });
+
+    const charlieGit = new GitExchangeService(charlieNode.getAppContext(charlie.id, GIT_APP_ID));
+    const clonedDir = join(root, 'charlie-tail-cloned-repo');
+    const cloned = await charlieGit.cloneRepositoryFromFeed({
+      feedKeyHex: v2Pub.feedKeyHex,
+      targetDir: clonedDir,
+      minBlocks: 1
+    });
+
+    assert.equal(cloned.repoSlug, 'large-repo');
+    assert.equal(cloned.headCommit, v2Pub.headCommit);
+    assert.equal(cloned.bundleSha256, v2Pub.bundleSha256);
+
+    const clonedData = await readFile(join(clonedDir, 'data.txt'), 'utf8');
+    assert.equal(clonedData, v2Content);
+    const clonedRelease = await readFile(join(clonedDir, 'release.txt'), 'utf8');
+    assert.equal(clonedRelease, 'release-v2\n');
+    const clonedHead = execFileSync('git', ['-C', clonedDir, 'rev-parse', 'HEAD'], {
+      encoding: 'utf8'
+    }).trim();
+    assert.equal(clonedHead, v2Pub.headCommit);
+
+    // Verify v1's superseded chunk 0 at block index 0 was never downloaded
+    const replicaAlias = `pub-remote-${v2Pub.feedKeyHex.slice(0, 12)}`;
+    const replica = charlieNode._meshNode.remoteReplicas.get(replicaAlias);
+    assert.ok(replica, 'expected remote replica to be opened on Charlie');
+    assert.equal(await replica.has(0), false, 'superseded v1 chunk 0 must not be downloaded');
+  } finally {
+    if (charlieNode) await charlieNode.close();
+    if (aliceNode) await aliceNode.close();
+    if (operatorB) await operatorB.close();
+    if (founderA) await founderA.close();
+    await bs.close();
+    await rm(root, { recursive: true, force: true });
+  }
+});

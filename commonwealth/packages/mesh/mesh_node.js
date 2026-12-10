@@ -94,8 +94,22 @@ class BlindMirrorStore {
     }
 
     await core.update({ wait: false }).catch(() => {})
-    for (let i = 0; i < core.length; i++) {
-      await core.get(i, { wait: true, timeout: 4000 }).catch(() => null)
+    if (core.length > 0 && typeof core.download === 'function') {
+      const range = core.download({ start: 0, end: core.length })
+      let timer = null
+      try {
+        await Promise.race([
+          range.done().catch(() => {}),
+          new Promise((resolve) => {
+            timer = setTimeout(resolve, 4000)
+          })
+        ])
+      } finally {
+        if (timer) clearTimeout(timer)
+        if (typeof range.destroy === 'function') {
+          range.destroy()
+        }
+      }
     }
 
     return core

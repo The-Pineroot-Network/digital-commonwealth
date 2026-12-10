@@ -54,6 +54,44 @@ function assertGitContext(appContext) {
   }
 }
 
+function isBundleManifestEntry(entry) {
+  return Boolean(
+    entry &&
+      entry.content &&
+      (!entry.metadata || entry.metadata.kind === 'git-bundle') &&
+      (typeof entry.content.bundleBase64 === 'string' ||
+        (Number.isInteger(entry.content.chunkCount) && entry.content.chunkCount > 0))
+  );
+}
+
+function isMatchingBundleChunk(entry, bundleSha256, uploadId) {
+  return Boolean(
+    entry &&
+      entry.metadata?.kind === 'git-bundle-chunk' &&
+      entry.content?.bundleSha256 === bundleSha256 &&
+      (!uploadId || entry.content?.uploadId === uploadId) &&
+      Number.isInteger(entry.content?.chunkIndex)
+  );
+}
+
+function hasAllChunksForManifest(entries, manifestContent) {
+  if (!manifestContent) return false;
+  if (typeof manifestContent.bundleBase64 === 'string') return true;
+  const { chunkCount, bundleSha256, uploadId } = manifestContent;
+  if (!Number.isInteger(chunkCount) || chunkCount <= 0) return false;
+  const seen = new Set();
+  for (const entry of entries) {
+    if (
+      isMatchingBundleChunk(entry, bundleSha256, uploadId) &&
+      entry.content.chunkIndex >= 0 &&
+      entry.content.chunkIndex < chunkCount
+    ) {
+      seen.add(entry.content.chunkIndex);
+    }
+  }
+  return seen.size === chunkCount;
+}
+
 class GitExchangeService {
   constructor(appContext, options = {}) {
     assertGitContext(appContext);
@@ -194,7 +232,7 @@ class GitExchangeService {
       throw new CommonwealthSDKError('targetDir must be a non-empty path', 'ERR_INVALID_REQUEST');
     }
 
-    let entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks, timeoutMs });
+    let entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks, tail: 1, timeoutMs });
     const tail = entries[entries.length - 1];
     if (
       tail &&
@@ -204,17 +242,39 @@ class GitExchangeService {
       Number.isInteger(tail.content?.chunkIndex)
     ) {
       const expectedMin = entries.length + (tail.content.chunkCount - tail.content.chunkIndex);
-      entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks: expectedMin, timeoutMs });
+      entries = await this.ctx.publishing.fetchFeed({
+        feedKeyHex,
+        minBlocks: expectedMin,
+        tail: tail.content.chunkCount + 1,
+        timeoutMs
+      });
+    } else if (
+      entries.length === 1 &&
+      tail &&
+      (!tail.metadata || tail.metadata.kind === 'git-bundle') &&
+      typeof tail.content?.bundleBase64 !== 'string' &&
+      Number.isInteger(tail.content?.chunkCount) &&
+      tail.content.chunkCount > 0
+    ) {
+      entries = await this.ctx.publishing.fetchFeed({
+        feedKeyHex,
+        minBlocks,
+        tail: tail.content.chunkCount + 1,
+        timeoutMs
+      });
+      const latestTailManifest = entries[entries.length - 1];
+      if (
+        latestTailManifest &&
+        latestTailManifest.content &&
+        !hasAllChunksForManifest(entries, latestTailManifest.content)
+      ) {
+        entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks, timeoutMs });
+      }
+    } else if (entries.length === 1 && !isBundleManifestEntry(tail)) {
+      entries = await this.ctx.publishing.fetchFeed({ feedKeyHex, minBlocks, timeoutMs });
     }
 
-    const bundleEntries = entries.filter(
-      (entry) =>
-        entry &&
-        entry.content &&
-        (!entry.metadata || entry.metadata.kind === 'git-bundle') &&
-        (typeof entry.content.bundleBase64 === 'string' ||
-          (Number.isInteger(entry.content.chunkCount) && entry.content.chunkCount > 0))
-    );
+    const bundleEntries = entries.filter(isBundleManifestEntry);
 
     if (bundleEntries.length === 0) {
       throw new GitExchangeError('NO_GIT_BUNDLE_FOUND');
@@ -229,13 +289,7 @@ class GitExchangeService {
       const { chunkCount, uploadId, byteLength } = latest.content;
       const chunkMap = new Map();
       for (const entry of entries) {
-        if (
-          entry &&
-          entry.metadata?.kind === 'git-bundle-chunk' &&
-          entry.content?.bundleSha256 === bundleSha256 &&
-          (!uploadId || entry.content?.uploadId === uploadId) &&
-          Number.isInteger(entry.content?.chunkIndex)
-        ) {
+        if (isMatchingBundleChunk(entry, bundleSha256, uploadId)) {
           chunkMap.set(entry.content.chunkIndex, entry.content);
         }
       }

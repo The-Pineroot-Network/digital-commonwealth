@@ -146,7 +146,23 @@ async function waitForCoreUpdate(core, timeoutMs) {
   }
 }
 
-async function readAllCoreBlocks(core, { minBlocks = 0, timeoutMs = 8000 } = {}) {
+/**
+ * Resolves half-open `[sliceStart, sliceEnd)` bounds over `[0, length)`.
+ * When `tail` is positive, slices the last `tail` blocks; otherwise clamps `[start, end)`.
+ */
+function resolveCoreSliceRange(length, { start = 0, end = null, tail = null } = {}) {
+  if (Number.isInteger(tail) && tail > 0) {
+    return {
+      sliceStart: Math.max(0, length - tail),
+      sliceEnd: length
+    };
+  }
+  const sliceStart = Number.isInteger(start) && start > 0 ? Math.min(start, length) : 0;
+  const sliceEnd = Number.isInteger(end) && end >= sliceStart ? Math.min(end, length) : length;
+  return { sliceStart, sliceEnd };
+}
+
+async function readAllCoreBlocks(core, { minBlocks = 0, timeoutMs = 8000, start = 0, end = null, tail = null } = {}) {
   if (!core || core.closed) {
     throw new FederationUnavailableError('Target Hypercore is closed or unavailable');
   }
@@ -172,14 +188,26 @@ async function readAllCoreBlocks(core, { minBlocks = 0, timeoutMs = 8000 } = {})
     await waitForCoreUpdate(core, waitBudget);
   }
 
+  const { sliceStart, sliceEnd } = resolveCoreSliceRange(core.length, { start, end, tail });
+  const range =
+    sliceEnd > sliceStart && typeof core.download === 'function'
+      ? core.download({ start: sliceStart, end: sliceEnd })
+      : null;
+
   const blocks = [];
-  for (let i = 0; i < core.length; i++) {
-    const remaining = Math.max(100, deadline - Date.now());
-    const block = await core.get(i, { wait: true, timeout: remaining }).catch(() => null);
-    if (block === null || block === undefined) {
-      throw new FederationUnavailableError(`Block ${i} unavailable within ${timeoutMs}ms`);
+  try {
+    for (let i = sliceStart; i < sliceEnd; i++) {
+      const remaining = Math.max(100, deadline - Date.now());
+      const block = await core.get(i, { wait: true, timeout: remaining }).catch(() => null);
+      if (block === null || block === undefined) {
+        throw new FederationUnavailableError(`Block ${i} unavailable within ${timeoutMs}ms`);
+      }
+      blocks.push(block);
     }
-    blocks.push(block);
+  } finally {
+    if (range && typeof range.destroy === 'function') {
+      range.destroy();
+    }
   }
   return blocks;
 }
@@ -1138,9 +1166,27 @@ class CommonwealthRuntime {
         };
       },
 
-      async fetchFeed({ feedKeyHex = null, feedName = null, minBlocks = 0, timeoutMs = 8000 } = {}) {
+      async fetchFeed({
+        feedKeyHex = null,
+        feedName = null,
+        minBlocks = 0,
+        timeoutMs = 8000,
+        start = 0,
+        end = null,
+        tail = null
+      } = {}) {
         runtime._assertStarted();
         runtime._requireAppScope(mid, aid, 'publishing:read');
+
+        if (start !== null && start !== undefined && (!Number.isInteger(start) || start < 0)) {
+          throw new CommonwealthSDKError('start must be a non-negative integer', 'ERR_INVALID_REQUEST');
+        }
+        if (end !== null && end !== undefined && (!Number.isInteger(end) || end < 0)) {
+          throw new CommonwealthSDKError('end must be a non-negative integer', 'ERR_INVALID_REQUEST');
+        }
+        if (tail !== null && tail !== undefined && (!Number.isInteger(tail) || tail <= 0)) {
+          throw new CommonwealthSDKError('tail must be a positive integer', 'ERR_INVALID_REQUEST');
+        }
 
         let rawEntries = [];
         if (feedKeyHex) {
@@ -1153,7 +1199,8 @@ class CommonwealthRuntime {
             }
           }
           if (matchedLocal) {
-            for (let i = 0; i < matchedLocal.length; i++) {
+            const { sliceStart, sliceEnd } = resolveCoreSliceRange(matchedLocal.length, { start, end, tail });
+            for (let i = sliceStart; i < sliceEnd; i++) {
               rawEntries.push(await matchedLocal.get(i));
             }
           } else {
@@ -1162,7 +1209,7 @@ class CommonwealthRuntime {
               `pub-remote-${normalized.slice(0, 12)}`,
               { valueEncoding: 'json' }
             );
-            rawEntries = await readAllCoreBlocks(replica, { minBlocks, timeoutMs });
+            rawEntries = await readAllCoreBlocks(replica, { minBlocks, timeoutMs, start, end, tail });
           }
         } else if (feedName) {
           const cleanFeedName = validateFeedName(feedName);
@@ -1171,7 +1218,8 @@ class CommonwealthRuntime {
           if (!localCore) {
             return [];
           }
-          for (let i = 0; i < localCore.length; i++) {
+          const { sliceStart, sliceEnd } = resolveCoreSliceRange(localCore.length, { start, end, tail });
+          for (let i = sliceStart; i < sliceEnd; i++) {
             rawEntries.push(await localCore.get(i));
           }
         } else {
