@@ -29,6 +29,7 @@ jobs:
           python3 -B scripts/build_docs_html.py --src docs --out "$RUNNER_TEMP/pages-site"
           test -f "$RUNNER_TEMP/pages-site/index.html"
           test -f "$RUNNER_TEMP/pages-site/site.css"
+          test -f "$RUNNER_TEMP/pages-site/site-mode.js"
 
       - name: Archive Pages artifact
         run: |

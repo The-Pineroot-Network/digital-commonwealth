@@ -90,7 +90,7 @@ class BuildDocsHtmlTests(unittest.TestCase):
             self.assertIn('<h2 id="overview">Overview</h2>', index_html)
             self.assertIn('<h3 id="quickstart">Quickstart</h3>', index_html)
             self.assertIn('<div id="postamble" class="status"><nav class="page-turn">', index_html)
-            self.assertIn('<a class="after" href="foundation.html"><span>Next</span>Charter</a>', index_html)
+            self.assertIn('<a class="after" href="foundation.html"><span>Next</span>Principles</a>', index_html)
             self.assertIn('<footer class="site-foot">', index_html)
             self.assertNotIn("internal comment", index_html)
             self.assertIn("<strong>bold</strong>", index_html)
@@ -114,7 +114,7 @@ class BuildDocsHtmlTests(unittest.TestCase):
             self.assertIn("<hr>", index_html)
 
             foundation_html = (out / "foundation.html").read_text(encoding="utf-8")
-            self.assertIn('<a href="foundation.html" aria-current="page">Charter</a>', foundation_html)
+            self.assertIn('<a href="foundation.html" aria-current="page">Principles</a>', foundation_html)
             self.assertIn('<a class="before" href="index.html"><span>Back</span>Home</a>', foundation_html)
             self.assertIn('<h2 id="repeated">Repeated</h2>', foundation_html)
             self.assertIn('<h2 id="repeated-1">Repeated</h2>', foundation_html)
@@ -274,6 +274,10 @@ class SiteArtTests(unittest.TestCase):
             if stem == "404":
                 continue
             page_html = self._read(f"{stem}.html")
+            self.assertIn('<header class="page-hero">', page_html)
+            self.assertIn('<div class="page-hero-text">', page_html)
+            self.assertIn('class="page-hero-lede page-lede-simple"', page_html, stem)
+            self.assertIn('class="page-hero-lede page-lede-technical"', page_html, stem)
             self.assertIn('<figure class="page-banner"><picture class="page-banner-art">', page_html)
             self.assertIn(f'src="images/{art_path}"', page_html)
             dark_path = art_path.replace("/", "/dark/", 1)
@@ -282,18 +286,17 @@ class SiteArtTests(unittest.TestCase):
             self.assertGreater(banner_pos, page_html.index('<h1 class="title"'))
             self.assertLess(banner_pos, page_html.index('id="table-of-contents"'), stem)
 
-    def test_seal_closes_charter_and_every_footer(self):
+    def test_seal_appears_in_every_footer_without_duplicate_body_seal(self):
         foundation_html = self._read("foundation.html")
-        close = re.search(r'<div class="charter-close">(.*?)</div>', foundation_html, re.S)
-        self.assertIsNotNone(close)
-        self.assertIn('<picture class="charter-seal">', close[1])
-        self.assertIn('srcset="images/brand/seal-dark.webp"', close[1])
-        self.assertIn("Deep roots. Your keys.", close[1])
+        self.assertNotIn('class="charter-close"', foundation_html)
+        self.assertNotIn('class="charter-seal"', foundation_html)
+        self.assertIn("Deep roots. Your keys.", foundation_html)
         for name in ("index.html", "foundation.html", "architecture.html"):
             page_html = self._read(name)
             foot = page_html[page_html.index('<footer class="site-foot">'):]
             self.assertIn('<picture class="foot-seal">', foot, name)
             self.assertIn('src="images/brand/seal.webp"', foot, name)
+            self.assertIn('srcset="images/brand/seal-dark.webp"', foot, name)
 
     def test_wordmark_follows_table_of_contents_items(self):
         page_html = self._read("foundation.html")
@@ -304,15 +307,30 @@ class SiteArtTests(unittest.TestCase):
 
     def test_foundation_heading_spots(self):
         foundation_html = self._read("foundation.html")
-        self.assertEqual(foundation_html.count('<picture class="spot">'), 8)
+        simple_layer = re.search(
+            r'<div class="doc-layer layer-simple">(.*?)</div>\s*<div class="doc-layer layer-technical">',
+            foundation_html,
+            re.S,
+        )[1]
+        tech_layer = foundation_html[foundation_html.index('<div class="doc-layer layer-technical">') :]
+
+        self.assertEqual(simple_layer.count('<picture class="spot">'), 3)
+        self.assertEqual(tech_layer.count('<picture class="spot">'), 3)
         for picture in re.findall(r'<picture class="spot">.*?</picture>', foundation_html):
             self.assertIn('<source media="(prefers-color-scheme: dark)"', picture)
-        first_spot_pos = foundation_html.index('<picture class="spot">')
+
+        for expected in ("spots/pillar-charter.webp", "spots/pillar-keys.webp", "spots/rule-two-ways.webp"):
+            self.assertIn(f'src="images/{expected}"', simple_layer)
+            self.assertIn(f'src="images/{expected}"', tech_layer)
+
         self.assertGreater(
-            first_spot_pos,
-            foundation_html.index('id="1-civic-charter-light-handed-stewardship-and-right-to-fork"'),
+            tech_layer.index('<picture class="spot">'),
+            tech_layer.index('id="who-we-are"'),
         )
-        self.assertLess(first_spot_pos, foundation_html.index('id="2-cryptographic-sovereignty"'))
+        self.assertLess(
+            tech_layer.index('<picture class="spot">'),
+            tech_layer.index('id="five-sovereignty-pillars"'),
+        )
 
     def test_every_page_has_icons_social_card_theme_and_brand(self):
         pages = list(self.rendered) + [self.out / "404.html"]
@@ -385,8 +403,9 @@ class SiteArtTests(unittest.TestCase):
 
     def test_site_css_uses_pine_black_palette_and_art(self):
         site_css = self._read("site.css")
-        for needle in ("#2d3a33", "paper-tile-dark.webp", "footer-forest.webp"):
+        for needle in ("#2d3a33", "paper-tile-dark.webp", "footer-forest.webp", "position: sticky;"):
             self.assertIn(needle, site_css)
+        self.assertNotIn("position: fixed", site_css)
         for old_color in ("#1b1a2c", "#252439", "#3a3852", "#b7afc3", "#2a2733", "#5e5869"):
             self.assertNotIn(old_color, site_css)
 
@@ -405,6 +424,25 @@ class SiteArtTests(unittest.TestCase):
             rendered = build_site(src, out, repo_root=Path(tmp))
             self.assertEqual([path.name for path in rendered], ["foundation.html"])
             self.assertNotIn('class="page-banner"', (out / "foundation.html").read_text(encoding="utf-8"))
+
+    def test_dual_layer_overview_and_technical_modes_on_every_site_page(self):
+        self.assertTrue((self.out / "site-mode.js").is_file())
+        id_attr_re = re.compile(r'\bid="([^"]+)"')
+        for html_file in self.rendered:
+            page_html = html_file.read_text(encoding="utf-8")
+            with self.subTest(page=html_file.name):
+                self.assertIn('class="reading-mode-bar"', page_html)
+                self.assertIn('id="mode-overview"', page_html)
+                self.assertIn('id="mode-technical"', page_html)
+                self.assertIn('class="doc-layer layer-simple"', page_html)
+                self.assertIn('class="doc-layer layer-technical"', page_html)
+                self.assertIn('class="toc-simple"', page_html)
+                self.assertIn('class="toc-technical"', page_html)
+                self.assertRegex(page_html, r'<script src="site-mode\.js\?v=[0-9a-f]{8}"></script>')
+
+                ids = id_attr_re.findall(page_html)
+                duplicates = {item for item in ids if ids.count(item) > 1}
+                self.assertEqual(duplicates, set(), f"Duplicate HTML id attributes in {html_file.name}: {duplicates}")
 
 
 if __name__ == "__main__":

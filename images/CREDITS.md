@@ -10,7 +10,7 @@ The heroes, brand pieces, spots, icons and decorations were generated on VidLab 
 
 All come from Wikimedia Commons and were converted to WebP (at most 2000 px on the long side).
 
-| File | Original | Author | Licence |
+| File | Original | Author | License |
 |---|---|---|---|
 | `appeal-to-heaven-flag-engraving.webp` | [Appealtoheaven.png](https://commons.wikimedia.org/wiki/File:Appealtoheaven.png) | E. Benjamin Andrews | Public domain |
 | `appeal-to-heaven-flag.webp` | [An_Appeal_to_Heaven_Flag.svg](https://commons.wikimedia.org/wiki/File:An_Appeal_to_Heaven_Flag.svg) | Joseph Reed (design) | Public domain |
@@ -29,6 +29,6 @@ All come from Wikimedia Commons and were converted to WebP (at most 2000 px on t
 | `vermont-flag.webp` | [Flag_of_Vermont.svg](https://commons.wikimedia.org/wiki/File:Flag_of_Vermont.svg) | Simtropolitan after Denelson83 | Public domain |
 | `washington-cruisers-flag-stamp-1968.webp` | [Washington's Cruisers Flag stamp, 1968](https://commons.wikimedia.org/wiki/File:Washington%27s_Cruisers_Flag_-_Historic_Flag_Series_-_6c_1968_issue_U.S._stamp.jpg) | Bureau of Engraving and Printing | Public domain |
 
-The generated images, like the rest of this repository, are under the MIT licence in [LICENSE](../LICENSE). The public-domain seed images carry no restrictions. The two CC BY-SA 4.0 flags keep their own licence: you may share and change them as long as you credit the author and share changes under the same licence.
+The generated images, like the rest of this repository, are under the MIT license in [LICENSE](../LICENSE). The public-domain seed images carry no restrictions. The two CC BY-SA 4.0 flags keep their own license: you may share and change them as long as you credit the author and share changes under the same license.
 
 **Deep roots. Your keys.**

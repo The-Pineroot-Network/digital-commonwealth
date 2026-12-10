@@ -12,7 +12,7 @@ Operators combine static-IP public bootstrap hosts across independent networks a
 
 ## Primary path: declarative NixOS
 
-The root [flake.nix](../flake.nix) packages `commonwealth-operator` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) service and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
+The root [flake.nix](../flake.nix) packages `commonwealth-operator`, `commonwealth-mail-bridge` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) and optional [mail-bridge-module.nix](../nix/mail-bridge-module.nix) NixOS modules and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
 
 ### Remote kexec install without local Nix
 
@@ -125,7 +125,7 @@ Verify each pulled archive with `cw restore` into a scratch directory before rot
 Operators and stewards running Arch Linux, Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
 
 ```bash
-sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 bash scripts/bootstrap-operator.sh
+sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 CW_UDP_PORT=49737 CW_SWARM_PORT=49738 bash scripts/bootstrap-operator.sh
 ```
 
 The script creates system user `commonwealth`, installs locked production npm dependencies under `/opt/digital-commonwealth` and writes `/etc/commonwealth/operator.env` (`0600`). It installs [90-commonwealth-modules.conf](sysctl/90-commonwealth-modules.conf) to `/etc/modules-load.d/90-commonwealth-modules.conf` (loading `tcp_bbr` ahead of `systemd-sysctl`), installs [90-commonwealth-udp.conf](sysctl/90-commonwealth-udp.conf) to `/etc/sysctl.d/90-commonwealth-udp.conf` and applies those UDP and TCP BBR sysctls before enabling [commonwealth-operator.service](systemd/commonwealth-operator.service).
