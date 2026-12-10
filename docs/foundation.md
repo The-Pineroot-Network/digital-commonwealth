@@ -39,15 +39,15 @@ Relay operators store only unreadable encrypted envelopes and never see plaintex
 
 ### 3. Infrastructure and data sovereignty
 
-Pineroot launches on one `$5` public Linux VPS paired with one `$0` home NixOS server on ordinary cable, fiber, cellular or satellite CGNAT (`--outbound-only`).
-As our fellowship grows, operators expand to US and European VPS hosts (`OVHcloud US` and `UpCloud Europe`) alongside the home server.
+Pineroot launches on one public Linux bootstrap host paired with an outbound-only private mirror behind residential or CGNAT internet (`--outbound-only`).
+As the fellowship grows, operators expand to independent public Linux hosts across North America and Europe alongside outbound-only mirrors.
 Community data lives in open `Hypercore` logs, `git bundle` feeds and encrypted `.cwbackup` snapshots instead of proprietary databases.
 
 ### 4. Institutional founder-independence
 
 Members hold their own keys, local message logs, `git bundle` repos and free software separate from steward approval.
 Automated founder-loss drills wipe the founding node completely so remaining members verify they can keep chatting, shipping code and inviting newcomers.
-If a founder turns corrupt or vanishes permanently, `cw init-stewards --fork-from` lets members fork and plant a new digital commonwealth on any `$5` VPS in 10 minutes. Every member keeps their identity, roster and history.
+If a founder turns corrupt or vanishes permanently, `cw init-stewards --fork-from` lets members fork and plant a new digital commonwealth on any Linux host in 10 minutes. Every member keeps their identity, roster and history.
 
 ### 5. Network sovereignty and optional anonymity by choice
 

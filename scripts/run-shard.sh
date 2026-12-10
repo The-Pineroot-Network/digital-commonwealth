@@ -62,7 +62,7 @@ case "$1" in
     bash -n scripts/bootstrap-operator.sh
     bash scripts/bootstrap-operator.sh --dry-run
     bash -n scripts/kexec-install-operator.sh
-    bash scripts/kexec-install-operator.sh --dry-run --host 203.0.113.10 --hostname pineroot-us1
+    bash scripts/kexec-install-operator.sh --dry-run --host 203.0.113.10 --hostname operator-a
 
     python3 -B - <<'PY'
 import pathlib

@@ -174,6 +174,19 @@ class CheckRepoDocsTests(unittest.TestCase):
             self.assertIn("active HTML tag", joined)
             self.assertIn("external <img> tag", joined)
 
+            # Personal pricing, VPS vendor shopping names and founder Gists belong in ops-notes
+            (root / "docs" / "architecture.md").write_text(
+                "# Architecture\n\n"
+                "Runs on one `$5` VPS at `OVHcloud` and [note](https://gist.github.com/a-schaefers/abc).\n\n"
+                "```bash\necho \"$1\"\n```\n\n"
+                "**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            vendor_errors = "\n".join(check_repo_docs(root))
+            self.assertIn("personal price tag", vendor_errors)
+            self.assertIn("personal VPS or registrar vendor name", vendor_errors)
+            self.assertIn("personal founder Gist URL", vendor_errors)
+
     def test_capabilities_schema_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

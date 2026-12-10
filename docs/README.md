@@ -26,7 +26,7 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 
 ## Current status and active roadmap
 
-Pineroot's core software, three-node live WAN topology (`OVHcloud US`, `UpCloud Europe` and home `--outbound-only` node), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
+Pineroot's core software, three-node live WAN topology (North American and European public bootstrap hosts plus an outbound-only private mirror), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
 The next milestone confirms zero-assistance onboarding with three consenting volunteers before opening broader stewardship.
 
 | Milestone | Status | Details |
@@ -38,7 +38,7 @@ The next milestone confirms zero-assistance onboarding with three consenting vol
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
 | Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` paper-and-pine browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
-| Live WAN and home-ISP drill | Complete | Three-node WAN live (OVHcloud US + UpCloud Europe NixOS + home `--outbound-only` node) with verified cross-region failover, P2P `git bundle` sync and daily `Persistent=true` `.cwbackup` pulls |
+| Live WAN and home-ISP drill | Complete | Three-node WAN live (North American and European NixOS bootstrap hosts plus an outbound-only private mirror) with verified cross-region failover, P2P `git bundle` sync and daily `Persistent=true` `.cwbackup` pulls |
 | Live `you@pineroot.net` mail bridge | Complete | Resend receiving MX (`receive.forge.rmta.net`), `inbound.pineroot.net` ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) and outbound Resend delivery in `cw app` |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
@@ -53,7 +53,7 @@ The next milestone confirms zero-assistance onboarding with three consenting vol
 ## Open questions and historical archive
 
 Long-term multi-operator hosting diversity, legal structure and permanent member applications remain open.
-Historical pre-cutover platform research and prototype trials are archived at Git tag `archive/founding-research-v0` and summarized in [Why We Picked This Stack](https://gist.github.com/a-schaefers/bec5ba1ca584ac6e1d40f73421bf6a88).
+Historical pre-cutover platform research and prototype trials are archived at Git tag `archive/founding-research-v0`.
 
 ### Local documentation checks
 

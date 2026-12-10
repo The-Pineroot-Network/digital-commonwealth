@@ -107,6 +107,21 @@ FORBIDDEN_HTML_PATTERNS = (
     ("external <img> tag", re.compile(r"<img\b[^>]*\bsrc\s*=\s*[\"']https?://", re.IGNORECASE)),
 )
 
+FORBIDDEN_PUBLIC_DOC_PATTERNS = (
+    ("personal price tag (move to ops-notes)", re.compile(r"(?:\$|€)\d+")),
+    (
+        "personal VPS or registrar vendor name (move to ops-notes)",
+        re.compile(
+            r"\b(?:OVHcloud|OVH|UpCloud|Hetzner|Vultr|Linode|BuyVM|Netcup|Njalla)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "personal founder Gist URL (move to ops-notes)",
+        re.compile(r"gist\.github\.com/a-schaefers\b", re.IGNORECASE),
+    ),
+)
+
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")
 EXCLAMATION_RE = re.compile(r"(?<!<)!(?!\[)")
 
@@ -146,7 +161,7 @@ def _list_repo_files(root, markdown_only=False):
     return paths
 
 
-def _iter_prose_lines(markdown_text, skip_claude_rules=False):
+def _iter_unfenced_lines(markdown_text, skip_claude_rules=False):
     fence = ""
     skip_section = False
     for lineno, line in enumerate(markdown_text.splitlines(), start=1):
@@ -168,6 +183,13 @@ def _iter_prose_lines(markdown_text, skip_claude_rules=False):
             if skip_section:
                 continue
 
+        yield lineno, line
+
+
+def _iter_prose_lines(markdown_text, skip_claude_rules=False):
+    for lineno, line in _iter_unfenced_lines(
+        markdown_text, skip_claude_rules=skip_claude_rules
+    ):
         stripped_code = INLINE_CODE_RE.sub(lambda match: " " * len(match[0]), line)
         yield lineno, stripped_code
 
@@ -230,9 +252,13 @@ def _check_markdown_hygiene(root, errors):
             errors.append(f"{rel}: invalid UTF-8 encoding ({exc})")
             continue
 
-        for lineno, line in _iter_prose_lines(
-            text, skip_claude_rules=(rel in ("CLAUDE.md", "AGENTS.md"))
-        ):
+        skip_rules = rel in ("CLAUDE.md", "AGENTS.md")
+        for lineno, raw_line in _iter_unfenced_lines(text, skip_claude_rules=skip_rules):
+            for label, pattern in FORBIDDEN_PUBLIC_DOC_PATTERNS:
+                if pattern.search(raw_line):
+                    errors.append(f"{rel}:{lineno}: forbidden {label}")
+
+        for lineno, line in _iter_prose_lines(text, skip_claude_rules=skip_rules):
             for label, pattern in FORBIDDEN_HTML_PATTERNS:
                 if pattern.search(line):
                     errors.append(f"{rel}:{lineno}: forbidden {label}")

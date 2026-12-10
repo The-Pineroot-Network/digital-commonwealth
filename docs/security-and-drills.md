@@ -30,23 +30,23 @@ Operator servers are dumb encrypted pipes and blind storage with zero voting pow
 Someone spinning up 6 or 600 servers cannot outvote a steward, mint invites, kick members, alter the charter or read private mail.
 On day one, `cw init-stewards` defaults to `1-of-1` founder-steward governance (`threshold: 1`) so an early community avoids committee deadlock or co-steward coups while logging every action publicly.
 Member Ed25519 keys, local `Hypercore` history, `git bundle` repos and `100%` open-source code stay independent of any steward.
-If a founder turns corrupt or vanishes, members run `cw init-stewards --fork-from charter-ledger.json` on any `$5` VPS and swap `contact-bundle.json` to fork in 10 minutes with all identities intact.
+If a founder turns corrupt or vanishes, members run `cw init-stewards --fork-from charter-ledger.json` on any Linux host and swap `contact-bundle.json` to fork in 10 minutes with all identities intact.
 As long-term trust matures, governance upgrades to `2-of-3` co-stewards via `ROTATE_STEWARD` or `cw init-stewards --stewards 3 --threshold 2`.
 
 ## Phased operator separation for home internet and CGNAT
 
-Pineroot launches on two independent Linux hosts (`~$5/month`) and expands to three (`~$10/month`) for full multi-region WAN drills ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):
+Pineroot launches on two independent Linux hosts and expands to a three-host multi-region topology across North America, Europe and an outbound-only private mirror ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):
 
 | Operator node | Network role | Isolation and recovery setup |
 |---|---|---|
-| Operator A (`OVHcloud US`, day-one VPS) | Public numeric `49737/udp` rendezvous and relay | Separate Linux host, steward key and `contact-bundle.json` signer |
-| Operator B (`UpCloud Europe`, multi-region expansion) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
-| Operator C (Home NixOS server) | `outboundOnly = true` on home internet and CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
+| Operator A (North America public host) | Public numeric `49737/udp` rendezvous and relay | Separate Linux host, steward key and `contact-bundle.json` signer |
+| Operator B (Europe public host) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
+| Operator C (Outbound-only private mirror) | `outboundOnly = true` on home internet and CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
 
-Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static IPs or router port forwarding, so Operator C dials outbound to the VPS like Tailscale.
-Because `--outbound-only` omits Operator C from `contact-bundle.json`, home ISP IP shifts or 1-day power outages (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) never break member connections.
-Meanwhile, Operator C continuously mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if a VPS dies.
-That day-one pair guarantees complete data survival for a 5-minute rebuild onto any fresh `$5` VPS, while adding the second VPS in Europe delivers cross-region live rendezvous failover and faster regional peering.
+Residential and CGNAT links (cable, fiber, cellular or satellite) often lack static IPs or port forwarding, so Operator C dials outbound to the public bootstrap hosts.
+Because `--outbound-only` omits Operator C from `contact-bundle.json`, ISP address changes or local power interruptions (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) never break member connections.
+Operator C mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if a public host fails.
+That pair guarantees full data survival for a 5-minute rebuild onto any replacement Linux host, while a second regional public host delivers live cross-region rendezvous failover and lower latency.
 
 ## Four mandatory survival drills
 

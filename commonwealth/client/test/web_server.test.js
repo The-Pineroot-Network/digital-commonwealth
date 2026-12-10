@@ -217,7 +217,7 @@ test('isLoopbackHost and createLoopbackAppServer reject non-loopback binds', asy
   assert.equal(isLoopbackHost('::'), false);
 
   const session = createStubSession();
-  for (const badHost of ['0.0.0.0', '192.168.1.5', '::', '80.47.233.128']) {
+  for (const badHost of ['0.0.0.0', '192.168.1.5', '::', '203.0.113.10']) {
     await assert.rejects(
       () => createLoopbackAppServer({ session, host: badHost, port: 0 }),
       (err) => {

@@ -58,8 +58,8 @@ PAGE_SOCIAL: dict[str, tuple[str, str]] = {
         "social/foundation.png",
     ),
     "architecture": (
-        "How Pineroot runs: a four-layer Holepunch stack on one $5 VPS and a home NixOS server, "
-        "growing to a three-node multi-region topology.",
+        "How Pineroot runs: a four-layer Holepunch stack on regional Linux bootstrap hosts "
+        "and an outbound-only mirror, built without central servers.",
         "social/architecture.png",
     ),
     "specifications": (

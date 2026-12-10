@@ -26,13 +26,13 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
   The bridge fetches the message over TLS into memory, resolves `<handle>@pineroot.net` against `CharterLedger`, seals the message to the member's `X25519` public key with `ChaCha20-Poly1305` in RAM, appends only ciphertext labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` to `Hypercore` and `BlindMirrorStore` and writes zero plaintext to disk.
 
 - **Outside internet outbound (HTTPS API or `465`/`587` TLS via Resend):**
-  Operators pair **Cloudflare Registrar + Free DNS** (`~$10` to `$12/year` wholesale) on `pineroot.net` with **Resend** using verified `resend._domainkey` DKIM and `send` / `rsend` return-path SPF records ([terraform/dns.tf](../terraform/dns.tf)).
-  Cloudflare Free DNS publishes those records alongside strict DMARC (`p=reject; adkim=s; aspf=r`) and wildcard DKIM revocation for unconfigured selectors.
-  Resend delivers member mail to Gmail and Outlook inboxes without hitting `$5` VPS port-25 blocks.
+  Operators pair **Cloudflare DNS** on `pineroot.net` with **Resend** using verified `resend._domainkey` DKIM and `send` / `rsend` return-path SPF records ([terraform/dns.tf](../terraform/dns.tf)).
+  Cloudflare DNS publishes those records alongside strict DMARC (`p=reject; adkim=s; aspf=r`) and wildcard DKIM revocation for unconfigured selectors.
+  Resend delivers member mail to external SMTP inboxes without relying on residential or commodity VPS port-25 reputation.
 
 - **Billing-privacy fallback:**
-  If registrar billing anonymity outweighs external SMTP deliverability, operators register through `Njalla` instead.
-  They serve static authoritative zones on NixOS `services.nsd` across `OVHcloud US` and `UpCloud Europe` with loopback-only `services.unbound` (`127.0.0.1` and `::1`).
+  If registrar privacy outweighs external SMTP convenience, operators can transfer the domain to a privacy-focused registrar.
+  They serve static authoritative zones directly on NixOS `services.nsd` across regional operator hosts with loopback-only `services.unbound` (`127.0.0.1` and `::1`).
 
 - **No silent downgrade:**
   Internal mail never falls back to SMTP.
@@ -42,17 +42,17 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
 ## GitHub public code mirror and six-shard CI
 
 GitHub hosts the public clearnet code mirror where independent builders inspect source files, audit changes and open pull requests for **The Pineroot Network** (**Pineroot**).
-Free `ubuntu-latest` GitHub Actions VMs run all six parallel CI shards via [run-shard.sh](../scripts/run-shard.sh):
+Hosted `ubuntu-latest` GitHub Actions runners run all six parallel CI shards via [run-shard.sh](../scripts/run-shard.sh):
 
 - **Repo and operator checks:** `repo-integrity` and `infra-and-operator` validate links, schemas, NixOS packaging and operator scripts.
 - **Core and service checks:** `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` exercise the JavaScript runtime and four survival drills.
 
-Offloading CI to GitHub Actions saves `$5` operator VPS RAM and CPU for live `HyperDHT` UDP traffic.
+Offloading CI to GitHub Actions reserves operator host RAM and CPU for live `HyperDHT` UDP traffic.
 GitHub stores zero runtime secrets, private keys or member data.
 
 ### Fifteen-minute Forgejo exit
 
-`GitExchangeService` continuously replicates signed `git bundle` feeds onto the `$0` home NixOS vault.
+`GitExchangeService` continuously replicates signed `git bundle` feeds across operator and outbound-only mirror vaults.
 If GitHub changes terms, operators can move `git push` and run the exact same six shards on self-hosted Forgejo in under 15 minutes:
 
 ```bash
