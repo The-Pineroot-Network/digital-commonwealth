@@ -479,7 +479,7 @@ cat > "${FLAKE_NIX}" <<EOF
                   PermitRootLogin = "prohibit-password";
                 };
               };
-              services.journald.extraConfig = "SystemMaxUse=256M";
+              services.journald.settings.Journal.SystemMaxUse = "256M";
               nix.gc = {
                 automatic = true;
                 dates = "weekly";
