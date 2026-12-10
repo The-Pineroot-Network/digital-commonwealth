@@ -479,6 +479,12 @@ cat > "${FLAKE_NIX}" <<EOF
                   PermitRootLogin = "prohibit-password";
                 };
               };
+              services.journald.extraConfig = "SystemMaxUse=256M";
+              nix.gc = {
+                automatic = true;
+                dates = "weekly";
+                options = "--delete-older-than 14d";
+              };
               environment.systemPackages = with pkgs; [
                 tmux
                 git
