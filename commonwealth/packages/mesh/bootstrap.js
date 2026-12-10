@@ -4,6 +4,32 @@ const dgram = require('node:dgram')
 const net = require('node:net')
 const HyperDHT = require('hyperdht')
 
+const UDX_TARGET_SOCKET_BUFFER_BYTES = 1048576
+
+/**
+ * Raise bound UDX UDP socket receive and transmit buffers to at least 1 MiB
+ * (2 MiB effective allocation on Linux when rmem_max/wmem_max >= 2 MiB) so
+ * libudx's hardcoded 212 KB SO_SNDBUF does not drop bursts during git bundle syncs.
+ */
+function tuneDhtSocketBuffers(dht, targetBytes = UDX_TARGET_SOCKET_BUFFER_BYTES) {
+  const io = dht && dht.io
+  if (!io) return
+  for (const key of ['serverSocket', 'clientSocket']) {
+    const sock = io[key]
+    if (!sock || !sock.bound) continue
+    try {
+      if (typeof sock.getRecvBufferSize === 'function' && sock.getRecvBufferSize() < targetBytes) {
+        sock.setRecvBufferSize(targetBytes)
+      }
+      if (typeof sock.getSendBufferSize === 'function' && sock.getSendBufferSize() < targetBytes) {
+        sock.setSendBufferSize(targetBytes)
+      }
+    } catch {
+      // Best-effort when host kernel rmem_max / wmem_max is capped lower
+    }
+  }
+}
+
 /**
  * Reserve an ephemeral UDP port on a specific numeric IPv4 interface so
  * HyperDHT.bootstrapper (which requires a non-zero port) can bind cleanly
@@ -56,6 +82,7 @@ class BootstrapNode {
 
     try {
       await dht.ready()
+      tuneDhtSocketBuffers(dht)
     } catch (err) {
       await dht.destroy().catch(() => {})
       this.dht = null
@@ -85,5 +112,7 @@ class BootstrapNode {
 }
 
 module.exports = {
-  BootstrapNode
+  BootstrapNode,
+  UDX_TARGET_SOCKET_BUFFER_BYTES,
+  tuneDhtSocketBuffers
 }
