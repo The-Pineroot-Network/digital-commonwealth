@@ -32,7 +32,7 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
 
 - **Billing-privacy fallback:**
   If registrar billing anonymity outweighs external SMTP deliverability, operators register through `Njalla` instead.
-  They serve static authoritative zones on NixOS `services.nsd` across `OVHcloud US` and `Hetzner Europe` with loopback-only `services.unbound` (`127.0.0.1` and `::1`).
+  They serve static authoritative zones on NixOS `services.nsd` across `OVHcloud US` and `UpCloud Europe` with loopback-only `services.unbound` (`127.0.0.1` and `::1`).
 
 - **No silent downgrade:**
   Internal mail never falls back to SMTP.
