@@ -26,8 +26,8 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 
 ## Current status and active roadmap
 
-Pineroot's core software and operator packaging are built and verified locally.
-The next milestones verify live WAN and home-ISP resilience, ship the daily member client and `you@pineroot.net` mail bridge and confirm onboarding with real volunteers.
+Pineroot's core software, three-node live WAN topology (`OVHcloud US`, `UpCloud Europe` and home `--outbound-only` node), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
+The next milestone confirms zero-assistance onboarding with three consenting volunteers before opening broader stewardship.
 
 | Milestone | Status | Details |
 |---|---|---|
@@ -38,22 +38,17 @@ The next milestones verify live WAN and home-ISP resilience, ship the daily memb
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
 | Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` paper-and-pine browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
-| Live WAN and home-ISP drill | In progress | European NixOS operator live (`49737-49738/udp`) with verified Starlink charter replication; US VPS and home `--outbound-only` node next |
+| Live WAN and home-ISP drill | Complete | Three-node WAN live (OVHcloud US + UpCloud Europe NixOS + home `--outbound-only` node) with verified cross-region failover, P2P `git bundle` sync and daily `Persistent=true` `.cwbackup` pulls |
 | Live `you@pineroot.net` mail bridge | Complete | Resend receiving MX (`receive.forge.rmta.net`), `inbound.pineroot.net` ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) and outbound Resend delivery in `cw app` |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
 ### Recommended next steps
 
-1. **Live WAN and home-ISP launch drill ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):**
-   Stand up `1` public `$5` NixOS VPS plus the `$0` home `--outbound-only` NixOS server (on ordinary cable, fiber, cellular or satellite CGNAT) for complete data survival.
-   Verify live `Hypercore` mirroring, `git bundle` sync and encrypted SSH `.cwbackup` pulls, then expand to `OVHcloud US` + `Hetzner Europe` + home server for cross-region live failover and lower latency.
-
-2. **Daily member client and `you@pineroot.net` mail bridge:**
-   Ship the daily terminal or `127.0.0.1` client over `@commonwealth/sdk` so members can chat, read mail and sync Git repositories directly.
-   Wire the zero-plaintext-at-rest `X25519` inbound and Resend outbound mail bridge ([future-legacy-services.md](future-legacy-services.md)).
-
-3. **Three-person onboarding usability check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)):**
+1. **Three-person onboarding usability check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)):**
    Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12`.
+
+2. **Co-steward `2-of-3` threshold upgrade and independent operator growth:**
+   Expand stewardship from `1-of-1` founder launch governance to `2-of-3` co-stewards via `ROTATE_STEWARD` as trusted long-term members join.
 
 ## Open questions and historical archive
 

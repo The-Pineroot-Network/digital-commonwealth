@@ -71,11 +71,11 @@ Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static 
 Keeping the home server out of `contact-bundle.json` means home ISP IP changes or 1-day power outages never break member connections.
 Meanwhile, the home server mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if the VPS dies.
 That launch pair guarantees complete data survival for a 5-minute rebuild onto any fresh `$5` VPS, though a single offline VPS pauses new incoming connections until rebuilt.
-Adding a second `$5` VPS in another region (`OVHcloud US` + `Hetzner Europe` + home server) delivers zero-downtime cross-region live rendezvous failover and lower cross-region latency.
+Adding a second `$5` VPS in another region (`OVHcloud US` + `UpCloud Europe` + home server) delivers zero-downtime cross-region live rendezvous failover and lower cross-region latency.
 
 | Operator role | Network path | Software profile |
 |---|---|---|
-| Public bootstrap VPS (`OVHcloud US`, `Hetzner Europe`) | Direct inbound and outbound `49737/udp` | `services.commonwealth-operator` or plain `systemd` |
+| Public bootstrap VPS (`OVHcloud US`, `UpCloud Europe`) | Direct inbound and outbound `49737/udp` | `services.commonwealth-operator` or plain `systemd` |
 | Home NixOS server (home internet and CGNAT) | Outbound-only `49737/udp` (`--outbound-only`) | `outboundOnly = true` (`nixosConfigurations.commonwealth-operator-starlink`) |
 | Member desktop or laptop | Direct peer-to-peer or `BlindMirrorStore` relay | `cw` CLI and `@commonwealth/sdk` local runtime |
 

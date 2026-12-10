@@ -40,7 +40,7 @@ Pineroot launches on two independent Linux hosts (`~$5/month`) and expands to th
 | Operator node | Network role | Isolation and recovery setup |
 |---|---|---|
 | Operator A (`OVHcloud US`, day-one VPS) | Public numeric `49737/udp` rendezvous and relay | Separate Linux host, steward key and `contact-bundle.json` signer |
-| Operator B (`Hetzner Europe`, multi-region expansion) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
+| Operator B (`UpCloud Europe`, multi-region expansion) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
 | Operator C (Home NixOS server) | `outboundOnly = true` on home internet and CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
 
 Home internet and CGNAT (cable, fiber, cellular or satellite) often lack static IPs or router port forwarding, so Operator C dials outbound to the VPS like Tailscale.

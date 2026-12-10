@@ -40,7 +40,7 @@ Relay operators store only unreadable encrypted envelopes and never see plaintex
 ### 3. Infrastructure and data sovereignty
 
 Pineroot launches on one `$5` public Linux VPS paired with one `$0` home NixOS server on ordinary cable, fiber, cellular or satellite CGNAT (`--outbound-only`).
-As our fellowship grows, operators expand to US and European VPS hosts (`OVHcloud US` and `Hetzner Europe`) alongside the home server.
+As our fellowship grows, operators expand to US and European VPS hosts (`OVHcloud US` and `UpCloud Europe`) alongside the home server.
 Community data lives in open `Hypercore` logs, `git bundle` feeds and encrypted `.cwbackup` snapshots instead of proprietary databases.
 
 ### 4. Institutional founder-independence
