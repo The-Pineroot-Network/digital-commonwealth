@@ -11,7 +11,7 @@ flowchart TD
     T2 --> SDK
     SDK --> CH["@commonwealth/charter (Ed25519 Keys, 1-of-1 to 2-of-3 Stewards, Friend Recovery, 10-Min Fork)"]
     SDK --> MS["@commonwealth/mesh (Hyperswarm Noise Mesh and BlindMirrorStore Relays)"]
-    CH --> OP["Operator Nodes (Regional Public Linux Hosts + Outbound-Only Private Mirror)"]
+    CH --> OP["Operator Nodes (Distributed Public Bootstrap Hosts + Outbound-Only Mirrors)"]
     MS --> OP
 ```
 
@@ -40,7 +40,7 @@ Members can fork anytime via `cw init-stewards --fork-from charter-ledger.json` 
 Peers discover and verify each other using signed numeric `contact-bundle.json` files over `49737/udp` without DNS.
 `Hyperswarm` establishes Noise-authenticated direct streams between online devices and operator nodes.
 When a laptop or phone is offline or behind strict NAT, `BlindMirrorStore` relays store encrypted envelopes they cannot read.
-Operators and members export cold `.cwbackup` snapshots, while home servers behind cable, fiber, cellular or satellite CGNAT dial outbound with `--outbound-only`.
+Operators and members export cold `.cwbackup` snapshots, while private mirrors behind NAT, CGNAT or inbound firewalls dial outbound with `--outbound-only`.
 
 ### 3. Eight-part app SDK (`@commonwealth/sdk`)
 
@@ -63,27 +63,26 @@ External SMTP mail to a member's `you@pineroot.net` Pineroot address ([future-le
 Sealed messages enter `BlindMirrorStore` tagged `[EXTERNAL-UNENCRYPTED-GATEWAY]` with zero plaintext stored on disk and zero silent downgrade (`ERR_DOWNGRADE_BLOCKED`).
 Tier 2 bridges connect outward optionally without exposing private member data: Urbit links `%commonwealth` ships with two-way Ed25519 proofs, while Nostr exports public announcements only.
 
-## Phased deployment topology
+## Distributed operator topology
 
-Pineroot launches on two independent Linux hosts and grows to three machines alongside `1-of-1` to `2-of-3` governance.
-On day one, one static-IP public bootstrap host (`49737/udp` and `49738/udp`) handles public UDP rendezvous and `BlindMirrorStore` relays alongside one outbound-only private mirror (`--outbound-only`).
-Residential and CGNAT links often lack static IP addresses or port forwarding, so the private mirror dials outbound to the bootstrap host.
+Independent operators run two complementary roles across the mesh: static-IP public bootstrap hosts (`49737/udp` and `49738/udp`) provide numeric `HyperDHT` rendezvous and `BlindMirrorStore` ciphertext relays across independent jurisdictions.
+Outbound-only private mirrors (`--outbound-only`) dial out from behind NAT, CGNAT or strict inbound firewalls without static IP addresses or port forwarding.
 
-Omitting the outbound-only mirror from `contact-bundle.json` keeps ISP address changes or local power interruptions invisible to members.
-The private mirror replicates every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so no data is lost if the bootstrap host fails.
-That launch pair preserves all society data for a five-minute rebuild onto any Linux host.
-Adding a second regional public bootstrap host (North America and Europe) delivers zero-downtime cross-region rendezvous failover and lower latency.
+Omitting outbound-only mirrors from `contact-bundle.json` keeps upstream IP changes or local power interruptions invisible to members.
+Those private mirrors replicate every `Hypercore` log and `git bundle` and pull encrypted `.cwbackup` archives over SSH.
+Running multiple public bootstrap hosts across separate networks delivers zero-downtime live rendezvous failover and lower regional latency.
+Off-site mirrors preserve full state for a five-minute rebuild onto any replacement Linux host.
 
 | Operator role | Network path | Software profile |
 |---|---|---|
-| Public bootstrap host (North America, Europe) | Direct inbound and outbound `49737/udp` and `49738/udp` | `services.commonwealth-operator` or plain `systemd` |
-| Outbound-only mirror (residential or CGNAT internet) | Outbound-only `49737/udp` (`--outbound-only`) | `outboundOnly = true` (`nixosConfigurations.commonwealth-operator-starlink`) |
+| Public bootstrap host | Direct inbound and outbound `49737/udp` and `49738/udp` | `services.commonwealth-operator` or plain `systemd` |
+| Outbound-only private mirror | Outbound-only `49737/udp` (`--outbound-only`) | `outboundOnly = true` (`nixosConfigurations.commonwealth-operator-outbound`) |
 | Member desktop or laptop | Direct peer-to-peer or `BlindMirrorStore` relay | `cw` CLI and `@commonwealth/sdk` local runtime |
 
 ## Operator packaging and six-shard CI
 
 Operators run `commonwealth/cli/operator_daemon.js` directly on host Linux UDP sockets with zero Docker layers.
-Declarative NixOS configurations in [flake.nix](../flake.nix) and [nix/module.nix](../nix/module.nix) build reproducible VPS hosts, custom ISO installers and outbound-only home servers.
+Declarative NixOS configurations in [flake.nix](../flake.nix) and [nix/module.nix](../nix/module.nix) build reproducible VPS hosts, custom ISO installers and outbound-only private mirrors.
 Operators on standard Ubuntu or Debian hosts use the plain `systemd` installer in [deploy/README.md](../deploy/README.md) and [scripts/bootstrap-operator.sh](../scripts/bootstrap-operator.sh).
 Portable six-shard CI via [scripts/run-shard.sh](../scripts/run-shard.sh) runs identically locally, on GitHub Actions or on self-hosted Forgejo.
 

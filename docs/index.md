@@ -11,8 +11,8 @@
 ## Abstract (TL;DR)
 
 - **What this is ([Charter and Principles](docs/foundation.md)):** The Pineroot Network is an invitation-only, noncommercial, nonpartisan digital commonwealth and independent builder network grounded in classical liberal principles. No single country, government, corporation, cloud host, domain registry, administrator or founder can trap its members or shut it down ([Security and Drills](docs/security-and-drills.md)).
-- **How it runs ([Architecture](docs/architecture.md) and [Specifications](docs/specifications.md)):** Members connect peer-to-peer over Holepunch (`Pear` and `Hypercore`) under `100%` permissive free software licenses with zero central servers, Docker layers or required DNS domains. Operators launch on one public Linux bootstrap host paired with an outbound-only private mirror (`--outbound-only`) and expand to multi-region public hosts across North America and Europe for live failover and lower latency ([flake.nix](flake.nix) and [deploy/](deploy/README.md)). A `300`-line layer adds `1-of-1` founder-steward governance (upgradable to `2-of-3` co-stewards) with a 10-minute member right to fork, `2-of-3` friend key recovery, encrypted mail and optional Urbit and Nostr bridges.
-- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** The three-node cross-region WAN, daily loopback `127.0.0.1` member client (`cw app`), P2P `git bundle` replication and zero-plaintext `you@pineroot.net` mail bridge ([Gatehouse and Mail](docs/future-legacy-services.md)) are live and verified. Passing multi-node tests cover invites, encrypted rooms, community forks (`cw init-stewards --fork-from`) and survival drills. Next up are the three-person onboarding check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)) and `2-of-3` co-steward progression. Long-term hosting diversity, legal structure and permanent member applications remain open.
+- **How it runs ([Architecture](docs/architecture.md) and [Specifications](docs/specifications.md)):** Members connect peer-to-peer over Holepunch (`Pear` and `Hypercore`) under `100%` permissive free software licenses with zero central servers, Docker layers or required DNS domains. Distributed public Linux bootstrap hosts handle encrypted UDP rendezvous alongside outbound-only private mirrors (`--outbound-only`) across independent networks and jurisdictions for live failover ([flake.nix](flake.nix) and [deploy/](deploy/README.md)). A `300`-line layer adds `1-of-1` founder-steward governance (upgradable to `2-of-3` co-stewards) with a 10-minute member right to fork, `2-of-3` friend key recovery, encrypted mail and optional Urbit and Nostr bridges.
+- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** Cross-region WAN peering, the loopback `127.0.0.1` member client (`cw app`), P2P `git bundle` replication and the zero-plaintext `you@pineroot.net` mail bridge ([Gatehouse and Mail](docs/future-legacy-services.md)) are live and verified. Passing multi-node tests cover invites, encrypted rooms, community forks (`cw init-stewards --fork-from`) and survival drills. Next up are the newcomer onboarding usability check and `2-of-3` co-steward progression. Long-term hosting diversity, legal structure and permanent member applications remain open.
 
 ## Founding doctrine and project brief
 
@@ -22,9 +22,9 @@ Pineroot is a digital commonwealth rooted in three commitments: **Sovereignty, F
 |---|---|
 | `1. Civic charter and fellowship` | Members join by personal invitation with zero personal data harvested, transparent founder-steward governance (upgradable to `2-of-3` co-stewards) and due-process rules banning political kickouts |
 | `2. Cryptographic sovereignty` | Members hold root access to their own keys on their own hardware, split backup recovery shares across `2-of-3` trusted fellows and store only unreadable ciphertext on relay nodes |
-| `3. Infrastructure and data sovereignty` | Launches on public Linux bootstrap hosts in North America and Europe paired with an outbound-only private mirror, storing everything in open `Hypercore` logs, `git bundle` files and encrypted backups |
+| `3. Infrastructure and data sovereignty` | Runs across distributed public Linux bootstrap hosts and outbound-only private mirrors, storing everything in open `Hypercore` logs, `git bundle` files and encrypted backups |
 | `4. Institutional founder-independence` | Members keep their own keys, local message logs and free software so they can fork and plant a new digital commonwealth on any commodity Linux host in 10 minutes (`cw init-stewards --fork-from`) if a founder turns corrupt or vanishes |
-| `5. Network sovereignty and privacy` | Nodes punch encrypted UDP tunnels across home routers and CGNAT by numeric public key without port forwarding, with optional Tor, I2P or Veilid privacy routing later |
+| `5. Network sovereignty and privacy` | Nodes punch encrypted UDP tunnels across NAT, CGNAT and stateful firewalls by numeric public key without port forwarding, with optional Tor, I2P or Veilid privacy routing later |
 
 Three practical rules from [docs/foundation.md](docs/foundation.md) keep Pineroot approachable for members and open to independent builders:
 
@@ -42,7 +42,7 @@ flowchart TD
     T2 --> SDK
     SDK --> CH["@commonwealth/charter (Invites, Steward Ledger, Friend Recovery, 10-Min Fork)"]
     SDK --> MS["@commonwealth/mesh (Direct Encrypted P2P Sync and Blind Offline Mailboxes)"]
-    CH --> OP["Independent Operator Nodes (Regional Public Linux Hosts + Outbound-Only Private Mirror)"]
+    CH --> OP["Independent Operator Nodes (Distributed Public Bootstrap Hosts + Outbound-Only Mirrors)"]
     MS --> OP
 ```
 
@@ -55,7 +55,7 @@ flowchart TD
 | [commonwealth/client/](commonwealth/client/index.js) | Member client | Loopback `127.0.0.1` browser app (`cw app`) in our paper-and-pine theme plus persistent member session state over `@commonwealth/sdk` |
 | [commonwealth/services/](commonwealth/services/index.js) | Fellowship services | End-to-end encrypted rooms, opt-in knowledge archives, private member mail and peer-to-peer `git bundle` code hosting |
 | [commonwealth/bridges/](commonwealth/bridges/index.js) | Optional bridges | Optional two-way identity link for Urbit ships (`%commonwealth`) and optional public announcer for Nostr readers |
-| [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS server packaging | One-command reproducible Linux server image, firewall rules, automated off-site SSH backup timer and outbound home-ISP mode |
+| [flake.nix](flake.nix) · [nix/](nix/module.nix) | NixOS server packaging | One-command reproducible Linux server image, firewall rules, automated off-site SSH backup timer and outbound-only mirror mode |
 | [deploy/](deploy/README.md) | Standard Linux fallback | Plain `systemd` setup script (`scripts/bootstrap-operator.sh`) for running an operator node on Ubuntu or Debian without NixOS or Docker |
 | [terraform/](terraform/README.md) | GitHub and Cloudflare edge | Protects `main` on GitHub and manages `pineroot.net` Cloudflare DNSSEC, TLS and Resend mail records |
 | [scripts/run-shard.sh](scripts/run-shard.sh) | Portable test runner | Runs all six parallel test suites locally, on GitHub Actions or on any future self-hosted Git runner |

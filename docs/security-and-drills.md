@@ -33,24 +33,23 @@ Member Ed25519 keys, local `Hypercore` history, `git bundle` repos and `100%` op
 If a founder turns corrupt or vanishes, members run `cw init-stewards --fork-from charter-ledger.json` on any Linux host and swap `contact-bundle.json` to fork in 10 minutes with all identities intact.
 As long-term trust matures, governance upgrades to `2-of-3` co-stewards via `ROTATE_STEWARD` or `cw init-stewards --stewards 3 --threshold 2`.
 
-## Phased operator separation for home internet and CGNAT
+## Public bootstrap and outbound-only mirror separation
 
-Pineroot launches on two independent Linux hosts and expands to a three-host multi-region topology across North America, Europe and an outbound-only private mirror ([Issue #1](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/1)):
+Pineroot separates public rendezvous hosts from outbound-only private mirrors across independent networks and jurisdictions:
 
-| Operator node | Network role | Isolation and recovery setup |
+| Operator role | Network role | Isolation and recovery setup |
 |---|---|---|
-| Operator A (North America public host) | Public numeric `49737/udp` rendezvous and relay | Separate Linux host, steward key and `contact-bundle.json` signer |
-| Operator B (Europe public host) | Second public `49737/udp` bootstrap and relay | Adds zero-downtime live failover and lower cross-region latency |
-| Operator C (Outbound-only private mirror) | `outboundOnly = true` on home internet and CGNAT | Closed inbound UDP ports, BIOS power-on and `Persistent = true` SSH pulls |
+| Public bootstrap hosts | Numeric `49737/udp` rendezvous and `49738/udp` blind relay | Independent Linux hosts, isolated operator keys and multiple `contact-bundle.json` endpoints for live failover |
+| Outbound-only private mirrors | `outboundOnly = true` behind NAT, CGNAT or inbound firewalls | Closed inbound UDP ports, unattended power recovery and `Persistent = true` off-site `.cwbackup` SSH pulls |
 
-Residential and CGNAT links (cable, fiber, cellular or satellite) often lack static IPs or port forwarding, so Operator C dials outbound to the public bootstrap hosts.
-Because `--outbound-only` omits Operator C from `contact-bundle.json`, ISP address changes or local power interruptions (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) never break member connections.
-Operator C mirrors every `Hypercore` log and `git bundle` and pulls encrypted `.cwbackup` snapshots over SSH so zero data is lost if a public host fails.
-That pair guarantees full data survival for a 5-minute rebuild onto any replacement Linux host, while a second regional public host delivers live cross-region rendezvous failover and lower latency.
+Firewalled and CGNAT networks lack inbound port forwarding, so outbound-only mirrors dial out to public bootstrap hosts.
+Omitting outbound-only mirrors from `contact-bundle.json` keeps upstream IP changes or local power interruptions (`Restore on AC Power Loss: Power On` plus `Persistent = true` timers) invisible to members.
+Outbound-only mirrors replicate every `Hypercore` log and `git bundle` and pull encrypted `.cwbackup` snapshots over SSH so state survives for a five-minute rebuild onto any replacement Linux host.
+Distributed public bootstrap hosts maintain live rendezvous failover across independent networks.
 
 ## Four mandatory survival drills
 
-The automated `npm run drills` harness tests four failure scenarios in software and across the live three-operator WAN:
+The automated `npm run drills` harness tests four failure scenarios in software, in multi-node simulations and across live wide-area operators:
 
 ### 1. Founder destruction and DNS denial
 
@@ -81,7 +80,7 @@ node cli/cw.js drills --json
 ## Three-person onboarding usability check
 
 Software survival fails if regular friends cannot join on their own.
-The consenting onboarding check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)) tests whether three nontechnical newcomers can complete onboarding without live help.
+The consenting onboarding check tests whether three nontechnical newcomers can complete onboarding without live help.
 Each participant receives only a one-page sheet and a `cw-invite:v0:` code, installs the client and sends a private message.
 Then `cw record-test12` checks `consentObtained === true` and strips all personal names, emails, IPs and timestamps.
 

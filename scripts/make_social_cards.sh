@@ -21,7 +21,7 @@ card() { # stem art title tagline
   rm -rf "$tmp"
 }
 card foundation heroes/charter-writing-desk-wide.webp "Charter and founding principles" "Five pillars, three rules and the right to fork."
-card architecture heroes/network-signal-lanterns-wide.webp "System architecture" "Peer to peer on Holepunch, from one VPS and a home server."
+card architecture heroes/network-signal-lanterns-wide.webp "System architecture" "Peer to peer on Holepunch, without central servers."
 card specifications heroes/fork-seedling-wide.webp "Protocol and capability specifications" "Keys, the charter ledger and eight capabilities."
 card security-and-drills heroes/keys-kite-and-key-wide.webp "Security model and survival drills" "Built to outlive any host, founder or server."
 card future-legacy-services heroes/mail-post-rider-wide.webp "Clearnet gatehouse and mail bridge" "you@pineroot.net with zero plaintext on disk."
