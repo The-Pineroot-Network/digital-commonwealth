@@ -6,6 +6,7 @@ const { join } = require('node:path')
 const Hypercore = require('hypercore')
 const HyperDHT = require('hyperdht')
 const Hyperswarm = require('hyperswarm')
+const { tuneDhtSocketBuffers } = require('./bootstrap')
 const { ContactBundleError, parseNumericEndpoint } = require('./contact_bundle')
 
 class MeshNodeError extends Error {
@@ -254,6 +255,10 @@ class OperatorMeshNode {
     await this._persistBootstrapConfig()
 
     this.swarm = await this._createSwarm()
+    if (this.swarm.dht && typeof this.swarm.dht.ready === 'function') {
+      await this.swarm.dht.ready()
+    }
+    tuneDhtSocketBuffers(this.swarm.dht)
     this._attachSwarmListeners(this.swarm)
     this.started = true
   }

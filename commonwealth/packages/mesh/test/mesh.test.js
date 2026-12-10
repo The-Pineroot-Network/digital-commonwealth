@@ -29,6 +29,9 @@ test('BootstrapNode starts on ephemeral numeric IPv4 port and closes cleanly', a
     assert(Number.isInteger(info.port) && info.port > 0)
     assert.equal(bs.endpoint, `127.0.0.1:${info.port}`)
     assert.deepEqual(bs.bootstrapEntry, { host: '127.0.0.1', port: info.port })
+    if (bs.dht?.io?.serverSocket?.bound) {
+      assert(bs.dht.io.serverSocket.getSendBufferSize() >= 425984)
+    }
   } finally {
     await bs.close()
   }
