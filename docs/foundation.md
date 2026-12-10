@@ -39,8 +39,8 @@ Relay operators store only unreadable encrypted envelopes and never see plaintex
 
 ### 3. Infrastructure and data sovereignty
 
-Pineroot launches on one public Linux bootstrap host paired with an outbound-only private mirror behind residential or CGNAT internet (`--outbound-only`).
-As the fellowship grows, operators expand to independent public Linux hosts across North America and Europe alongside outbound-only mirrors.
+Pineroot runs across independent public Linux bootstrap hosts paired with outbound-only private mirrors behind NAT, CGNAT or inbound firewalls (`--outbound-only`).
+Operators distribute nodes across separate networks and jurisdictions so no single provider or outage controls the mesh.
 Community data lives in open `Hypercore` logs, `git bundle` feeds and encrypted `.cwbackup` snapshots instead of proprietary databases.
 
 ### 4. Institutional founder-independence

@@ -694,7 +694,7 @@
       "height": 630,
       "kind": "social",
       "title": "Social card: System architecture",
-      "alt": "\"System architecture\" and \"Peer to peer on Holepunch, from one VPS and a home server.\" on cream paper, beside a painting: night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
+      "alt": "\"System architecture\" and \"Peer to peer on Holepunch, without central servers.\" on cream paper, beside a painting: night hills in teal and pine green: a lantern on a post, a log cabin with one lit window and a far lantern across the sea, joined by dashed ink lines, with a sailing ship on the water.",
       "use": "Open Graph and Twitter card for docs/architecture.md (og:image and twitter:image on architecture.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
       "generated": {
         "engine": "ImageMagick",
@@ -754,7 +754,7 @@
       "height": 630,
       "kind": "social",
       "title": "Social card: Documentation and roadmap",
-      "alt": "\"Documentation and roadmap\" and \"Every document and what comes next.\" on cream paper, beside a painting: four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "alt": "\"Documentation and roadmap\" and \"Every document and what comes next.\" on cream paper, beside a painting: four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump.",
       "use": "Open Graph and Twitter card for docs/README.md (og:image and twitter:image on README.html). Set in PAGE_SOCIAL in scripts/build_docs_html.py.",
       "generated": {
         "engine": "ImageMagick",
@@ -839,7 +839,7 @@
       "height": 1200,
       "kind": "hero-alternate",
       "title": "Fellowship under the pines (Flux take)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump.",
       "use": "A softer, more painterly alternate of the same hero made by Flux.",
       "generated": {
         "engine": "VidLab flux-2-pro",
@@ -994,7 +994,7 @@
       "height": 1125,
       "kind": "hero-wide",
       "title": "Fellowship under the pines (wide, dark)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At dusk.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump. At dusk.",
       "use": "Who belongs section, community pages. 16:9. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
@@ -1017,7 +1017,7 @@
       "height": 1195,
       "kind": "hero",
       "title": "Fellowship under the pines (dark)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump. At dusk.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump. At dusk.",
       "use": "Who belongs section, community pages. Dusk dark-mode twin of the light image: same composition on slate-pine paper, with no stars, cream line work, amber light. Transparent outside the deckled paper edge.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
@@ -1316,7 +1316,7 @@
       "height": 1125,
       "kind": "hero-wide",
       "title": "Fellowship under the pines (wide)",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump.",
       "use": "Who belongs section, community pages. 16:9 panorama extended from the 4:3 hero, for page-top banners.",
       "generated": {
         "engine": "VidLab nano-banana-pro",
@@ -1333,7 +1333,7 @@
       "height": 1195,
       "kind": "hero",
       "title": "Fellowship under the pines",
-      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small home server on a stump.",
+      "alt": "Four friends with laptops on logs around a small campfire under tall pines at dusk, a tin lantern hanging from a branch and a small server box on a stump.",
       "use": "Who belongs section, community pages. 4:3 like the promo paintings.",
       "generated": {
         "engine": "VidLab nano-banana-pro",

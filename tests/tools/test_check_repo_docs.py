@@ -174,10 +174,10 @@ class CheckRepoDocsTests(unittest.TestCase):
             self.assertIn("active HTML tag", joined)
             self.assertIn("external <img> tag", joined)
 
-            # Personal pricing, VPS vendor shopping names and founder Gists belong in ops-notes
+            # Personal pricing, VPS vendor names, founder Gists and opsec fleet leaks belong in ops-notes
             (root / "docs" / "architecture.md").write_text(
                 "# Architecture\n\n"
-                "Runs on one `$5` VPS at `OVHcloud` and [note](https://gist.github.com/a-schaefers/abc).\n\n"
+                "Runs a three-node mesh across North America and a home server on Starlink with one `$5` VPS at `OVHcloud` and [note](https://gist.github.com/a-schaefers/abc).\n\n"
                 "```bash\necho \"$1\"\n```\n\n"
                 "**Closing tagline.**\n",
                 encoding="utf-8",
@@ -186,6 +186,9 @@ class CheckRepoDocsTests(unittest.TestCase):
             self.assertIn("personal price tag", vendor_errors)
             self.assertIn("personal VPS or registrar vendor name", vendor_errors)
             self.assertIn("personal founder Gist URL", vendor_errors)
+            self.assertIn("live fleet node count disclosure", vendor_errors)
+            self.assertIn("live fleet geographic region disclosure", vendor_errors)
+            self.assertIn("residential or satellite host disclosure", vendor_errors)
 
     def test_capabilities_schema_validation(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -9,13 +9,13 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 |---|---|
 | [Front Page](../README.md) | Pineroot pitch, motto, five pillars, stack summary and quickstart |
 | [Charter and Principles](foundation.md) | Classical liberal fellowship, five pillars, `1-of-1` to `2-of-3` stewardship and 10-minute right to fork |
-| [System Architecture](architecture.md) | Four-layer P2P stack, phased 2-to-3 node topology, services, bridges and NixOS packaging |
+| [System Architecture](architecture.md) | Four-layer P2P stack, distributed operator topology, services, bridges and NixOS packaging |
 | [Protocol Specifications](specifications.md) | Keys, invites, `1-of-1` to `2-of-3` steward ledger, `--fork-from`, `contact-bundle.json` and 8 capabilities |
-| [Security and Drills](security-and-drills.md) | Zero server-count voting, phased VPS and home-ISP topology, four survival drills and onboarding check |
+| [Security and Drills](security-and-drills.md) | Zero server-count voting, public bootstrap and outbound-only mirror separation, four survival drills and onboarding check |
 | [Gatehouse and Member Email](future-legacy-services.md) | Static `pineroot.net` gatehouse, `you@pineroot.net` zero-plaintext mail bridge and GitHub 6-shard CI mirror |
 | [Capability Schema](../specs/capabilities-v0.json) | Language-agnostic 8-capability JSON schema for app builders |
 | [JavaScript Workspace](../commonwealth/README.md) | JavaScript workspace layout, test commands and `cw` CLI usage |
-| [Operator Deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, outbound home-ISP CGNAT and plain `systemd` operator setup |
+| [Operator Deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, outbound-only CGNAT mirrors and plain `systemd` operator setup |
 | [Terraform Guardrails](../terraform/README.md) | GitHub `main` branch rulesets, `pineroot.net` Cloudflare edge and Resend DNS records |
 
 ### Suggested reading paths
@@ -26,7 +26,7 @@ Start with the [Front Page](../README.md) for a two-minute overview before readi
 
 ## Current status and active roadmap
 
-Pineroot's core software, three-node live WAN topology (North American and European public bootstrap hosts plus an outbound-only private mirror), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
+Pineroot's core software, multi-region operator mesh (distributed public bootstrap hosts paired with outbound-only private mirrors), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
 The next milestone confirms zero-assistance onboarding with three consenting volunteers before opening broader stewardship.
 
 | Milestone | Status | Details |
@@ -34,17 +34,17 @@ The next milestone confirms zero-assistance onboarding with three consenting vol
 | Tier 0 core (`@commonwealth/charter`, `@commonwealth/mesh`, `@commonwealth/sdk`, `cw`) | Complete | Passes `27/27` local tests covering keys, invites, `1-of-1` and `2-of-3` stewards, `--fork-from`, relays, backups and UDP daemon |
 | Tier 1 member services (`ChannelsService`, `MailService`, `GitExchangeService`) | Complete | Passes `4/4` multi-node tests for encrypted rooms, `[INTERNAL-E2EE]` mail and `git bundle` sharing |
 | Tier 2 optional bridges (`Urbit`, `Nostr`) | Complete | Passes `4/4` tests (`35/35` total across `commonwealth/`) for `%commonwealth` ship links and public posts |
-| Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, outbound home-ISP profile and plain `systemd` installer |
+| Operator packaging (`flake.nix`, `deploy/`) | Complete | Reproducible NixOS flake targets, outbound-only mirror profile and plain `systemd` installer |
 | Six-shard portable CI ([scripts/run-shard.sh](../scripts/run-shard.sh)) | Complete | Runs `repo-integrity`, `infra-and-operator`, `charter-and-cli`, `mesh-and-drills`, `sdk` and `services-and-bridges` |
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Live zero-JavaScript `pineroot.net` static site behind Cloudflare DNSSEC/TLS and Resend DKIM and SPF DNS records |
 | Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` paper-and-pine browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
-| Live WAN and home-ISP drill | Complete | Three-node WAN live (North American and European NixOS bootstrap hosts plus an outbound-only private mirror) with verified cross-region failover, P2P `git bundle` sync and daily `Persistent=true` `.cwbackup` pulls |
-| Live `you@pineroot.net` mail bridge | Complete | Resend receiving MX (`receive.forge.rmta.net`), `inbound.pineroot.net` ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) and outbound Resend delivery in `cw app` |
+| Multi-region operator mesh | Complete | Distributed NixOS bootstrap hosts and outbound-only private mirrors with verified live failover, P2P `git bundle` sync and automated `Persistent=true` `.cwbackup` replication |
+| Live `you@pineroot.net` mail bridge | Complete | Inbound Resend MX, ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) sealing to member `X25519` keys in RAM and outbound Resend delivery in `cw app` |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 
 ### Recommended next steps
 
-1. **Three-person onboarding usability check ([Issue #2](https://github.com/The-Pineroot-Network/digital-commonwealth/issues/2)):**
+1. **Newcomer onboarding usability check:**
    Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12`.
 
 2. **Co-steward `2-of-3` threshold upgrade and independent operator growth:**

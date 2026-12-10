@@ -117,14 +117,14 @@
           ];
         };
 
-        commonwealth-operator-starlink = nixpkgs.lib.nixosSystem {
+        commonwealth-operator-outbound = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           modules = [
             disko.nixosModules.disko
             (import ./nix/disko.nix { diskDevice = "/dev/nvme0n1"; })
             self.nixosModules.commonwealth-operator
             {
-              networking.hostName = "commonwealth-operator-starlink";
+              networking.hostName = "commonwealth-operator-outbound";
               boot.loader.grub = {
                 enable = true;
                 efiSupport = true;
@@ -136,7 +136,7 @@
               };
               services.commonwealth-operator = {
                 enable = true;
-                operatorId = "operator-c-home";
+                operatorId = "operator-mirror";
                 outboundOnly = true;
                 openFirewall = false;
                 peerBootstraps = [

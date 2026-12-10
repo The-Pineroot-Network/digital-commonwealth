@@ -22,13 +22,13 @@ Internal Pineroot correspondence stays peer-to-peer without DNS, while the optio
   Internal member correspondence never touches SMTP or DNS.
 
 - **Outside internet inbound (Resend MX + Svix webhook to `X25519` in RAM):**
-  When an outsider emails `you@pineroot.net`, Resend's receiving MX (`receive.forge.rmta.net`) fires a Svix-signed `email.received` webhook to `https://inbound.pineroot.net/webhooks/resend` on the NixOS operator (`commonwealth-mail-bridge`).
+  When an outsider emails `you@pineroot.net`, the inbound MX relay fires a Svix-signed `email.received` webhook over TLS to `commonwealth-mail-bridge` on an operator host.
   The bridge fetches the message over TLS into memory, resolves `<handle>@pineroot.net` against `CharterLedger`, seals the message to the member's `X25519` public key with `ChaCha20-Poly1305` in RAM, appends only ciphertext labeled `[EXTERNAL-UNENCRYPTED-GATEWAY]` to `Hypercore` and `BlindMirrorStore` and writes zero plaintext to disk.
 
 - **Outside internet outbound (HTTPS API or `465`/`587` TLS via Resend):**
   Operators pair **Cloudflare DNS** on `pineroot.net` with **Resend** using verified `resend._domainkey` DKIM and `send` / `rsend` return-path SPF records ([terraform/dns.tf](../terraform/dns.tf)).
   Cloudflare DNS publishes those records alongside strict DMARC (`p=reject; adkim=s; aspf=r`) and wildcard DKIM revocation for unconfigured selectors.
-  Resend delivers member mail to external SMTP inboxes without relying on residential or commodity VPS port-25 reputation.
+  Resend delivers member mail to external SMTP inboxes without relying on direct operator port-25 reputation.
 
 - **Billing-privacy fallback:**
   If registrar privacy outweighs external SMTP convenience, operators can transfer the domain to a privacy-focused registrar.

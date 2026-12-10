@@ -120,6 +120,24 @@ FORBIDDEN_PUBLIC_DOC_PATTERNS = (
         "personal founder Gist URL (move to ops-notes)",
         re.compile(r"gist\.github\.com/a-schaefers\b", re.IGNORECASE),
     ),
+    (
+        "live fleet node count disclosure (move to ops-notes)",
+        re.compile(
+            r"\b(?:three-node|3-node|two-node|2-node|2-to-3|three-host|three-operator|two machines|three machines)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "live fleet geographic region disclosure (move to ops-notes)",
+        re.compile(r"\b(?:North America(?:n)?|Europe(?:an)?)\b", re.IGNORECASE),
+    ),
+    (
+        "residential or satellite host disclosure (move to ops-notes)",
+        re.compile(
+            r"\b(?:home server|home servers|home-ISP|home NixOS|home-workstation|Starlink|commonwealth-operator-starlink)\b",
+            re.IGNORECASE,
+        ),
+    ),
 )
 
 EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]")

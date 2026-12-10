@@ -146,13 +146,13 @@ in
     enableZramSwap = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Enable compressed in-RAM zramSwap so 2-4 GB operator hosts have memory headroom during Nix builds and scrypt backups without SSD wear.";
+      description = "Enable compressed in-RAM zramSwap so operator hosts have memory headroom during Nix builds and scrypt backups without SSD wear.";
     };
 
     outboundOnly = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Run as an outbound-only CGNAT peer (for example behind residential or satellite internet) without binding a public HyperDHT bootstrap port.";
+      description = "Run as an outbound-only peer behind NAT, CGNAT or inbound firewalls without binding a public HyperDHT bootstrap port.";
     };
 
     backupPull = {
