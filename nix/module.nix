@@ -140,7 +140,13 @@ in
     tuneKernelUdpBuffers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Raise Linux UDP socket buffer ceilings, default buffers and input packet backlog for HyperDHT and libudx.";
+      description = "Raise Linux UDP socket buffers, input backlog and TCP BBR + fq pacing for operator networking.";
+    };
+
+    enableZramSwap = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Enable compressed in-RAM zramSwap so 2-4 GB operator hosts have memory headroom during Nix builds and scrypt backups without SSD wear.";
     };
 
     outboundOnly = lib.mkOption {
@@ -231,6 +237,10 @@ in
       cfg.swarmPort
     ];
 
+    zramSwap.enable = lib.mkIf cfg.enableZramSwap (lib.mkDefault true);
+
+    boot.kernelModules = lib.mkIf cfg.tuneKernelUdpBuffers [ "tcp_bbr" ];
+
     boot.kernel.sysctl = lib.mkMerge [
       {
         "net.ipv4.ip_nonlocal_bind" = lib.mkDefault 1;
@@ -241,6 +251,8 @@ in
         "net.core.rmem_default" = lib.mkDefault 1048576;
         "net.core.wmem_default" = lib.mkDefault 1048576;
         "net.core.netdev_max_backlog" = lib.mkDefault 5000;
+        "net.core.default_qdisc" = lib.mkDefault "fq";
+        "net.ipv4.tcp_congestion_control" = lib.mkDefault "bbr";
       })
     ];
 
