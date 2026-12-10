@@ -11,6 +11,8 @@ INSTALL_DIR="${CW_INSTALL_DIR:-/opt/digital-commonwealth}"
 ENV_FILE="${CW_ENV_FILE:-/etc/commonwealth/operator.env}"
 DATA_DIR="${CW_DATA_DIR:-/var/lib/commonwealth}"
 SERVICE_DEST="/etc/systemd/system/commonwealth-operator.service"
+SYSCTL_DEST="/etc/sysctl.d/90-commonwealth-udp.conf"
+SKIP_SYSCTL="${CW_SKIP_SYSCTL:-0}"
 OPERATOR_USER="${CW_SERVICE_USER:-commonwealth}"
 
 DRY_RUN=0
@@ -48,6 +50,7 @@ REQUIRED_FILES=(
   "${REPO_ROOT}/commonwealth/package.json"
   "${REPO_ROOT}/commonwealth/package-lock.json"
   "${REPO_ROOT}/deploy/systemd/commonwealth-operator.service"
+  "${REPO_ROOT}/deploy/sysctl/90-commonwealth-udp.conf"
 )
 
 for req in "${REQUIRED_FILES[@]}"; do
@@ -85,6 +88,11 @@ if [[ "${DRY_RUN}" -eq 1 ]]; then
   echo "[dry-run] Would ensure system user '${OPERATOR_USER}' and data directory '${DATA_DIR}' (0700)"
   echo "[dry-run] Would sync repository payload to '${INSTALL_DIR}' and install production dependencies with npm ci --ignore-scripts --omit=dev"
   echo "[dry-run] Would write '${ENV_FILE}' (0600) if absent with CW_BIND_HOST=${BIND_HOST}, CW_UDP_PORT=${UDP_PORT}, CW_SWARM_PORT=${SWARM_PORT}"
+  if [[ "${SKIP_SYSCTL}" == "1" ]]; then
+    echo "[dry-run] Skipping '${SYSCTL_DEST}' installation because CW_SKIP_SYSCTL=1"
+  else
+    echo "[dry-run] Would install '${SYSCTL_DEST}' (0644) and apply UDP buffer sysctls via sysctl -p"
+  fi
   echo "[dry-run] Would install '${SERVICE_DEST}' and run systemctl enable --now commonwealth-operator.service"
   exit 0
 fi
@@ -118,7 +126,7 @@ mkdir -p "${DATA_DIR}"
 chown "${OPERATOR_USER}:${OPERATOR_USER}" "${DATA_DIR}"
 chmod 0700 "${DATA_DIR}"
 
-mkdir -p "${INSTALL_DIR}/commonwealth" "${INSTALL_DIR}/deploy/systemd"
+mkdir -p "${INSTALL_DIR}/commonwealth" "${INSTALL_DIR}/deploy/systemd" "${INSTALL_DIR}/deploy/sysctl"
 if [[ "${REPO_ROOT}" != "${INSTALL_DIR}" ]]; then
   rm -rf "${INSTALL_DIR}/commonwealth/packages" "${INSTALL_DIR}/commonwealth/cli" \
     "${INSTALL_DIR}/commonwealth/client" "${INSTALL_DIR}/commonwealth/services" "${INSTALL_DIR}/commonwealth/bridges"
@@ -126,6 +134,7 @@ if [[ "${REPO_ROOT}" != "${INSTALL_DIR}" ]]; then
   cp -a "${REPO_ROOT}/commonwealth/packages" "${REPO_ROOT}/commonwealth/cli" \
     "${REPO_ROOT}/commonwealth/client" "${REPO_ROOT}/commonwealth/services" "${REPO_ROOT}/commonwealth/bridges" "${INSTALL_DIR}/commonwealth/"
   cp -a "${REPO_ROOT}/deploy/systemd/commonwealth-operator.service" "${INSTALL_DIR}/deploy/systemd/"
+  cp -a "${REPO_ROOT}/deploy/sysctl/90-commonwealth-udp.conf" "${INSTALL_DIR}/deploy/sysctl/"
 fi
 
 (cd "${INSTALL_DIR}/commonwealth" && npm ci --ignore-scripts --no-audit --no-fund --omit=dev)
@@ -152,6 +161,12 @@ EOF
     printf 'CW_MIRROR_FEEDS=%s\n' "${MIRROR_FEEDS}" >> "${ENV_FILE}"
   fi
   chmod 0600 "${ENV_FILE}"
+fi
+
+if [[ "${SKIP_SYSCTL}" != "1" ]]; then
+  mkdir -p "$(dirname "${SYSCTL_DEST}")"
+  install -m 0644 "${INSTALL_DIR}/deploy/sysctl/90-commonwealth-udp.conf" "${SYSCTL_DEST}"
+  sysctl -p "${SYSCTL_DEST}" >/dev/null 2>&1 || true
 fi
 
 install -m 0644 "${INSTALL_DIR}/deploy/systemd/commonwealth-operator.service" "${SERVICE_DEST}"

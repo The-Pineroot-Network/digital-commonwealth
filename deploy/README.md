@@ -3,13 +3,13 @@
 **The Pineroot Network** (`pineroot.net`) runs `commonwealth-operator` nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
 Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` and `49738/udp` so NAT hole-punching exchanges direct source ports.
 Launch practically on two machines (`~$5/month`: one public `$5` VPS plus one `$0` home server with `--outbound-only`).
-As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `Hetzner Europe` + home server) for live failover and lower cross-region latency.
+As Pineroot grows, add a second `$5` VPS in another region (`~$10/month`: `OVHcloud US` + `UpCloud Europe` + home server) for live failover and lower cross-region latency.
 
 ## Host networking requirements
 
 1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external provider control-panel firewall (UpCloud, OVH or Hetzner Firewall tab); leave inbound UDP ports closed on `--outbound-only` home servers.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
-3. Raise `net.core.rmem_max` and `net.core.wmem_max` to `7500000` bytes on Linux hosts that forward peer UDP traffic.
+3. Set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (`16 MiB`), `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (`1 MiB`) and `net.core.netdev_max_backlog` to `5000` on Linux `6.2+` hosts. Those `1 MiB` defaults give `libudx` symmetrical `2 MiB` receive and transmit socket buffers without `SndbufErrors` during large `git bundle` syncs. Leave `net.ipv4.ip_forward` at `0` because `commonwealth-operator` uses userspace UDP sockets rather than Layer-3 `tun` packet forwarding.
 
 ## Primary path: declarative NixOS
 
@@ -79,7 +79,7 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS workstation o
 
 Home internet and CGNAT connections (cable, fiber, cellular or satellite) need zero router port forwarding or static IP because `--outbound-only` (`outboundOnly = true`) dials outbound to the VPS like Tailscale.
 Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-starlink` from [flake.nix](../flake.nix) for outbound-only home servers) to leave inbound UDP ports closed and omit the home IP from `contact-bundle.json`.
-Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `Hetzner Europe`) as Pineroot grows:
+Start with one public VPS in `peerBootstraps` and `backupPull.targets` on day one, then append a second region (`OVHcloud US` plus `UpCloud Europe`) as Pineroot grows:
 
 ```nix
 {
@@ -123,13 +123,17 @@ Verify each pulled archive with `cw restore` into a scratch directory before rot
 
 ## Non-NixOS systemd fallback
 
-Operators and stewards running Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
+Operators and stewards running Arch Linux, Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
 
 ```bash
 sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 bash scripts/bootstrap-operator.sh
 ```
 
-The script creates system user `commonwealth`, installs locked production npm dependencies under `/opt/digital-commonwealth`, writes `/etc/commonwealth/operator.env` (`0600`) and enables [commonwealth-operator.service](systemd/commonwealth-operator.service).
+The script creates system user `commonwealth`, installs locked production npm dependencies under `/opt/digital-commonwealth` and writes `/etc/commonwealth/operator.env` (`0600`). It installs [90-commonwealth-udp.conf](sysctl/90-commonwealth-udp.conf) to `/etc/sysctl.d/90-commonwealth-udp.conf` and applies the UDP buffer sysctls before enabling [commonwealth-operator.service](systemd/commonwealth-operator.service).
+
+On bare-metal Arch Linux or Debian hosts that have an unplugged Ethernet port alongside active Wi-Fi or WAN, `systemd-networkd-wait-online` blocks boot for 120 seconds by default. Add `/etc/systemd/system/systemd-networkd-wait-online.service.d/any.conf` with `ExecStart=` followed by `ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any` so `After=network-online.target` starts `commonwealth-operator` in seconds.
+
+`systemd-journald` caps logs automatically at `10%` of disk space (`4 GB` max). Small `20-40 GB` hosts can set `SystemMaxUse=256M` in `/etc/systemd/journald.conf`, while NixOS hosts created with [kexec-install-operator.sh](../scripts/kexec-install-operator.sh) enable that `256M` cap and weekly `nix.gc` (`--delete-older-than 14d`).
 
 ## Inspecting the signed contact bundle
 

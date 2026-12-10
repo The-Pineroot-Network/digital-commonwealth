@@ -140,7 +140,7 @@ in
     tuneKernelUdpBuffers = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Raise net.core.rmem_max and net.core.wmem_max to 7500000 bytes for UDP hole-punching.";
+      description = "Raise Linux UDP socket buffer ceilings, default buffers and input packet backlog for HyperDHT and libudx.";
     };
 
     outboundOnly = lib.mkOption {
@@ -236,8 +236,11 @@ in
         "net.ipv4.ip_nonlocal_bind" = lib.mkDefault 1;
       }
       (lib.mkIf cfg.tuneKernelUdpBuffers {
-        "net.core.rmem_max" = lib.mkDefault 7500000;
-        "net.core.wmem_max" = lib.mkDefault 7500000;
+        "net.core.rmem_max" = lib.mkDefault 16777216;
+        "net.core.wmem_max" = lib.mkDefault 16777216;
+        "net.core.rmem_default" = lib.mkDefault 1048576;
+        "net.core.wmem_default" = lib.mkDefault 1048576;
+        "net.core.netdev_max_backlog" = lib.mkDefault 5000;
       })
     ];
 
