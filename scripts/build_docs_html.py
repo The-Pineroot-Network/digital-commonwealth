@@ -31,12 +31,6 @@ SITE_MENU: list[str] = [stem for stem, _ in SITE_PAGES if stem != "index"]
 STATIC_ASSET_EXTS = {".png", ".jpg", ".jpeg", ".svg", ".webp", ".gif", ".ico", ".css"}
 
 PAGE_ART: dict[str, str] = {
-    "foundation": "heroes/charter-writing-desk-wide.webp",
-    "architecture": "heroes/network-signal-lanterns-wide.webp",
-    "specifications": "heroes/fork-seedling-wide.webp",
-    "security-and-drills": "heroes/keys-kite-and-key-wide.webp",
-    "future-legacy-services": "heroes/mail-post-rider-wide.webp",
-    "README": "heroes/fellowship-campfire-wide.webp",
     "404": "decor/404-lost-in-the-pines.webp",
 }
 
@@ -88,16 +82,6 @@ PAGE_SOCIAL: dict[str, tuple[str, str]] = {
     ),
 }
 
-FOUNDATION_SPOTS: dict[str, str] = {
-    # Technical H2 categories
-    "who-we-are": "spots/pillar-charter.webp",
-    "five-sovereignty-pillars": "spots/pillar-keys.webp",
-    "three-operating-rules": "spots/rule-two-ways.webp",
-    # Overview (SIMPLE) H2 categories
-    "what-pineroot-stands-for": "spots/pillar-charter.webp",
-    "five-promises-to-every-member": "spots/pillar-keys.webp",
-    "simple-for-members-open-for-builders": "spots/rule-two-ways.webp",
-}
 
 NOT_FOUND_MD = (
     "# Page not found\n\n"
@@ -1203,15 +1187,6 @@ def _render_reading_mode_bar() -> str:
     )
 
 
-def _render_layer_handoff() -> str:
-    return (
-        '<div class="layer-handoff">\n'
-        "  <p>Looking for wire formats, architecture diagrams or command-line instructions on this page?</p>\n"
-        '  <label for="mode-technical" class="button" data-set-mode="technical" data-scroll-top="1">Read technical details</label>\n'
-        "</div>"
-    )
-
-
 def _render_preamble(current_stem: str | None, active_pages: list[tuple[str, str]]) -> str:
     nav_items = []
     for stem, label in active_pages:
@@ -1567,16 +1542,6 @@ def _render_themed_document(
                 skip_first_h1=(h1_raw is not None),
             )
 
-        if stem == "foundation":
-            for heading_id, spot_path in FOUNDATION_SPOTS.items():
-                spot_html = _picture_html(manifest, spot_path, css_class="spot")
-                if spot_html:
-                    tech_body_html = re.sub(
-                        rf'(<h[23] id="{re.escape(heading_id)}"[^>]*>.*?</h[23]>)',
-                        lambda m: m[1] + "\n" + spot_html,
-                        tech_body_html,
-                        count=1,
-                    )
 
     wordmark_html = _picture_html(manifest, WORDMARK_ART, css_class="toc-wordmark-art")
 
@@ -1616,18 +1581,6 @@ def _render_themed_document(
                 tracker=simple_tracker,
                 skip_first_h1=(simple_h1_raw is not None),
             )
-        handoff_html = _render_layer_handoff()
-        if stem == "foundation":
-            for heading_id, spot_path in FOUNDATION_SPOTS.items():
-                spot_html = _picture_html(manifest, spot_path, css_class="spot")
-                if spot_html:
-                    simple_body_html = re.sub(
-                        rf'(<h[23] id="{re.escape(heading_id)}"[^>]*>.*?</h[23]>)',
-                        lambda m: m[1] + "\n" + spot_html,
-                        simple_body_html,
-                        count=1,
-                    )
-        simple_body_html = f"{simple_body_html}\n{handoff_html}"
 
         body_html = (
             f'<div class="doc-layer layer-simple">\n{simple_body_html}\n</div>\n'

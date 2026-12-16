@@ -2076,7 +2076,7 @@
       "dark_variant": "unused/icons/dark/storage.webp"
     },
     {
-      "path": "spots/dark/pillar-charter.webp",
+      "path": "unused/spots/dark/pillar-charter.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2096,7 +2096,7 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/pillar-charter.webp"
+      "light_variant": "unused/spots/pillar-charter.webp"
     },
     {
       "path": "unused/spots/dark/pillar-independence.webp",
@@ -2145,7 +2145,7 @@
       "light_variant": "unused/spots/pillar-infrastructure.webp"
     },
     {
-      "path": "spots/dark/pillar-keys.webp",
+      "path": "unused/spots/dark/pillar-keys.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2165,7 +2165,7 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/pillar-keys.webp"
+      "light_variant": "unused/spots/pillar-keys.webp"
     },
     {
       "path": "unused/spots/dark/pillar-network.webp",
@@ -2237,7 +2237,7 @@
       "light_variant": "unused/spots/rule-member-built.webp"
     },
     {
-      "path": "spots/dark/rule-two-ways.webp",
+      "path": "unused/spots/dark/rule-two-ways.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2257,10 +2257,10 @@
         }
       },
       "mode": "dark",
-      "light_variant": "spots/rule-two-ways.webp"
+      "light_variant": "unused/spots/rule-two-ways.webp"
     },
     {
-      "path": "spots/pillar-charter.webp",
+      "path": "unused/spots/pillar-charter.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2274,7 +2274,7 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a rolled parchment charter tied with a deep green ribbon, a forked pine twig tucked under the ribbon, and a small amber wax seal hanging from a cord."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/pillar-charter.webp"
+      "dark_variant": "unused/spots/dark/pillar-charter.webp"
     },
     {
       "path": "unused/spots/pillar-independence.webp",
@@ -2311,7 +2311,7 @@
       "dark_variant": "unused/spots/dark/pillar-infrastructure.webp"
     },
     {
-      "path": "spots/pillar-keys.webp",
+      "path": "unused/spots/pillar-keys.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2325,7 +2325,7 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: an iron skeleton key with a pine tree shaped bow lying on a closed silver laptop, and beside it a second key broken into three puzzle pieces, two of the pieces fitted together and the third waiting."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/pillar-keys.webp"
+      "dark_variant": "unused/spots/dark/pillar-keys.webp"
     },
     {
       "path": "unused/spots/pillar-network.webp",
@@ -2379,7 +2379,7 @@
       "dark_variant": "unused/spots/dark/rule-member-built.webp"
     },
     {
-      "path": "spots/rule-two-ways.webp",
+      "path": "unused/spots/rule-two-ways.webp",
       "width": 640,
       "height": 640,
       "kind": "spot",
@@ -2393,7 +2393,7 @@
         "prompt": "A small spot illustration, a single subject on plain cream paper with lots of empty margin and a faint soft shadow beneath: a fork in a forest footpath among small pines with a wooden signpost whose two arms read exactly \"Members\" and \"Builders\"."
       },
       "mode": "light",
-      "dark_variant": "spots/dark/rule-two-ways.webp"
+      "dark_variant": "unused/spots/dark/rule-two-ways.webp"
     },
     {
       "path": "unused/wikipedia/appeal-to-heaven-flag-engraving.webp",
