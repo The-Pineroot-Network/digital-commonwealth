@@ -6,7 +6,7 @@ Operators combine static-IP public bootstrap hosts across independent networks a
 
 ## Host networking requirements
 
-1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external cloud provider network firewall; leave inbound UDP ports closed on `--outbound-only` private mirrors.
+1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external cloud provider network firewall. Leave inbound UDP ports closed on `--outbound-only` private mirrors.
 2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
 3. Set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (`16 MiB`), `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (`1 MiB`) and `net.core.netdev_max_backlog` to `5000` on Linux `6.2+` hosts. Those `1 MiB` defaults give `libudx` symmetrical `2 MiB` receive and transmit socket buffers without `SndbufErrors` during large `git bundle` syncs. Set `net.core.default_qdisc = fq` and `net.ipv4.tcp_congestion_control = bbr` (with `tcp_bbr` loaded via `modules-load.d` or `boot.kernelModules`) to raise high-RTT wide-area TCP throughput for `.cwbackup` SSH pulls and HTTPS mail webhooks. Leave `net.ipv4.ip_forward` at `0` because `commonwealth-operator` uses userspace UDP sockets rather than Layer-3 `tun` packet forwarding.
 

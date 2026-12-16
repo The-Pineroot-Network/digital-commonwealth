@@ -13,7 +13,7 @@ Members never have to manage encryption keys by hand or edit technical configura
 ## What these rules guarantee for you
 
 - **Safe device changes and friend recovery:** You can retire a lost phone or old laptop without losing your main identity or message history. If you lose access completely, any two of three trusted friends you chose ahead of time can help restore your account.
-- **Separate masks across community apps:** Each app you install inside Pineroot uses a distinct public persona. Separate community apps cannot quietly match your identity or track your activity from one room to another.
+- **Separate masks across community apps:** Each app you install inside Pineroot uses a distinct public persona. Separate community apps cannot match your identity or track your activity from one room to another.
 - **Ask-first app permissions:** Community apps start with zero access to your mail, files or contacts until you approve a specific request. You can revoke any app permission at any time without breaking the rest of your account.
 - **Private rooms by default:** Every room on the network starts private, encrypted end to end and hidden from search engines and artificial intelligence scrapers. Turning a discussion space into a public knowledge archive requires an explicit choice when the room is created.
 
@@ -95,7 +95,7 @@ Builders can write apps in JavaScript, Rust, C, Go, Zig, Python or Hoon over loc
 | `ERR_INVALID_PROOF` | `401` | Signature, threshold quorum or bundle SHA-256 verification failed |
 | `ERR_REPLAY_DETECTED` | `401` | Request nonce was already consumed or timestamp fell outside `300s` |
 | `ERR_SCOPE_DENIED` | `403` | Credential lacks the requested `<capability>:<action>` scope |
-| `ERR_MEMBERSHIP_REVOKED` | `403` | Steward due process revoked membership; standalone identity signatures remain valid |
+| `ERR_MEMBERSHIP_REVOKED` | `403` | Steward due process revoked membership. Standalone identity signatures remain valid |
 | `ERR_DOWNGRADE_BLOCKED` | `426` | Operation attempted plaintext fallback where AEAD encryption is required |
 
 ## Service safety rules

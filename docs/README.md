@@ -44,7 +44,7 @@ END: SIMPLE -->
 
 ## Current status and active roadmap
 
-Pineroot's core software, multi-region operator mesh (distributed public bootstrap hosts paired with outbound-only private mirrors), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live and verified.
+Pineroot's core software, multi-region operator mesh (distributed public bootstrap hosts paired with outbound-only private mirrors), daily member client and zero-plaintext `you@pineroot.net` mail bridge are live.
 The next milestone confirms zero-assistance onboarding with three consenting volunteers before opening broader stewardship.
 
 | Milestone | Status | Details |

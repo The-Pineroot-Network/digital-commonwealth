@@ -110,7 +110,126 @@ BANNED_SLOP_TERMS = (
     "additionally",
     "in summary",
     "in conclusion",
+    # Machine fingerprints and empty intensifiers (CLAUDE.md "Machine fingerprints" 1 and 2)
+    "intricate",
+    "vibrant",
+    "multifaceted",
+    "nuanced",
+    "embark",
+    "embarks",
+    "garner",
+    "garners",
+    "boasts",
+    "interplay",
+    "indelible",
+    "quietly",
+    "load-bearing",
+    "deeply rooted",
+    "realm of",
+    "resonates with",
+    "navigate the",
+    "valuable insights",
+    "underscore",
+    "showcase",
+    "utilizes",
+    "utilized",
+    "facilitates",
+    "fosters",
+    "empowers",
+    "truly",
+    "genuinely",
+    "profoundly",
+    "remarkably",
+    "incredibly",
+    # Rating words (ceremonial kind 1)
+    "famous",
+    "notable",
+    "interesting",
+    "important",
+    "significant",
+    "significantly",
+    "powerful",
+    "impressive",
+    "effortless",
+    "effortlessly",
+    "frictionless",
+    # "Serves as" for "is" (fingerprint 3)
+    "serves as",
+    "stands as",
+    "acts as",
+    "functions as",
+    # Pointing, stage directions and formula openers (ceremonial kinds 5 and 9, fingerprint 11)
+    "note that",
+    "it is worth noting",
+    "it's worth noting",
+    "it is important to note",
+    "keep in mind",
+    "let's",
+    "let us",
+    "as we will see",
+    "as described below",
+    "at its core",
+    "in today's",
+    "at the end of the day",
+    "remains relevant",
+    # Stiff synonyms (fingerprint 12)
+    "in order to",
+    "prior to",
+    "commence",
+    "commenced",
+    "authored",
+    # Table stakes and status narration (fingerprints 14 and 15)
+    "fully tested",
+    "thoroughly",
+    "well-tested",
+    "well-documented",
+    "carefully designed",
+    "secure by design",
+    "privacy-first",
+    "production-ready",
+    "state-of-the-art",
+    "best-in-class",
+    "world-class",
+    "enterprise-grade",
+    "live and verified",
+    "settled and implemented",
 )
+
+CLAUDE_RULES_HEADING = "## Writing rules against slop and AI-isms"
+
+# Mechanical patterns from CLAUDE.md "Writing rules against slop and AI-isms". Applied to prose with
+# inline code removed. Add a pattern here in the same change the owner bans one.
+SLOP_PATTERNS = (
+    ("semicolon (split the sentence)", re.compile(r";")),
+    ("en dash ('–') is forbidden (write ranges as '60 to 130')", re.compile("–")),
+    ("curly quote (use straight quotes)", re.compile("[“”‘’]")),
+    (
+        "trailing '-ing' clause asserting significance (cut it or give the fact)",
+        re.compile(
+            r",\s+(?:ensuring|enabling|highlighting|underscoring|reflecting|emphasizing|showcasing|symbolizing"
+            r"|culminating|cementing|solidifying|signaling|signalling|contributing to|paving the way|fostering"
+            r"|empowering)\b",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "reflex-contrast opener (state what the system does first)",
+        re.compile(
+            r"(?:^|[.?:]\s+|^\s*(?:[-*]|\d+\.)\s+(?:\*\*[^*]+\*\*\s*)?)"
+            r"(?:Rather than|Instead of|Not only|Not just|Not merely|It is not merely|It's not just)\b"
+        ),
+    ),
+    ("'not only X but Y' contrast", re.compile(r"\b[Nn]ot (?:only|just|merely)\b[^.]{0,90}?\bbut\b")),
+    (
+        "doc-talk (open with the fact, not the page)",
+        re.compile(
+            r"\b(?:this|the following|the next) (?:page|document|section|file|guide)"
+            r" (?:describes|explains|covers|outlines|details|walks|shows|introduces|is about)\b",
+            re.IGNORECASE,
+        ),
+    ),
+)
+HTML_ENTITY_RE = re.compile(r"&(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z]+);")
 
 SLOP_REGEX = re.compile(
     r"\b(?:" + "|".join(re.escape(term) for term in BANNED_SLOP_TERMS) + r")\b",
@@ -216,7 +335,7 @@ def _iter_unfenced_lines(markdown_text, skip_claude_rules=False):
             continue
 
         if skip_claude_rules:
-            if line.strip() == "## Anti-slop writing and UI craft rules":
+            if line.strip() == CLAUDE_RULES_HEADING:
                 skip_section = True
                 continue
             if skip_section and line.startswith("## "):
@@ -314,6 +433,10 @@ def _check_markdown_hygiene(root, errors):
                 errors.append(f"{rel}:{lineno}: banned slop term {match.group(0)!r}")
             if "—" in line:
                 errors.append(f"{rel}:{lineno}: em-dash ('—') is forbidden")
+            entity_free = HTML_ENTITY_RE.sub(" ", line)
+            for label, pattern in SLOP_PATTERNS:
+                for match in pattern.finditer(entity_free):
+                    errors.append(f"{rel}:{lineno}: {label}: {match.group(0).strip()!r}")
             if EMOJI_RE.search(line):
                 errors.append(f"{rel}:{lineno}: emoji is forbidden")
             if EXCLAMATION_RE.search(line):

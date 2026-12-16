@@ -63,8 +63,8 @@ def build_valid_repo(root: Path):
         if rel == "CLAUDE.md":
             target.write_text(
                 "# CLAUDE\n\n"
-                "## Anti-slop writing and UI craft rules\n\n"
-                "Banned words like seamless and robust and — and ! are listed here.\n\n"
+                "## Writing rules against slop and AI-isms\n\n"
+                "Banned words like seamless and robust and — and ! and ; and – and serves as are listed here.\n\n"
                 "## Normal section\n\nPlain text.\n",
                 encoding="utf-8",
             )
@@ -228,6 +228,29 @@ class CheckRepoDocsTests(unittest.TestCase):
             self.assertIn("exclamation mark", joined)
             self.assertIn("active HTML tag", joined)
             self.assertIn("external <img> tag", joined)
+
+            # CLAUDE.md writing rules: punctuation, fingerprints, tail clauses, reflex contrasts and doc-talk
+            (root / "docs" / "architecture.md").write_text(
+                "# Architecture\n\n"
+                "The relay serves as a mailbox; it is live and verified.\n"
+                "Hosts run 60\u201380 peers, ensuring uptime.\n"
+                "- **Rule:** Rather than renting servers, members hold keys.\n"
+                "This page explains the \u201cmesh\u201d &amp; its relays.\n"
+                "Inline `a;b \u2013 serves as` code is ignored.\n\n"
+                "**Closing tagline.**\n",
+                encoding="utf-8",
+            )
+            rule_errors = "\n".join(check_repo_docs(root))
+            self.assertIn("banned slop term 'serves as'", rule_errors)
+            self.assertIn("banned slop term 'live and verified'", rule_errors)
+            self.assertIn("semicolon", rule_errors)
+            self.assertIn("en dash", rule_errors)
+            self.assertIn("trailing '-ing' clause", rule_errors)
+            self.assertIn("reflex-contrast opener", rule_errors)
+            self.assertIn("doc-talk", rule_errors)
+            self.assertIn("curly quote", rule_errors)
+            self.assertEqual(rule_errors.count("semicolon"), 1)
+            self.assertNotIn(":7:", rule_errors)
 
             # Personal pricing, VPS vendor names, founder Gists and opsec fleet leaks belong in ops-notes
             (root / "docs" / "architecture.md").write_text(
