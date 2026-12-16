@@ -1,10 +1,10 @@
 # Image credits
 
-This folder holds the Pineroot asset pack and the historical images it was drawn from. `manifest.json` describes every file: what it shows, alt text, size, where it fits on the site and how it was made. Files the site does not show live under `unused/`, in the same folder layout (`unused/heroes/`, `unused/icons/` and so on).
+This folder holds the Pineroot asset pack and the historical images it was drawn from. `manifest.json` records each file's subject, alt text, size, place on the site and origin. Files the site does not show live under `unused/`, in the same folder layout (`unused/heroes/`, `unused/icons/` and so on).
 
 ## Generated images
 
-The heroes, brand pieces, spots, icons and decorations were generated on VidLab with Nano Banana Pro and Flux 2 Pro in December 2026, then cut, sized and converted with ImageMagick, potrace and rsvg-convert. `manifest.json` lists the prompt and VidLab generation id for each one. The paper tile is procedural and the social card text is set in P052.
+VidLab generated the heroes, brand pieces, spots, icons and decorations with Nano Banana Pro and Flux 2 Pro in December 2026. ImageMagick, potrace and rsvg-convert cut, sized and converted them. `manifest.json` lists the prompt and VidLab generation id for each one. The paper tile is procedural and the social card text is set in P052.
 
 ## Historical seed images (`unused/wikipedia/`)
 
@@ -29,6 +29,6 @@ All come from Wikimedia Commons and were converted to WebP (at most 2000 px on t
 | `vermont-flag.webp` | [Flag_of_Vermont.svg](https://commons.wikimedia.org/wiki/File:Flag_of_Vermont.svg) | Simtropolitan after Denelson83 | Public domain |
 | `washington-cruisers-flag-stamp-1968.webp` | [Washington's Cruisers Flag stamp, 1968](https://commons.wikimedia.org/wiki/File:Washington%27s_Cruisers_Flag_-_Historic_Flag_Series_-_6c_1968_issue_U.S._stamp.jpg) | Bureau of Engraving and Printing | Public domain |
 
-The generated images, like the rest of this repository, are under the MIT license in [LICENSE](../LICENSE). The public-domain seed images carry no restrictions. The two CC BY-SA 4.0 flags keep their own license: you may share and change them as long as you credit the author and share changes under the same license.
+The generated images, like the rest of this repository, are under the MIT license in [LICENSE](../LICENSE). The public-domain seed images carry no restrictions. The two CC BY-SA 4.0 flags keep their own license. You may share and change them if you credit the author and share changes under the same license.
 
 **Deep roots. Your keys.**

@@ -19,7 +19,7 @@ Every Markdown file in this repository follows the same plain-English, anti-slop
 | File | Layering | Role and scope rule |
 |---|---|---|
 | `docs/index.md` | Dual (`Overview` + `Technical`) | Front page (`README.md` symlinks here): newcomer overview, summary, 5 pillars, module table and quickstart. It ends at `Quickstart` and the tagline |
-| `docs/README.md` | Dual (`Overview` + `Technical`) | Documentation map, six-shard CI milestone table and recommended execution queue |
+| `docs/README.md` | Dual (`Overview` + `Technical`) | Documentation map and six-shard CI milestone table, with queued work as rows in that table |
 | `docs/foundation.md` | Dual (`Overview` + `Technical`) | Pineroot principles and governance (`Planted 2026`), classical liberal digital commonwealth, five pillars and three operating rules |
 | `docs/architecture.md` | Dual (`Overview` + `Technical`) | Four-layer stack, distributed operator topology, services, bridges and NixOS packaging |
 | `docs/specifications.md` | Dual (`Overview` + `Technical`) | Key lifecycle, `1-of-1` to `2-of-3` steward ledger, `--fork-from`, `contact-bundle.json`, `.cwbackup` and 8 capabilities |

@@ -1,26 +1,26 @@
 # Commonwealth JavaScript workspace
 
-This workspace implements the open digital-commonwealth engine (`@commonwealth/*` and `cw`) powering **The Pineroot Network** (`pineroot.net`) on Holepunch (`Pear 3.8.0`, `Hypercore 11.41.2`, `HyperDHT 6.37.0` and `Hyperswarm 4.17.2`). Read the [Pineroot overview](../README.md), [system architecture](../docs/architecture.md), [protocol specifications](../docs/specifications.md) and [JSON capability contract](../specs/capabilities-v0.json) for design details.
+This workspace holds the `@commonwealth/*` packages and the `cw` CLI that run The Pineroot Network on Holepunch. The design is in [architecture](../docs/architecture.md) and [specifications](../docs/specifications.md).
 
 ## Workspace layout
 
 | Path | Package | What it does |
 |---|---|---|
-| [packages/charter/](packages/charter/index.js) | `@commonwealth/charter` | Ed25519 and X25519 member keys, device subkeys, 2-of-3 Shamir friend recovery, single-use invites, 1-of-1 founder-steward ledgers (upgradable to 2-of-3 co-stewards) and `--fork-from` community fork support |
-| [packages/mesh/](packages/mesh/index.js) | `@commonwealth/mesh` | Numeric `HyperDHT` bootstraps, `Hyperswarm` replication, blind offline mailboxes, signed contact bundles, `.cwbackup` archives and four survival drills |
-| [packages/sdk/](packages/sdk/index.js) | `@commonwealth/sdk` | Eight sandboxed app capabilities (`identity`, `authorization`, `storage`, `communications`, `publishing`, `federation`, `event` and `applicationDiscovery`) and `pear://` verification |
-| [cli/cw.js](cli/cw.js), [cli/operator_daemon.js](cli/operator_daemon.js) and [cli/mail_bridge_daemon.js](cli/mail_bridge_daemon.js) | `cw` CLI and daemons | Member onboarding, rooms, mail, Git bundles, steward voting, backup, recovery, Test 12 recording, survival drills, the raw-UDP operator node daemon and the zero-plaintext inbound SMTP webhook daemon |
-| [client/](client/index.js) | Member client | Persistent `MemberClientSession` over `@commonwealth/sdk` and loopback-only `127.0.0.1` paper-and-pine browser UI (`cw app`) |
+| [packages/charter/](packages/charter/index.js) | `@commonwealth/charter` | Ed25519 and X25519 member keys, device subkeys, 2-of-3 Shamir friend recovery, single-use invites, the 1-of-1 or 2-of-3 steward ledger and `--fork-from` |
+| [packages/mesh/](packages/mesh/index.js) | `@commonwealth/mesh` | Numeric HyperDHT bootstraps, Hyperswarm replication, blind offline mailboxes, signed contact bundles, `.cwbackup` archives and four survival drills |
+| [packages/sdk/](packages/sdk/index.js) | `@commonwealth/sdk` | The eight sandboxed app capabilities of [capabilities-v0.json](../specs/capabilities-v0.json) (`identity`, `authorization`, `storage`, `communications`, `publishing`, `federation`, `event` and `applicationDiscovery`) and `pear://` verification |
+| [cli/cw.js](cli/cw.js), [cli/operator_daemon.js](cli/operator_daemon.js) and [cli/mail_bridge_daemon.js](cli/mail_bridge_daemon.js) | `cw` CLI and daemons | Member, steward and operator commands (`cw`), the raw-UDP operator node daemon and the inbound SMTP webhook daemon |
+| [client/](client/index.js) | Member client | Persistent `MemberClientSession` over `@commonwealth/sdk` and a browser UI on `127.0.0.1` (`cw app`) |
 | [services/](services/index.js) | Member services | End-to-end encrypted channels, opt-in public archives, blind-mirrored private mail and P2P `git bundle` repository sharing |
 | [bridges/](bridges/index.js) | Optional bridges | Two-way Urbit ship attestations ([commonwealth-bridge.hoon](bridges/urbit/desk/app/commonwealth-bridge.hoon)), Nostr BIP-340 public event export and the Resend `pineroot.net` zero-plaintext mail bridge ([resend_mail_bridge.js](bridges/resend/resend_mail_bridge.js)) |
 
 ## Locked dependencies and licenses
 
-The manifest pins `hypercore@11.41.2`, `hyperdht@6.37.0` and `hyperswarm@4.17.2` with zero extra runtime bindings. All `81` locked npm packages carry permissive `Apache-2.0`, `MIT` or `ISC` licenses.
+The manifest pins `hypercore@11.41.2`, `hyperdht@6.37.0` and `hyperswarm@4.17.2`. All 81 locked npm packages carry permissive Apache-2.0, MIT or ISC licenses.
 
 ## Test and drill commands
 
-GitHub Actions runs the full six-shard verification suite via [run-shard.sh](../scripts/run-shard.sh). When modifying a single layer locally, run its targeted suite or the survival drills from `commonwealth/`:
+GitHub Actions runs the test suite in six shards through [run-shard.sh](../scripts/run-shard.sh). To check one layer locally, run its targeted suite or the survival drills from `commonwealth/`:
 
 ```bash
 cd commonwealth
@@ -44,7 +44,7 @@ npm run drills
 
 ## CLI usage
 
-Use `node cli/cw.js` for member, steward and operator commands, `node cli/operator_daemon.js` for the raw-UDP node daemon and `node cli/mail_bridge_daemon.js` for the zero-plaintext inbound SMTP webhook daemon:
+Run `cw.js`, `operator_daemon.js` and `mail_bridge_daemon.js` with `node` from `commonwealth/`:
 
 ```bash
 cd commonwealth
@@ -89,4 +89,4 @@ node cli/cw.js git clone --dir ./alice --passphrase "passphrase" --feed <64-hex-
 node cli/cw.js app --dir ./alice --passphrase "passphrase" --host 127.0.0.1 --port 49740
 ```
 
-**Verify every key, message and survival drill in plain JavaScript before inviting a member.**
+**Root access to your own identity.**
