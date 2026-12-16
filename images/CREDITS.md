@@ -18,9 +18,9 @@ All come from Wikimedia Commons and were converted to WebP (at most 2000 px on t
 | `declaration-of-independence.webp` | [United_States_Declaration_of_Independence.jpg](https://commons.wikimedia.org/wiki/File:United_States_Declaration_of_Independence.jpg) | Second Continental Congress, William Stone | Public domain |
 | `locke-civil-government-boston-1773.webp` | [LockeTreatiseAmerica.png](https://commons.wikimedia.org/wiki/File:LockeTreatiseAmerica.png) | Edes and Gill, Boston 1773 | Public domain |
 | `maine-ensign.webp` | [Ensign_of_Maine.svg](https://commons.wikimedia.org/wiki/File:Ensign_of_Maine.svg) | Himasaram | Public domain |
-| `maine-flag-1901-1909.webp` | [Flag_of_Maine_(1901–1909).svg](https://commons.wikimedia.org/wiki/File:Flag_of_Maine_(1901%E2%80%931909).svg) | DevinCook | Public domain |
+| `maine-flag-1901-1909.webp` | [`Flag_of_Maine_(1901–1909).svg`](https://commons.wikimedia.org/wiki/File:Flag_of_Maine_(1901%E2%80%931909).svg) | DevinCook | Public domain |
 | `maine-state-flag.webp` | [Flag_of_the_State_of_Maine.svg](https://commons.wikimedia.org/wiki/File:Flag_of_the_State_of_Maine.svg) | Enzwell | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| `massachusetts-flag-1908-1971.webp` | [Flag_of_Massachusetts_(1908–1971).svg](https://commons.wikimedia.org/wiki/File:Flag_of_Massachusetts_(1908%E2%80%931971).svg) | RoyFocker 12 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `massachusetts-flag-1908-1971.webp` | [`Flag_of_Massachusetts_(1908–1971).svg`](https://commons.wikimedia.org/wiki/File:Flag_of_Massachusetts_(1908%E2%80%931971).svg) | RoyFocker 12 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `massachusetts-naval-ensign.webp` | [Naval_Ensign_of_Massachusetts.svg](https://commons.wikimedia.org/wiki/File:Naval_Ensign_of_Massachusetts.svg) | Himasaram | Public domain |
 | `pine-tree-flag-illustration-1898.webp` | [Pine Tree Flag illustration, 1898](https://commons.wikimedia.org/wiki/File:Pine_Tree_Flag_illustration_(MADELIA,_MINN_1898_CHASE_%26_SANBORN,_AMERICAN_FLAG_HISTORY_BOOKLET).jpg) | Chase and Sanborn | Public domain |
 | `thomas-jefferson-portrait-mather-brown.webp` | [Mather Brown, Thomas Jefferson](https://commons.wikimedia.org/wiki/File:Mather_Brown_-_Thomas_Jefferson_-_Google_Art_Project.jpg) | Mather Brown | Public domain |

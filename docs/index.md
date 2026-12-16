@@ -31,11 +31,11 @@ If the founders or server operators ever lose the network's trust or vanish, mem
 
 END: SIMPLE -->
 
-## Abstract (TL;DR)
+## In brief
 
 - **What this is ([Principles and Governance](docs/foundation.md)):** The Pineroot Network is an invitation-only, noncommercial, nonpartisan digital commonwealth and independent builder network grounded in classical liberal principles. No single country, government, corporation, cloud host, domain registry, administrator or founder can trap its members or shut it down ([Security and Drills](docs/security-and-drills.md)).
 - **How it runs ([Architecture](docs/architecture.md) and [Specifications](docs/specifications.md)):** Members connect peer-to-peer over Holepunch (`Pear` and `Hypercore`) under `100%` permissive free software licenses with zero central servers, Docker layers or required DNS domains. Distributed public Linux bootstrap hosts handle encrypted UDP rendezvous alongside outbound-only private mirrors (`--outbound-only`) across independent networks and jurisdictions for live failover ([flake.nix](flake.nix) and [deploy/](deploy/README.md)). A `300`-line layer adds `1-of-1` founder-steward governance (upgradable to `2-of-3` co-stewards) with a 10-minute member right to fork, `2-of-3` friend key recovery, encrypted mail and optional Urbit and Nostr bridges.
-- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** Cross-region WAN peering, the loopback `127.0.0.1` member client (`cw app`), P2P `git bundle` replication and the zero-plaintext `you@pineroot.net` mail bridge ([Gatehouse and Mail](docs/future-legacy-services.md)) are live and verified. Passing multi-node tests cover invites, encrypted rooms, community forks (`cw init-stewards --fork-from`) and survival drills. Next up are the newcomer onboarding usability check and `2-of-3` co-steward progression. Long-term hosting diversity, legal structure and permanent member applications remain open.
+- **What works today and what comes next ([commonwealth/](commonwealth/README.md) and [Documentation and Roadmap](docs/README.md)):** Cross-region WAN peering, the loopback `127.0.0.1` member client (`cw app`), P2P `git bundle` replication and the zero-plaintext `you@pineroot.net` mail bridge ([Gatehouse and Mail](docs/future-legacy-services.md)) are live. Passing multi-node tests cover invites, encrypted rooms, community forks (`cw init-stewards --fork-from`) and survival drills. Next up are the newcomer onboarding usability check and `2-of-3` co-steward progression. Long-term hosting diversity, legal structure and permanent member applications remain open.
 
 ## Founding doctrine and project brief
 
