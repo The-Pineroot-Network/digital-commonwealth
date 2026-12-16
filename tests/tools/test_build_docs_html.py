@@ -12,7 +12,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from build_docs_html import (
-    PAGE_ART,
+    SITE_PAGES,
     SITE_SOURCE,
     _picture_html,
     build_site,
@@ -269,22 +269,15 @@ class SiteArtTests(unittest.TestCase):
             index_html,
         )
 
-    def test_page_banners_sit_between_title_and_table_of_contents(self):
-        for stem, art_path in PAGE_ART.items():
-            if stem == "404":
+    def test_inner_pages_have_no_banner_or_spot_art(self):
+        for stem, _ in SITE_PAGES:
+            if stem == "index":
                 continue
             page_html = self._read(f"{stem}.html")
-            self.assertIn('<header class="page-hero">', page_html)
-            self.assertIn('<div class="page-hero-text">', page_html)
-            self.assertIn('class="page-hero-lede page-lede-simple"', page_html, stem)
-            self.assertIn('class="page-hero-lede page-lede-technical"', page_html, stem)
-            self.assertIn('<figure class="page-banner"><picture class="page-banner-art">', page_html)
-            self.assertIn(f'src="images/{art_path}"', page_html)
-            dark_path = art_path.replace("/", "/dark/", 1)
-            self.assertIn(f'srcset="images/{dark_path}"', page_html)
-            banner_pos = page_html.index('<figure class="page-banner">')
-            self.assertGreater(banner_pos, page_html.index('<h1 class="title"'))
-            self.assertLess(banner_pos, page_html.index('id="table-of-contents"'), stem)
+            self.assertNotIn('class="page-banner"', page_html, stem)
+            self.assertNotIn('<picture class="spot">', page_html, stem)
+            self.assertIn('<picture class="foot-seal">', page_html, stem)
+            self.assertIn('<picture class="toc-wordmark-art">', page_html, stem)
 
     def test_seal_appears_in_every_footer_without_duplicate_body_seal(self):
         foundation_html = self._read("foundation.html")
@@ -304,33 +297,6 @@ class SiteArtTests(unittest.TestCase):
         self.assertIn('<a class="toc-wordmark" href="index.html"><picture class="toc-wordmark-art">', toc)
         self.assertIn('srcset="images/brand/wordmark-dark.webp"', toc)
         self.assertGreater(toc.index("toc-wordmark"), toc.index("</ul>"))
-
-    def test_foundation_heading_spots(self):
-        foundation_html = self._read("foundation.html")
-        simple_layer = re.search(
-            r'<div class="doc-layer layer-simple">(.*?)</div>\s*<div class="doc-layer layer-technical">',
-            foundation_html,
-            re.S,
-        )[1]
-        tech_layer = foundation_html[foundation_html.index('<div class="doc-layer layer-technical">') :]
-
-        self.assertEqual(simple_layer.count('<picture class="spot">'), 3)
-        self.assertEqual(tech_layer.count('<picture class="spot">'), 3)
-        for picture in re.findall(r'<picture class="spot">.*?</picture>', foundation_html):
-            self.assertIn('<source media="(prefers-color-scheme: dark)"', picture)
-
-        for expected in ("spots/pillar-charter.webp", "spots/pillar-keys.webp", "spots/rule-two-ways.webp"):
-            self.assertIn(f'src="images/{expected}"', simple_layer)
-            self.assertIn(f'src="images/{expected}"', tech_layer)
-
-        self.assertGreater(
-            tech_layer.index('<picture class="spot">'),
-            tech_layer.index('id="who-we-are"'),
-        )
-        self.assertLess(
-            tech_layer.index('<picture class="spot">'),
-            tech_layer.index('id="five-sovereignty-pillars"'),
-        )
 
     def test_every_page_has_icons_social_card_theme_and_brand(self):
         pages = list(self.rendered) + [self.out / "404.html"]

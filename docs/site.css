@@ -419,9 +419,9 @@ img[align="left"] { float: left; margin: .3rem 1.8rem 1rem 0; }
 @media (max-width: 40rem) {
   img[align] { float: none; display: block; margin: 1rem auto; }
 }
-h2, .outline-2, .layer-handoff { clear: both; }
+h2, .outline-2 { clear: both; }
 
-/* Page heroes (inner pages matching the front-page two-column balance) and heading spot art */
+/* Page heroes (the 404 page's two-column title and painting) */
 .page-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .95fr);
@@ -475,24 +475,10 @@ h2, .outline-2, .layer-handoff { clear: both; }
     max-width: 28rem;
   }
 }
-.spot {
-  float: right;
-  width: 9.5rem;
-  margin: .15rem 0 1rem 1.5rem;
-}
-.spot img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
 /* Painted art carries its own deckled paper edge: no frame */
 .brand-mark,
 .hero-art img,
-.page-banner-art img,
-.spot img { border: 0; border-radius: 0; }
-@media (max-width: 40rem) {
-  .spot { width: 6.5rem; }
-}
+.page-banner-art img { border: 0; border-radius: 0; }
 
 figure { margin: 2rem 0; text-align: center; }
 figure img[src$=".svg"] {
@@ -866,24 +852,7 @@ html:not([data-mode]):has(#mode-technical:checked) .mode-note-technical {
   display: block;
 }
 
-.layer-handoff {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem 1rem;
-  margin: 2.25rem 0 1rem;
-  padding: .85rem 1.1rem;
-  background: var(--paper-deep);
-  border: 1px solid var(--paper-edge);
-  border-left: 3px solid var(--pine);
-  border-radius: var(--radius-surface);
-  font-size: .95rem;
-  color: var(--ink-soft);
-}
-.layer-handoff p { margin: 0; }
-
 @media print {
-  #preamble, .reading-mode-bar, .layer-handoff, .page-turn, .foot-forest, .site-foot, #table-of-contents { display: none; }
+  #preamble, .reading-mode-bar, .page-turn, .foot-forest, .site-foot, #table-of-contents { display: none; }
   #content { margin: 0 auto; }
 }

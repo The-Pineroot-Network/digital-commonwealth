@@ -70,25 +70,5 @@
         }
       });
     }
-
-    var triggers = document.querySelectorAll("[data-set-mode]");
-    for (var j = 0; j < triggers.length; j++) {
-      triggers[j].addEventListener("click", function (ev) {
-        var desired = ev.currentTarget.getAttribute("data-set-mode");
-        var shouldScroll = ev.currentTarget.getAttribute("data-scroll-top") === "1";
-        if (desired === "technical" || desired === "overview") {
-          ev.preventDefault();
-          applyMode(desired, true);
-          if (shouldScroll) {
-            var main = document.getElementById("content");
-            if (main) {
-              var reduced =
-                window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-              main.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-            }
-          }
-        }
-      });
-    }
   });
 })();
