@@ -1,32 +1,34 @@
 # Operator deployment guide
 
-**The Pineroot Network** (`pineroot.net`) runs `commonwealth-operator` nodes directly on Linux hosts using the raw-UDP `HyperDHT` and `Hyperswarm` daemon without containers or cloud vendor bindings.
-Operators keep all `Ed25519` keys on local disk and bind a concrete numeric IPv4 interface on `49737/udp` and `49738/udp` so NAT hole-punching exchanges direct source ports.
-Operators combine static-IP public bootstrap hosts across independent networks and jurisdictions with `--outbound-only` private mirrors behind NAT, CGNAT or inbound firewalls for live rendezvous failover and off-site replication.
+Each `commonwealth-operator` node of The Pineroot Network is one raw-UDP HyperDHT and Hyperswarm daemon on a Linux host.
+Operators keep Ed25519 keys on local disk.
+They pair static-IP public bootstrap hosts on independent networks and jurisdictions with `--outbound-only` private mirrors behind NAT, CGNAT or inbound firewalls, for rendezvous failover and off-site replication.
 
 ## Host networking requirements
 
-1. Open `49737/udp` and `49738/udp` (`49737` `HyperDHT` bootstrap plus `49738` `Hyperswarm` blind-mirror socket) on both the host firewall and any external cloud provider network firewall. Leave inbound UDP ports closed on `--outbound-only` private mirrors.
-2. Pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` on public VPS hosts instead of `0.0.0.0` or a DNS name.
-3. Set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (`16 MiB`), `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (`1 MiB`) and `net.core.netdev_max_backlog` to `5000` on Linux `6.2+` hosts. Those `1 MiB` defaults give `libudx` symmetrical `2 MiB` receive and transmit socket buffers without `SndbufErrors` during large `git bundle` syncs. Set `net.core.default_qdisc = fq` and `net.ipv4.tcp_congestion_control = bbr` (with `tcp_bbr` loaded via `modules-load.d` or `boot.kernelModules`) to raise high-RTT wide-area TCP throughput for `.cwbackup` SSH pulls and HTTPS mail webhooks. Leave `net.ipv4.ip_forward` at `0` because `commonwealth-operator` uses userspace UDP sockets rather than Layer-3 `tun` packet forwarding.
+1. Open `49737/udp` (HyperDHT bootstrap) and `49738/udp` (Hyperswarm blind-mirror socket) on the host firewall and on any cloud provider network firewall. Leave inbound UDP ports closed on `--outbound-only` private mirrors.
+2. On public VPS hosts, pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` instead of `0.0.0.0` or a DNS name. NAT hole-punching then exchanges direct source ports.
+3. On Linux 6.2 and later, set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (16 MiB). Set `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (1 MiB) and `net.core.netdev_max_backlog` to `5000`. The 1 MiB defaults give `libudx` 2 MiB receive and transmit socket buffers, so large `git bundle` syncs run without `SndbufErrors`.
+4. Set `net.core.default_qdisc = fq` and `net.ipv4.tcp_congestion_control = bbr`, with `tcp_bbr` loaded through `modules-load.d` or `boot.kernelModules`. BBR raises TCP throughput over high-RTT wide-area links for `.cwbackup` SSH pulls and HTTPS mail webhooks.
+5. Leave `net.ipv4.ip_forward` at `0`. `commonwealth-operator` uses userspace UDP sockets and forwards no Layer-3 `tun` packets.
 
 ## Primary path: declarative NixOS
 
-The root [flake.nix](../flake.nix) packages `commonwealth-operator`, `commonwealth-mail-bridge` and `cw` via [package.nix](../nix/package.nix), exports the hardened [module.nix](../nix/module.nix) and optional [mail-bridge-module.nix](../nix/mail-bridge-module.nix) NixOS modules and defines a hybrid BIOS and UEFI GPT layout in [disko.nix](../nix/disko.nix). The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
+The root [flake.nix](../flake.nix) builds `commonwealth-operator`, `commonwealth-mail-bridge` and `cw` from [package.nix](../nix/package.nix). It exports the [module.nix](../nix/module.nix) and optional [mail-bridge-module.nix](../nix/mail-bridge-module.nix) NixOS modules. [disko.nix](../nix/disko.nix) defines a hybrid BIOS and UEFI GPT layout. The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
 
 ### Remote kexec install without local Nix
 
-Convert any fresh `x86_64` Debian or Ubuntu VPS (`>= 2 GB` RAM, SSH root access) to declarative NixOS without installing `nix` locally:
+Convert a fresh x86_64 Debian or Ubuntu VPS (2 GB RAM or more, SSH root access) to NixOS:
 
 ```bash
 bash scripts/kexec-install-operator.sh --host 203.0.113.10 --hostname operator-a
 ```
 
-The script auto-detects `/dev/vda` versus `/dev/sda`, boots the NixOS `kexec` RAM image, partitions with `disko` and runs `nixos-install` inside remote `tmux` (`/tmp/nixos-install.log`).
+The script auto-detects `/dev/vda` versus `/dev/sda`, boots the NixOS `kexec` RAM image, partitions with `disko` and runs `nixos-install` inside remote `tmux` (`/tmp/nixos-install.log`). The installed host caps the journal at `SystemMaxUse = "256M"`, enables `zramSwap` and runs a weekly `nix.gc` with `--delete-older-than 14d`.
 
 ### Remote VPS or bare-metal install with nixos-anywhere
 
-Any fresh Linux host with `>= 2 GB` RAM and SSH root access can switch to NixOS in one command without uploading a custom ISO. Set your host SSH key, disk device and `bindHost` in an override module, then run `nixos-anywhere` from your workstation:
+A fresh Linux host with 2 GB RAM and SSH root access switches to NixOS in one command. Set your host SSH key, disk device and `bindHost` in an override module, then run `nixos-anywhere` from your workstation:
 
 ```bash
 nix run github:nix-community/nixos-anywhere -- --flake .#commonwealth-operator root@203.0.113.10
@@ -36,7 +38,7 @@ nix run github:nix-community/nixos-anywhere -- --flake .#commonwealth-operator r
 
 ### Custom bootable NixOS ISO
 
-Operators provisioning hosts via USB or VPS control panels across bare-metal machines or KVM virtual-machine hosts can build a bootable installer ISO that bundles `commonwealth-operator` and `cw`:
+Operators who install from USB or a VPS control panel can build a bootable installer ISO that bundles `commonwealth-operator` and `cw`:
 
 ```bash
 nix build .#nixosConfigurations.commonwealth-operator-iso.config.system.build.isoImage
@@ -44,7 +46,7 @@ nix build .#nixosConfigurations.commonwealth-operator-iso.config.system.build.is
 
 Write the resulting ISO from `./result/iso/` to a USB drive or attach it in your host control panel.
 
-### Zero-remote-compile updates
+### Build updates on your workstation
 
 Evaluate and build new system closures on your local workstation, then push only the binary store paths to the target node over SSH:
 
@@ -52,7 +54,7 @@ Evaluate and build new system closures on your local workstation, then push only
 nixos-rebuild switch --target-host root@203.0.113.10 --flake .#commonwealth-operator
 ```
 
-Remote VPS nodes never run `npm` or compile native addons. Steady-state operator memory stays near `~200 MB` RAM.
+The node runs no `npm` and compiles no native addons. An operator node uses about 200 MB of RAM at steady state.
 
 ### Adding the module to an existing NixOS host
 
@@ -76,7 +78,7 @@ Import `nixosModules.commonwealth-operator` into an existing NixOS host or priva
 
 ### Outbound-only firewalled and CGNAT mirrors
 
-Networks behind NAT, CGNAT or strict inbound firewalls need zero port forwarding or static IP addresses because `--outbound-only` (`outboundOnly = true`) dials out to public bootstrap peers.
+`--outbound-only` (`outboundOnly = true`) mirrors dial out to public bootstrap peers, so a mirror behind NAT, CGNAT or a strict inbound firewall needs no port forwarding or static IP address.
 Import `nixosModules.commonwealth-operator` with `outboundOnly = true` (or deploy `nixosConfigurations.commonwealth-operator-outbound` from [flake.nix](../flake.nix)) to keep inbound UDP ports closed and omit the mirror IP from `contact-bundle.json`.
 List multiple independent public bootstrap endpoints in `peerBootstraps` and `backupPull.targets`:
 
@@ -103,14 +105,12 @@ List multiple independent public bootstrap endpoints in `peerBootstraps` and `ba
 }
 ```
 
-Enable `Restore on AC Power Loss: Power On` in host firmware and use NVMe or SSD storage for unattended recovery after local power interruptions.
-Because `--outbound-only` leaves the private mirror out of `contact-bundle.json`, upstream IP changes or power outages never break member connections.
-Once power returns, `Hyperswarm` fast-forwards missed `Hypercore` blocks and `git bundle` feeds. The `Persistent = true` `systemd.timer` immediately pulls missed encrypted `.cwbackup` snapshots over SSH.
-That gives full data survival for a 5-minute rebuild onto any replacement Linux host, while distributed public bootstrap hosts provide zero-downtime live rendezvous failover and lower cross-region latency.
+On bare-metal mirrors, set the firmware's "Restore on AC Power Loss" option to "Power On" and use NVMe or SSD storage so the host restarts unattended.
+When a mirror comes back online, Hyperswarm fast-forwards the mirror's missed Hypercore blocks and `git bundle` feeds. The `Persistent = true` `systemd.timer` then pulls the missed encrypted `.cwbackup` snapshots over SSH.
 
 ## Encrypted off-site backup pull
 
-Run `cw backup` from an off-site vault or workstation over SSH on a `systemd.timer` to pull `scrypt` and `ChaCha20-Poly1305` snapshots from remote operator nodes:
+A `systemd.timer` on an off-site vault or workstation runs `cw backup` on each operator node over SSH and copies back the scrypt and ChaCha20-Poly1305 encrypted `.cwbackup` archive:
 
 ```bash
 ssh root@203.0.113.10 "cw backup --source /var/lib/commonwealth --out /tmp/operator-b.cwbackup --operator operator-b --passphrase \"\$CW_BACKUP_PW\""
@@ -122,25 +122,32 @@ Verify each pulled archive with `cw restore` into a scratch directory before rot
 
 ## Non-NixOS systemd fallback
 
-Operators and stewards running Arch Linux, Debian, Ubuntu or Raspberry Pi OS can install the daemon directly without containers using [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
+Operators and stewards on Arch Linux, Debian, Ubuntu or Raspberry Pi OS install the daemon with [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
 
 ```bash
 sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 CW_UDP_PORT=49737 CW_SWARM_PORT=49738 bash scripts/bootstrap-operator.sh
 ```
 
-The script creates system user `commonwealth`, installs locked production npm dependencies under `/opt/digital-commonwealth` and writes `/etc/commonwealth/operator.env` (`0600`). It installs [90-commonwealth-modules.conf](sysctl/90-commonwealth-modules.conf) to `/etc/modules-load.d/90-commonwealth-modules.conf` (loading `tcp_bbr` ahead of `systemd-sysctl`), installs [90-commonwealth-udp.conf](sysctl/90-commonwealth-udp.conf) to `/etc/sysctl.d/90-commonwealth-udp.conf` and applies those UDP and TCP BBR sysctls before enabling [commonwealth-operator.service](systemd/commonwealth-operator.service).
+`bootstrap-operator.sh` runs these steps:
+
+1. Creates the system user `commonwealth`.
+2. Installs locked production npm dependencies under `/opt/digital-commonwealth`.
+3. Writes `/etc/commonwealth/operator.env` (`0600`).
+4. Installs [90-commonwealth-modules.conf](sysctl/90-commonwealth-modules.conf) to `/etc/modules-load.d/90-commonwealth-modules.conf`, which loads `tcp_bbr` ahead of `systemd-sysctl`.
+5. Installs [90-commonwealth-udp.conf](sysctl/90-commonwealth-udp.conf) to `/etc/sysctl.d/90-commonwealth-udp.conf` and applies its UDP and TCP BBR sysctls.
+6. Enables [commonwealth-operator.service](systemd/commonwealth-operator.service).
 
 On multi-interface Arch Linux or Debian hosts where secondary NICs remain unconfigured, `systemd-networkd-wait-online` blocks boot for 120 seconds by default. Add `/etc/systemd/system/systemd-networkd-wait-online.service.d/any.conf` with `ExecStart=` followed by `ExecStart=/usr/lib/systemd/systemd-networkd-wait-online --any` so `After=network-online.target` starts `commonwealth-operator` in seconds.
 
-`systemd-journald` caps logs automatically at `10%` of disk space (`4 GB` max). Compact virtual machines can set `SystemMaxUse=256M` in `/etc/systemd/journald.conf`, while NixOS hosts created with [kexec-install-operator.sh](../scripts/kexec-install-operator.sh) enable that `256M` cap and weekly `nix.gc` (`--delete-older-than 14d`). On memory-constrained hosts, enable compressed in-RAM swap (`zram-generator` on Arch or Debian, enabled automatically via `zramSwap` on NixOS) so builds and `scrypt` backups have memory headroom without disk wear.
+`systemd-journald` caps logs at 10 percent of disk space, 4 GB at most. Compact virtual machines can set `SystemMaxUse=256M` in `/etc/systemd/journald.conf`. On memory-constrained Arch or Debian hosts, enable compressed in-RAM swap with `zram-generator` so builds and scrypt backups have memory headroom without disk wear.
 
 ## Inspecting the signed contact bundle
 
-On first start, the daemon generates an `Ed25519` keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`).
-Stewards initialize governance with `cw init-stewards` (`1-of-1` default) or fork Pineroot with `--fork-from`, then verify the bundle before sharing endpoints with members:
+On first start, the daemon generates an Ed25519 keypair in `/var/lib/commonwealth/operator-identity.json` (`0600`) and writes a signed bundle to `/var/lib/commonwealth/contact-bundle.json` (`0644`).
+Stewards initialize governance with `cw init-stewards` (1-of-1 by default) or fork Pineroot with `--fork-from`, then verify the bundle before sharing endpoints with members:
 
 ```bash
 cw contact-verify --bundle /var/lib/commonwealth/contact-bundle.json
 ```
 
-**Declarative raw-UDP operator nodes built from one Nix flake with zero container overhead.**
+**Deep roots. Your keys.**
