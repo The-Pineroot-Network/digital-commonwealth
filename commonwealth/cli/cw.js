@@ -754,21 +754,18 @@ async function handleBackup(args, io, globalJson) {
   const passphrase = requireSecretOption(values, 'passphrase');
   const operatorId = values.operator ? values.operator.trim() : 'operator-cli';
 
-  const backupBuf = await createColdBackup({ sourceDir, passphrase, operatorId });
-  await fs.mkdir(path.dirname(outFile), { recursive: true, mode: 0o700 });
-  await fs.writeFile(outFile, backupBuf, { mode: 0o600 });
-  await fs.chmod(outFile, 0o600);
+  const { bytes } = await createColdBackup({ sourceDir, outFile, passphrase, operatorId });
 
   const result = {
     ok: true,
     sourceDir,
     outFile,
     operatorId,
-    bytes: backupBuf.length
+    bytes
   };
 
   emitOutput(io, asJson, result, [
-    `Encrypted cold backup created: ${outFile} (${backupBuf.length} bytes, operator=${operatorId})`
+    `Encrypted cold backup created: ${outFile} (${bytes} bytes, operator=${operatorId})`
   ]);
   return 0;
 }
@@ -790,8 +787,7 @@ async function handleRestore(args, io, globalJson) {
   const targetDir = path.resolve(requireStringOption(values, 'target'));
   const passphrase = requireSecretOption(values, 'passphrase');
 
-  const backupBuffer = await fs.readFile(inFile);
-  const summary = await restoreColdBackup({ backupBuffer, passphrase, targetDir });
+  const summary = await restoreColdBackup({ backupFile: inFile, passphrase, targetDir });
 
   const result = {
     ok: true,

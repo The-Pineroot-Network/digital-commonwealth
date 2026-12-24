@@ -47,7 +47,11 @@ Direct messages and offline `BlindMirrorStore` records use ephemeral X25519 key 
 
 ### Encrypted operator cold backups
 
-Operator `.cwbackup` archives (`cw backup` and `cw restore`) derive encryption keys with scrypt (`N=16384`, `r=8`, `p=1`) and seal node state with ChaCha20-Poly1305. Restores verify SHA-256 digests and authentication tags before writing any byte to disk.
+`cw backup` and `cw restore` write and read operator `.cwbackup` archives. The key comes from the passphrase through `scrypt` (`N=16384`, `r=8`, `p=1`) with a random salt for each archive.
+
+A version 2 archive starts with `CWBACKUP2`, a JSON header and then the node's files in 1 MiB frames. ChaCha20-Poly1305 seals each frame with its own tag, and the nonce holds the frame number and a last-frame flag. `cw restore` rejects an archive with a changed, swapped or missing frame. It checks each tag and SHA-256 digest in the archive before it writes the first file. Memory use does not grow with the archive.
+
+`cw restore` also opens version 1 archives, which hold one JSON envelope. `cw backup` stopped writing them because Node.js cannot build a string past 512 MiB.
 
 ```bash
 cd commonwealth

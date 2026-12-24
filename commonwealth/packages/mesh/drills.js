@@ -702,8 +702,10 @@ async function runAllFourDrills({ baseDir = null } = {}) {
 
     // Cold backup of Operator B -> destroy Operator B -> restore onto new host directory.
     const backupPassphrase = 'sovereign-operator-b-cold-backup-key'
-    const backupBuffer = await createColdBackup({
+    const backupFile = join(workDir, 'operator-b.cwbackup')
+    const backup = await createColdBackup({
       sourceDir: opBDir,
+      outFile: backupFile,
       passphrase: backupPassphrase,
       operatorId: 'operator-b'
     })
@@ -714,7 +716,7 @@ async function runAllFourDrills({ baseDir = null } = {}) {
 
     const opBRestoredDir = join(workDir, 'operator-b-restored')
     const restoreSummary = await restoreColdBackup({
-      backupBuffer,
+      backupFile,
       passphrase: backupPassphrase,
       targetDir: opBRestoredDir
     })
@@ -765,7 +767,7 @@ async function runAllFourDrills({ baseDir = null } = {}) {
       passed: true,
       tamperRejected: !mutatedCheck.ok,
       tamperRejectReason: mutatedCheck.reason,
-      backupBytes: backupBuffer.length,
+      backupBytes: backup.bytes,
       restoredFiles: restoreSummary.fileCount,
       restoredPreExistingBlocks: restoredBSteward.length,
       receivedNewBlockFromC: true
