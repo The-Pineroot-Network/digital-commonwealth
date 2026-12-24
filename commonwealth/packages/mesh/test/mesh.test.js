@@ -2,7 +2,9 @@
 
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { mkdtemp, mkdir, readFile, rm, stat, writeFile } = require('node:fs/promises')
+const { constants } = require('node:buffer')
+const { randomBytes } = require('node:crypto')
+const { mkdtemp, mkdir, readdir, readFile, rm, stat, truncate, writeFile } = require('node:fs/promises')
 const { tmpdir } = require('node:os')
 const { join } = require('node:path')
 
@@ -114,66 +116,117 @@ test('ContactBundle signs, verifies numeric IPv4/IPv6 endpoints and rejects DNS 
   )
 })
 
-test('ColdBackup encrypts, restores exact tree with 0700 dirs, and rejects wrong passphrase or 1-byte tamper', async () => {
+test('ColdBackup encrypts, restores exact tree with 0700 dirs, and rejects a wrong passphrase or damaged archive', async () => {
   const root = await mkdtemp(join(tmpdir(), 'cw-backup-test-'))
   try {
     const src = join(root, 'source')
     const sub = join(src, 'feeds', 'steward')
     const restored = join(root, 'restored')
+    const backupFile = join(root, 'operator-b.cwbackup')
+    const passphrase = 'correct-horse-battery-staple'
     await mkdir(sub, { recursive: true })
+    await mkdir(join(src, 'empty-dir'))
     await writeFile(join(src, 'bootstrap-config.json'), JSON.stringify({ ok: true }), 'utf8')
-    const rawBin = Buffer.from([0x00, 0x01, 0xfe, 0xff, 0x42])
+    await writeFile(join(src, 'empty.log'), '')
+    // Three frames, so that frames can be dropped and swapped below
+    const rawBin = randomBytes(2.5 * 1024 * 1024)
     await writeFile(join(sub, 'state.bin'), rawBin)
 
-    const backupBuf = await createColdBackup({
-      sourceDir: src,
-      passphrase: 'correct-horse-battery-staple',
-      operatorId: 'operator-b'
-    })
-    assert(Buffer.isBuffer(backupBuf))
+    const backup = await createColdBackup({ sourceDir: src, outFile: backupFile, passphrase, operatorId: 'operator-b' })
+    assert.equal(backup.fileCount, 3)
+    const archiveStat = await stat(backupFile)
+    assert.equal(archiveStat.mode & 0o777, 0o600)
+    assert.equal(archiveStat.size, backup.bytes)
+    assert.deepEqual((await readdir(root)).sort(), ['operator-b.cwbackup', 'source'])
 
-    const summary = await restoreColdBackup({
-      backupBuffer: backupBuf,
-      passphrase: 'correct-horse-battery-staple',
-      targetDir: restored
-    })
+    const summary = await restoreColdBackup({ backupFile, passphrase, targetDir: restored })
     assert.equal(summary.operatorId, 'operator-b')
-    assert.equal(summary.fileCount, 2)
+    assert.equal(summary.fileCount, 3)
+    assert.equal(summary.manifestSha256, backup.manifestSha256)
 
-    const restoredStat = await stat(restored)
-    assert.equal(restoredStat.mode & 0o777, 0o700)
-    const subStat = await stat(join(restored, 'feeds', 'steward'))
-    assert.equal(subStat.mode & 0o777, 0o700)
+    assert.equal((await stat(restored)).mode & 0o777, 0o700)
+    assert.equal((await stat(join(restored, 'feeds', 'steward'))).mode & 0o777, 0o700)
+    assert.equal((await stat(join(restored, 'feeds', 'steward', 'state.bin'))).mode & 0o777, 0o600)
+    assert((await stat(join(restored, 'empty-dir'))).isDirectory())
+    assert.equal((await stat(join(restored, 'empty.log'))).size, 0)
+    assert.deepEqual(JSON.parse(await readFile(join(restored, 'bootstrap-config.json'), 'utf8')), { ok: true })
+    assert((await readFile(join(restored, 'feeds', 'steward', 'state.bin'))).equals(rawBin))
 
-    const restoredJson = await readFile(join(restored, 'bootstrap-config.json'), 'utf8')
-    assert.deepEqual(JSON.parse(restoredJson), { ok: true })
-    const restoredBin = await readFile(join(restored, 'feeds', 'steward', 'state.bin'))
-    assert.deepEqual(restoredBin, rawBin)
-
-    // Wrong passphrase rejected
+    const good = await readFile(backupFile)
+    const sealedLen = 1024 * 1024 + 16
+    const body = 14 + good.readUInt32BE(10)
+    const frame = (i) => good.subarray(body + i * sealedLen, body + (i + 1) * sealedLen)
+    const flip = (at) => {
+      const copy = Buffer.from(good)
+      copy[at] ^= 0x01
+      return copy
+    }
+    const headerByte = good.indexOf('operator-b')
+    const damaged = {
+      'first ciphertext byte changed': flip(body),
+      'last tag byte changed': flip(good.length - 1),
+      'operator name in the header changed': flip(headerByte),
+      'last frame cut off': good.subarray(0, body + 2 * sealedLen),
+      'cut inside a frame': good.subarray(0, good.length - 100),
+      'first two frames swapped': Buffer.concat([good.subarray(0, body), frame(1), frame(0), good.subarray(body + 2 * sealedLen)]),
+      'extra bytes at the end': Buffer.concat([good, Buffer.alloc(64)])
+    }
+    const damagedFile = join(root, 'damaged.cwbackup')
+    for (const [what, bytes] of Object.entries(damaged)) {
+      await writeFile(damagedFile, bytes)
+      const targetDir = join(root, 'damaged')
+      await assert.rejects(
+        restoreColdBackup({ backupFile: damagedFile, passphrase, targetDir }),
+        (err) => err instanceof ColdBackupError && err.code === 'DECRYPTION_FAILED',
+        what
+      )
+      await assert.rejects(stat(targetDir), { code: 'ENOENT' }, `${what}: nothing may be written`)
+    }
+    await writeFile(damagedFile, good.subarray(0, body))
     await assert.rejects(
-      restoreColdBackup({
-        backupBuffer: backupBuf,
-        passphrase: 'wrong-passphrase',
-        targetDir: join(root, 'bad-pass')
-      }),
+      restoreColdBackup({ backupFile: damagedFile, passphrase, targetDir: join(root, 'damaged') }),
+      (err) => err instanceof ColdBackupError && err.code === 'INVALID_BACKUP_FORMAT'
+    )
+    await assert.rejects(
+      restoreColdBackup({ backupFile, passphrase: 'wrong-passphrase', targetDir: join(root, 'bad-pass') }),
       (err) => err instanceof ColdBackupError && err.code === 'DECRYPTION_FAILED'
     )
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
 
-    // 1-byte tamper in ciphertext rejected
-    const parsed = JSON.parse(backupBuf.toString('utf8'))
-    const ct = Buffer.from(parsed.ciphertextBase64, 'base64')
-    ct[0] ^= 0x01
-    const tamperedBuf = Buffer.from(
-      JSON.stringify({ ...parsed, ciphertextBase64: ct.toString('base64') }),
-      'utf8'
-    )
+test('ColdBackup handles a node larger than the longest Node.js string', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cw-backup-large-'))
+  try {
+    const src = join(root, 'source')
+    const size = 560 * 1024 * 1024
+    assert(size > constants.MAX_STRING_LENGTH)
+    await mkdir(src)
+    await writeFile(join(src, 'large.blob'), 'start')
+    await truncate(join(src, 'large.blob'), size)
+    const backupFile = join(root, 'large.cwbackup')
+    const backup = await createColdBackup({ sourceDir: src, outFile: backupFile, passphrase: 'large', operatorId: 'operator-b' })
+    assert(backup.bytes > size)
+    const restored = join(root, 'restored')
+    await restoreColdBackup({ backupFile, passphrase: 'large', targetDir: restored })
+    assert.equal((await stat(join(restored, 'large.blob'))).size, size)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('ColdBackup restores version 1 archives', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'cw-backup-v1-'))
+  try {
+    const backupFile = join(__dirname, 'fixtures', 'v1.cwbackup')
+    const targetDir = join(root, 'restored')
+    const summary = await restoreColdBackup({ backupFile, passphrase: 'v1-passphrase', targetDir })
+    assert.equal(summary.operatorId, 'operator-a')
+    assert.equal(summary.fileCount, 1)
+    assert.equal(await readFile(join(targetDir, 'feeds', 'steward.log'), 'utf8'), 'version 1 archive')
     await assert.rejects(
-      restoreColdBackup({
-        backupBuffer: tamperedBuf,
-        passphrase: 'correct-horse-battery-staple',
-        targetDir: join(root, 'tampered')
-      }),
+      restoreColdBackup({ backupFile, passphrase: 'wrong', targetDir: join(root, 'bad-pass') }),
       (err) => err instanceof ColdBackupError && err.code === 'DECRYPTION_FAILED'
     )
   } finally {

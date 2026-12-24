@@ -122,7 +122,7 @@ Verify each pulled archive with `cw restore` into a scratch directory before rot
 
 ## Non-NixOS systemd fallback
 
-Operators and stewards on Arch Linux, Debian, Ubuntu or Raspberry Pi OS install the daemon with [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
+Operators and stewards on Arch Linux, Debian, Fedora, Ubuntu or Raspberry Pi OS install the daemon with [bootstrap-operator.sh](../scripts/bootstrap-operator.sh) or [operator-cloud-init.yaml](cloud-init/operator-cloud-init.yaml).
 
 ```bash
 sudo CW_OPERATOR_ID=operator-b CW_BIND_HOST=203.0.113.10 CW_UDP_PORT=49737 CW_SWARM_PORT=49738 bash scripts/bootstrap-operator.sh
