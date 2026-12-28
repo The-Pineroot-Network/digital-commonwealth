@@ -788,6 +788,7 @@ class WireGuardVpnGateway {
     this._announceCore = null;
     this.gatewayFeedKeyHex = null;
     this._controlDht = null;
+    this._ownsControlDht = false;
     this._dhtServer = null;
     this._httpServer = null;
     this._reconcileQueue = Promise.resolve();
@@ -906,8 +907,14 @@ class WireGuardVpnGateway {
     );
     await this._announceCore.append({ ...announcementBody, signature });
 
-    this._controlDht = new HyperDHT({ bootstrap: this.meshNode.bootstrap });
-    await this._controlDht.ready();
+    if (this.meshNode.swarm && this.meshNode.swarm.dht) {
+      this._controlDht = this.meshNode.swarm.dht;
+      this._ownsControlDht = false;
+    } else {
+      this._controlDht = new HyperDHT({ bootstrap: this.meshNode.bootstrap });
+      await this._controlDht.ready();
+      this._ownsControlDht = true;
+    }
 
     const dhtKeyPair = HyperDHT.keyPair(Buffer.from(this.gatewayIdentity.ed25519SeedHex, 'hex'));
     this._dhtServer = this._controlDht.createServer((socket) => this._handleDhtSocket(socket));
@@ -1602,8 +1609,12 @@ class WireGuardVpnGateway {
     }
     if (this._controlDht) {
       const dht = this._controlDht;
+      const owns = this._ownsControlDht;
       this._controlDht = null;
-      await dht.destroy().catch(() => {});
+      this._ownsControlDht = false;
+      if (owns) {
+        await dht.destroy().catch(() => {});
+      }
     }
   }
 }
