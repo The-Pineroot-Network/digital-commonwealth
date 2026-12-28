@@ -10,9 +10,13 @@ let
   iface = lib.escapeShellArg cfg.interfaceName;
   dnsIp = lib.escapeShellArg cfg.gatewayDnsIp;
   hasIpv6 = cfg.ipv6SubnetCidr != null;
+  ext6Raw = if cfg.externalInterface6 != null then cfg.externalInterface6 else cfg.externalInterface;
+  ext6 = lib.escapeShellArg ext6Raw;
+  separateIpv6Ext = hasIpv6 && ext6Raw != cfg.externalInterface;
+  ipv6SubnetArg = lib.escapeShellArg (if cfg.ipv6SubnetCidr != null then cfg.ipv6SubnetCidr else "");
 
   cleanupRules =
-    lib.optionalString (cfg.blockOutboundSmtp || cfg.isolateHostServices) (
+    lib.optionalString (cfg.blockOutboundSmtp || cfg.isolateHostServices || separateIpv6Ext) (
       ''
         while iptables -D INPUT -i ${iface} -j pineroot-vpn-in 2>/dev/null; do :; done
         iptables -F pineroot-vpn-in 2>/dev/null || true
@@ -29,7 +33,18 @@ let
         ip6tables -F pineroot-vpn-fwd 2>/dev/null || true
         ip6tables -X pineroot-vpn-fwd 2>/dev/null || true
       ''
+      + lib.optionalString separateIpv6Ext ''
+        while ip6tables -D FORWARD -i ${iface} -o ${ext6} -j ACCEPT 2>/dev/null; do :; done
+        while ip6tables -D FORWARD -i ${ext6} -o ${iface} -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null; do :; done
+        while ip6tables -t nat -D POSTROUTING -s ${ipv6SubnetArg} -o ${ext6} -j MASQUERADE 2>/dev/null; do :; done
+      ''
     );
+
+  nat6Rules = lib.optionalString separateIpv6Ext ''
+    ip6tables -A FORWARD -i ${iface} -o ${ext6} -j ACCEPT
+    ip6tables -A FORWARD -i ${ext6} -o ${iface} -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+    ip6tables -t nat -A POSTROUTING -s ${ipv6SubnetArg} -o ${ext6} -j MASQUERADE
+  '';
 
   smtpFwdRules = lib.optionalString cfg.blockOutboundSmtp (
     ''
@@ -134,7 +149,13 @@ in
     externalInterface = lib.mkOption {
       type = lib.types.str;
       default = "ens3";
-      description = "Host uplink network interface used for outbound NAT masquerading.";
+      description = "Host uplink network interface used for outbound IPv4 NAT masquerading.";
+    };
+
+    externalInterface6 = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Optional separate host uplink interface for outbound IPv6 NAT66 (defaults to externalInterface).";
     };
 
     publicEndpointHost = lib.mkOption {
@@ -290,7 +311,7 @@ in
       enable = true;
       externalInterface = cfg.externalInterface;
       internalInterfaces = [ cfg.interfaceName ];
-      enableIPv6 = hasIpv6;
+      enableIPv6 = hasIpv6 && !separateIpv6Ext;
     };
 
     networking.firewall.allowedUDPPorts = lib.mkIf cfg.openFirewall (
@@ -302,13 +323,14 @@ in
       443
     ];
 
-    networking.firewall.extraCommands = lib.mkIf (cfg.blockOutboundSmtp || cfg.isolateHostServices) ''
+    networking.firewall.extraCommands = lib.mkIf (cfg.blockOutboundSmtp || cfg.isolateHostServices || separateIpv6Ext) ''
       ${cleanupRules}
+      ${nat6Rules}
       ${smtpFwdRules}
       ${isolateInRules}
     '';
 
-    networking.firewall.extraStopCommands = lib.mkIf (cfg.blockOutboundSmtp || cfg.isolateHostServices) ''
+    networking.firewall.extraStopCommands = lib.mkIf (cfg.blockOutboundSmtp || cfg.isolateHostServices || separateIpv6Ext) ''
       ${cleanupRules}
     '';
 

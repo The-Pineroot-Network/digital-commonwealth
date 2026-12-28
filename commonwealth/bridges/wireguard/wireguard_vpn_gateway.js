@@ -1303,6 +1303,14 @@ class WireGuardVpnGateway {
           }
         }
         existing.wgPublicKeyBase64 = wgPublicKeyBase64;
+        if (this._ipv6Subnet) {
+          if (!existing.assignedIpv6) {
+            const offset = ipv4ToInt(existing.assignedIpv4) - this._ipv4Subnet.networkInt;
+            existing.assignedIpv6 = bigIntToIpv6(this._ipv6Subnet.networkBigInt + BigInt(offset));
+          }
+        } else {
+          existing.assignedIpv6 = null;
+        }
         existing.issuedAt = cert.issuedAt;
         existing.expiresAt = cert.expiresAt;
         existing.revokedAt = null;
