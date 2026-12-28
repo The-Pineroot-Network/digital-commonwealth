@@ -10,6 +10,10 @@ let
   iface = lib.escapeShellArg cfg.interfaceName;
   dnsIp = lib.escapeShellArg cfg.gatewayDnsIp;
   hasIpv6 = cfg.ipv6SubnetCidr != null;
+  useNetworkd = config.networking.useNetworkd;
+  wgUnit = if useNetworkd then "systemd-networkd.service" else "wireguard-${cfg.interfaceName}.service";
+  keyFile = "/etc/wireguard/${cfg.interfaceName}.key";
+  keyFileArg = lib.escapeShellArg keyFile;
   ext6Raw = if cfg.externalInterface6 != null then cfg.externalInterface6 else cfg.externalInterface;
   ext6 = lib.escapeShellArg ext6Raw;
   separateIpv6Ext = hasIpv6 && ext6Raw != cfg.externalInterface;
@@ -302,9 +306,47 @@ in
     networking.wireguard.interfaces.${cfg.interfaceName} = {
       ips = [ cfg.gatewayAddress ] ++ lib.optional (cfg.ipv6GatewayAddress != null) cfg.ipv6GatewayAddress;
       listenPort = cfg.listenPort;
-      generatePrivateKeyFile = true;
-      privateKeyFile = "/etc/wireguard/${cfg.interfaceName}.key";
+      generatePrivateKeyFile = false;
+      privateKeyFile = keyFile;
       peers = [ ];
+    };
+
+    system.activationScripts.commonwealth-vpn-wg-key = {
+      deps = [
+        "users"
+        "groups"
+      ];
+      text = ''
+        mkdir -p /etc/wireguard
+        ${
+          if useNetworkd then
+            ''
+              chown root:systemd-network /etc/wireguard
+              chmod 0750 /etc/wireguard
+            ''
+          else
+            ''
+              chown root:root /etc/wireguard
+              chmod 0700 /etc/wireguard
+            ''
+        }
+        if [ ! -s ${keyFileArg} ]; then
+          umask 0077
+          ${pkgs.wireguard-tools}/bin/wg genkey > ${keyFileArg}
+        fi
+        ${
+          if useNetworkd then
+            ''
+              chown root:systemd-network ${keyFileArg}
+              chmod 0640 ${keyFileArg}
+            ''
+          else
+            ''
+              chown root:root ${keyFileArg}
+              chmod 0600 ${keyFileArg}
+            ''
+        }
+      '';
     };
 
     networking.nat = {
@@ -357,7 +399,7 @@ in
     };
 
     systemd.services.unbound = lib.mkIf cfg.enableLocalDns {
-      after = [ "wireguard-${cfg.interfaceName}.service" ];
+      after = [ wgUnit ];
     };
 
     users.users.commonwealth-vpn = {
@@ -369,7 +411,7 @@ in
 
     systemd.tmpfiles.rules =
       [
-        "d /etc/wireguard 0700 root root -"
+        (if useNetworkd then "d /etc/wireguard 0750 root systemd-network -" else "d /etc/wireguard 0700 root root -")
       ]
       ++ lib.optional (cfg.dataDir != "/var/lib/commonwealth-vpn-gateway") "d ${cfg.dataDir} 0700 commonwealth-vpn commonwealth-vpn -";
 
@@ -379,14 +421,22 @@ in
       after =
         [
           "network-online.target"
-          "wireguard-${cfg.interfaceName}.service"
+          wgUnit
         ]
         ++ lib.optional (config.services.commonwealth-operator.enable or false) "commonwealth-operator.service";
       wants = [
         "network-online.target"
-        "wireguard-${cfg.interfaceName}.service"
+        wgUnit
       ];
       path = [ pkgs.wireguard-tools ];
+      preStart = ''
+        for _ in $(${pkgs.coreutils}/bin/seq 1 30); do
+          if ${pkgs.wireguard-tools}/bin/wg show ${iface} public-key >/dev/null 2>&1; then
+            exit 0
+          fi
+          ${pkgs.coreutils}/bin/sleep 0.5
+        done
+      '';
 
       environment =
         {
