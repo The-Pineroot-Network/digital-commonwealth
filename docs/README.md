@@ -6,7 +6,7 @@
 
 Invited members can join from their own computers, talk in private rooms and share software repositories directly with peers.
 
-Members can also exchange private internal mail, send and receive everyday `@pineroot.net` email with the outside world and use the Pineroot browser app on their own computer.
+Members can also exchange private internal mail, send and receive everyday `@pineroot.net` email through the mail bridge, use WireGuard VPN exit gateways on phones or laptops and run the Pineroot browser app on their own computer.
 
 ## What we are working on next
 
@@ -26,7 +26,7 @@ END: SIMPLE -->
 | [System architecture](architecture.md) | Four-layer P2P stack, distributed operator topology, services, bridges and NixOS packaging |
 | [Protocol and capability specifications](specifications.md) | Keys, invites, 1-of-1 to 2-of-3 steward ledger, `--fork-from`, `contact-bundle.json` and 8 capabilities |
 | [Security model and survival drills](security-and-drills.md) | Trust boundaries, server voting, public bootstrap and outbound-only mirror separation, four survival drills and onboarding check |
-| [Clearnet gatehouse and pineroot.net mail bridge](future-legacy-services.md) | Static `pineroot.net` gatehouse, `you@pineroot.net` mail bridge and GitHub six-shard CI mirror |
+| [Clearnet gatehouse, mail bridge and VPN exit](future-legacy-services.md) | Static `pineroot.net` gatehouse, two-lane `you@pineroot.net` mail bridge, WireGuard VPN exit gateway and GitHub six-shard CI mirror |
 | [Capability schema](../specs/capabilities-v0.json) | Language-agnostic 8-capability JSON schema for app builders |
 | [JavaScript workspace](../commonwealth/README.md) | JavaScript workspace layout, test commands and `cw` CLI usage |
 | [Operator deployment](../deploy/README.md) | NixOS `nixos-anywhere`, custom ISO, outbound-only CGNAT mirrors and plain `systemd` operator setup |
@@ -50,7 +50,8 @@ END: SIMPLE -->
 | Clearnet gatehouse (`pineroot.net`) and Terraform edge ([terraform/](../terraform/README.md)) | Complete | Static `pineroot.net` site with Overview and Technical reading modes, behind Cloudflare DNSSEC and TLS, plus Resend DKIM and SPF DNS records |
 | Daily member client (`cw app`, `cw room`, `cw mail`, `cw git`) | Complete | Loopback-only `127.0.0.1` browser UI and scriptable member CLI commands over `@commonwealth/sdk` |
 | Operator mesh | Complete | Distributed NixOS bootstrap hosts and outbound-only private mirrors with rendezvous failover, P2P `git bundle` sync and automated `Persistent=true` `.cwbackup` replication |
-| `you@pineroot.net` mail bridge | Complete | Inbound Resend MX, ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) sealing to member X25519 keys in RAM and outbound Resend delivery in `cw app` |
+| `you@pineroot.net` mail bridge | Complete | Inbound Resend MX, ACME TLS Svix webhook daemon (`commonwealth-mail-bridge`) sealing to member X25519 keys in RAM, authenticated `POST /v1/outbound` relay (`--enable-outbound-relay`) and `cw mail` / `cw app` relay delivery |
+| WireGuard VPN exit gateway | Complete | Charter-backed `commonwealth-vpn-gateway` (`nix/vpn-gateway-module.nix`), `vpn:exit` subkey enrollment over HyperDHT or TLS, `cw vpn` CLI and `cw app` QR setup |
 | Three-person onboarding check | Queued | Verify zero-assistance onboarding with three consenting newcomers via `cw record-test12` |
 | Co-steward threshold upgrade | Queued | Expand stewardship from 1-of-1 founder launch governance to 2-of-3 co-stewards via `ROTATE_STEWARD` as trusted long-term members join |
 

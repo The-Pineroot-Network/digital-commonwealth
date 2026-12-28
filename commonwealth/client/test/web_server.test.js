@@ -65,6 +65,9 @@ function createStubSession() {
   const roomMessages = new Map();
   const mail = [];
   const repos = [];
+  const vpnGateways = [];
+  const vpnDevices = [];
+  const vpnConfigs = new Map();
 
   return {
     async getStatus() {
@@ -203,6 +206,82 @@ function createStubSession() {
         headCommit: 'abc123def456',
         bundleSha256: '5'.repeat(64)
       };
+    },
+    listVpnGateways() {
+      return vpnGateways;
+    },
+    async registerVpnGateway(body) {
+      const gw = {
+        name: body.name,
+        gatewayEd25519Pub: body.gatewayEd25519Pub,
+        controlUrl: body.controlUrl || null,
+        feedKeyHex: body.feedKeyHex || null,
+        region: body.region || '',
+        wgEndpoint: body.wgEndpoint || '198.51.100.10:51820',
+        gatewayWgPubBase64: 'A'.repeat(43) + '=',
+        dnsAddresses: body.dnsAddresses || ['10.66.0.1'],
+        maxDevicesPerMember: 5
+      };
+      vpnGateways.push(gw);
+      return gw;
+    },
+    async syncVpnGateways(body = {}) {
+      return {
+        syncedCount: Array.isArray(body.gatewayFeedKeys) ? body.gatewayFeedKeys.length : 0,
+        gateways: vpnGateways
+      };
+    },
+    async listVpnDevices({ gateway = null, remote = false } = {}) {
+      return vpnDevices
+        .filter((d) => !gateway || d.gatewayName === gateway)
+        .map((d) => ({ ...d, remoteChecked: remote }));
+    },
+    async enrollVpnDevice(body) {
+      const gw = vpnGateways.find((g) => g.name === body.gateway);
+      if (!gw) {
+        const err = new Error('Unknown VPN gateway');
+        err.code = 'VPN_GATEWAY_NOT_FOUND';
+        throw err;
+      }
+      const configText = `[Interface]\nPrivateKey = ${'B'.repeat(43)}=\nAddress = 10.66.0.2/24\n\n[Peer]\nPublicKey = ${gw.gatewayWgPubBase64}\nEndpoint = ${gw.wgEndpoint}\nAllowedIPs = 0.0.0.0/0, ::/0\n`;
+      const device = {
+        deviceId: body.deviceId,
+        gatewayName: gw.name,
+        gatewayEd25519Pub: gw.gatewayEd25519Pub,
+        wgPublicKeyBase64: 'C'.repeat(43) + '=',
+        assignedIpv4: '10.66.0.2',
+        assignedIpv6: null,
+        wgEndpoint: gw.wgEndpoint,
+        dnsAddresses: gw.dnsAddresses,
+        configPath: `/tmp/${gw.name}-${body.deviceId}.conf`,
+        issuedAt: 1733730000,
+        expiresAt: 1733730000 + (body.ttlDays || 90) * 86400,
+        revokedAt: null
+      };
+      vpnDevices.push(device);
+      const qr = { version: 2, size: 25, modules: Array.from({ length: 25 }, () => new Array(25).fill(0)) };
+      vpnConfigs.set(`${gw.name}:${body.deviceId}`, { device, configText, qr });
+      return { device, gateway: gw, configText, configPath: device.configPath, qr };
+    },
+    async getVpnDeviceConfig({ gateway, deviceId }) {
+      const found = vpnConfigs.get(`${gateway}:${deviceId}`);
+      if (!found) {
+        const err = new Error('VPN device config not found');
+        err.code = 'VPN_DEVICE_NOT_FOUND';
+        throw err;
+      }
+      return found;
+    },
+    async revokeVpnDevice({ gateway, deviceId }) {
+      const dev = vpnDevices.find((d) => d.gatewayName === gateway && d.deviceId === deviceId);
+      if (!dev) {
+        const err = new Error('VPN device not found');
+        err.code = 'VPN_DEVICE_NOT_FOUND';
+        throw err;
+      }
+      dev.revokedAt = 1733730500;
+      vpnConfigs.delete(`${gateway}:${deviceId}`);
+      return { ok: true, deviceId, gatewayName: gateway, revoked: true, revokedAt: dev.revokedAt };
     }
   };
 }
@@ -503,6 +582,93 @@ test('REST API round-trips and error status mapping', async () => {
     });
     assert.equal(cloneRepo.status, 200);
     assert.equal(cloneRepo.json.repo.targetDir, '/tmp/sample-clone');
+
+    // VPN routes: auth, CSRF, gateways, enroll, devices, config, revoke
+    const vpnUnauth = await httpRequest(app.port, {
+      path: '/api/vpn/gateways',
+      headers: { Host: `127.0.0.1:${app.port}` }
+    });
+    assert.equal(vpnUnauth.status, 401);
+
+    const vpnCsrfFail = await httpRequest(app.port, {
+      method: 'POST',
+      path: '/api/vpn/enroll',
+      headers: {
+        ...headers,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ gateway: 'exit-us', deviceId: 'phone' })
+    });
+    assert.equal(vpnCsrfFail.status, 403);
+    assert.equal(vpnCsrfFail.json.error.code, 'CSRF_HEADER_REQUIRED');
+
+    const regGw = await httpRequest(app.port, {
+      method: 'POST',
+      path: '/api/vpn/gateways',
+      headers: postHeaders,
+      body: JSON.stringify({
+        name: 'exit-us',
+        gatewayEd25519Pub: '8'.repeat(64),
+        region: 'us-east'
+      })
+    });
+    assert.equal(regGw.status, 200);
+    assert.equal(regGw.json.gateway.name, 'exit-us');
+
+    const syncGw = await httpRequest(app.port, {
+      method: 'POST',
+      path: '/api/vpn/gateways',
+      headers: postHeaders,
+      body: JSON.stringify({ sync: true, gatewayFeedKeys: ['9'.repeat(64)] })
+    });
+    assert.equal(syncGw.status, 200);
+    assert.equal(syncGw.json.syncedCount, 1);
+
+    const listGw = await httpRequest(app.port, { path: '/api/vpn/gateways', headers });
+    assert.equal(listGw.status, 200);
+    assert.equal(listGw.json.gateways.length, 1);
+
+    const enrollVpn = await httpRequest(app.port, {
+      method: 'POST',
+      path: '/api/vpn/enroll',
+      headers: postHeaders,
+      body: JSON.stringify({ gateway: 'exit-us', deviceId: 'phone', ttlDays: 30 })
+    });
+    assert.equal(enrollVpn.status, 200);
+    assert.equal(enrollVpn.json.device.deviceId, 'phone');
+    assert.match(enrollVpn.json.configText, /\[Interface\]/);
+    assert.ok(Array.isArray(enrollVpn.json.qr.modules));
+
+    const listVpn = await httpRequest(app.port, {
+      path: '/api/vpn/devices?gateway=exit-us&remote=1',
+      headers
+    });
+    assert.equal(listVpn.status, 200);
+    assert.equal(listVpn.json.devices.length, 1);
+    assert.equal(listVpn.json.devices[0].remoteChecked, true);
+
+    const getCfg = await httpRequest(app.port, {
+      path: '/api/vpn/config?gateway=exit-us&device=phone',
+      headers
+    });
+    assert.equal(getCfg.status, 200);
+    assert.match(getCfg.json.configText, /Endpoint = 198\.51\.100\.10:51820/);
+
+    const revokeVpn = await httpRequest(app.port, {
+      method: 'POST',
+      path: '/api/vpn/revoke',
+      headers: postHeaders,
+      body: JSON.stringify({ gateway: 'exit-us', deviceId: 'phone' })
+    });
+    assert.equal(revokeVpn.status, 200);
+    assert.equal(revokeVpn.json.revoked, true);
+
+    const missingCfg = await httpRequest(app.port, {
+      path: '/api/vpn/config?gateway=exit-us&device=phone',
+      headers
+    });
+    assert.equal(missingCfg.status, 404);
+    assert.equal(missingCfg.json.error.code, 'VPN_DEVICE_NOT_FOUND');
   } finally {
     await app.close();
   }
@@ -530,6 +696,19 @@ test('UI assets obey anti-slop, CSP, and paper-and-pine craft invariants', async
   const scriptTags = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) || [];
   assert.deepEqual(scriptTags, ['<script src="/app.js" defer></script>']);
   assert.equal(/\son[a-z]+=/i.test(html), false);
+
+  // VPN UI tab, panel, forms, and strict-CSP QR rendering (no innerHTML)
+  assert.match(html, /id="tab-vpn"[^>]*data-view="vpn"/);
+  assert.match(html, /id="panel-vpn"/);
+  assert.match(html, /id="vpn-gateway-form"/);
+  assert.match(html, /id="vpn-sync-btn"/);
+  assert.match(html, /id="vpn-enroll-form"/);
+  assert.match(html, /id="vpn-devices-list"/);
+  assert.match(html, /id="vpn-config-card"/);
+  assert.match(html, /id="vpn-qr-container"/);
+  assert.equal(js.includes('innerHTML'), false);
+  assert.equal(js.includes('http://www.w3.org/2000/svg'), true);
+  assert.equal(js.includes('createElementNS'), true);
 
   // No em-dashes, no exclamation marks in UI prose, no emoji
   const emojiRegex = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;

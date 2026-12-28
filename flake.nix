@@ -76,6 +76,16 @@
             imports = [ ./nix/mail-bridge-module.nix ];
             services.commonwealth-mail-bridge.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.commonwealth-operator;
           };
+        commonwealth-vpn-gateway =
+          {
+            pkgs,
+            lib,
+            ...
+          }:
+          {
+            imports = [ ./nix/vpn-gateway-module.nix ];
+            services.commonwealth-vpn-gateway.package = lib.mkDefault self.packages.${pkgs.stdenv.hostPlatform.system}.commonwealth-operator;
+          };
         default = self.nixosModules.commonwealth-operator;
       };
 
@@ -143,6 +153,36 @@
                   "198.51.100.10:49737"
                   "203.0.113.20:49737"
                 ];
+              };
+              system.stateVersion = "25.11";
+            }
+          ];
+        };
+
+        commonwealth-vpn-gateway = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [
+            disko.nixosModules.disko
+            (import ./nix/disko.nix { diskDevice = "/dev/sda"; })
+            self.nixosModules.commonwealth-operator
+            self.nixosModules.commonwealth-vpn-gateway
+            {
+              networking.hostName = "commonwealth-vpn-gateway";
+              boot.loader.grub = {
+                enable = true;
+                efiSupport = true;
+                efiInstallAsRemovable = true;
+              };
+              services.openssh = {
+                enable = true;
+                settings.PasswordAuthentication = false;
+              };
+              services.commonwealth-operator.enable = true;
+              services.commonwealth-vpn-gateway = {
+                enable = true;
+                charterFeedKeyHex = "0000000000000000000000000000000000000000000000000000000000000000";
+                bootstrapEndpoints = [ "198.51.100.10:49737" ];
+                publicEndpointHost = "198.51.100.10";
               };
               system.stateVersion = "25.11";
             }

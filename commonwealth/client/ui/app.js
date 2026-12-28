@@ -12,7 +12,10 @@
     mailBox: 'all',
     mailItems: [],
     selectedMailId: null,
-    repos: []
+    repos: [],
+    vpnGateways: [],
+    vpnDevices: [],
+    selectedVpnConfig: null
   };
 
   function el(tag, className, textContent) {
@@ -510,6 +513,223 @@
     renderRepos();
   }
 
+  /* VPN view */
+
+  function renderVpnGateways() {
+    const list = document.getElementById('vpn-gateways-list');
+    const select = document.getElementById('vpn-enroll-gateway-select');
+    const previousSelection = select.value;
+
+    list.textContent = '';
+    select.textContent = '';
+
+    if (state.vpnGateways.length === 0) {
+      list.appendChild(el('li', 'empty-note', 'No exit gateways registered yet.'));
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'Register or sync a gateway first';
+      select.appendChild(opt);
+      select.disabled = true;
+      return;
+    }
+
+    select.disabled = false;
+    for (const gw of state.vpnGateways) {
+      const li = el('li', 'repo-card');
+      const head = el('div', 'repo-card-head');
+      head.appendChild(el('strong', '', gw.name));
+      if (gw.region) {
+        head.appendChild(el('span', 'tag tag-pine', gw.region));
+      }
+      li.appendChild(head);
+
+      const dnsText = Array.isArray(gw.dnsAddresses) && gw.dnsAddresses.length > 0
+        ? `DNS ${gw.dnsAddresses.join(', ')}`
+        : 'DNS default';
+      const maxText = gw.maxDevicesPerMember
+        ? `Max devices ${gw.maxDevicesPerMember}`
+        : null;
+      const lines = [
+        gw.wgEndpoint ? `Endpoint ${gw.wgEndpoint}` : 'Endpoint pending sync',
+        dnsText,
+        maxText,
+        `Key ${shortId(gw.gatewayEd25519Pub)}`
+      ].filter(Boolean);
+      for (const line of lines) {
+        li.appendChild(el('div', 'list-item-sub', line));
+      }
+      list.appendChild(li);
+
+      const opt = document.createElement('option');
+      opt.value = gw.name;
+      opt.textContent = gw.region ? `${gw.name} (${gw.region})` : gw.name;
+      select.appendChild(opt);
+    }
+
+    if (previousSelection && state.vpnGateways.some((g) => g.name === previousSelection)) {
+      select.value = previousSelection;
+    }
+  }
+
+  function renderVpnQr(qr) {
+    const container = document.getElementById('vpn-qr-container');
+    container.textContent = '';
+
+    if (!qr || !Array.isArray(qr.modules) || qr.modules.length === 0) {
+      container.appendChild(el('p', 'empty-note', 'QR matrix unavailable.'));
+      return;
+    }
+
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const quietZone = 4;
+    const size = qr.modules.length;
+    const dim = size + quietZone * 2;
+
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('class', 'vpn-qr-svg');
+    svg.setAttribute('viewBox', `0 0 ${dim} ${dim}`);
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'WireGuard configuration QR code');
+
+    const bgRect = document.createElementNS(svgNs, 'rect');
+    bgRect.setAttribute('class', 'vpn-qr-bg');
+    bgRect.setAttribute('x', '0');
+    bgRect.setAttribute('y', '0');
+    bgRect.setAttribute('width', String(dim));
+    bgRect.setAttribute('height', String(dim));
+    svg.appendChild(bgRect);
+
+    for (let r = 0; r < size; r += 1) {
+      const row = qr.modules[r];
+      if (!Array.isArray(row)) continue;
+      for (let c = 0; c < row.length; c += 1) {
+        if (row[c] !== 1) continue;
+        const rect = document.createElementNS(svgNs, 'rect');
+        rect.setAttribute('class', 'vpn-qr-module');
+        rect.setAttribute('x', String(c + quietZone));
+        rect.setAttribute('y', String(r + quietZone));
+        rect.setAttribute('width', '1');
+        rect.setAttribute('height', '1');
+        svg.appendChild(rect);
+      }
+    }
+
+    container.appendChild(svg);
+  }
+
+  function renderVpnConfigCard() {
+    const card = document.getElementById('vpn-config-card');
+    const titleEl = document.getElementById('vpn-config-title');
+    const metaEl = document.getElementById('vpn-config-meta');
+    const preEl = document.getElementById('vpn-config-text');
+    const selected = state.selectedVpnConfig;
+
+    if (!selected || !selected.configText) {
+      card.hidden = true;
+      preEl.textContent = '';
+      document.getElementById('vpn-qr-container').textContent = '';
+      return;
+    }
+
+    const dev = selected.device || {};
+    titleEl.textContent = `${dev.deviceId || 'Device'} · ${dev.gatewayName || 'Gateway'}`;
+    const ips = [dev.assignedIpv4, dev.assignedIpv6].filter(Boolean).join(', ');
+    metaEl.textContent = ips
+      ? `Tunnel IP ${ips} · Expires ${formatTimestamp(dev.expiresAt)}`
+      : `Expires ${formatTimestamp(dev.expiresAt)}`;
+    preEl.textContent = selected.configText;
+    renderVpnQr(selected.qr);
+    card.hidden = false;
+  }
+
+  function renderVpnDevices() {
+    const tbody = document.getElementById('vpn-devices-list');
+    tbody.textContent = '';
+
+    if (state.vpnDevices.length === 0) {
+      const tr = document.createElement('tr');
+      const td = el('td', '', 'No VPN devices enrolled yet.');
+      td.colSpan = 5;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    for (const dev of state.vpnDevices) {
+      const tr = document.createElement('tr');
+      const isRevoked = dev.revokedAt !== null && dev.revokedAt !== undefined;
+
+      tr.appendChild(el('td', 'mono', dev.deviceId || ''));
+      tr.appendChild(el('td', '', dev.gatewayName || ''));
+      const ipLabel = [dev.assignedIpv4, dev.assignedIpv6].filter(Boolean).join(' / ') || 'Unassigned';
+      tr.appendChild(el('td', 'mono', ipLabel));
+      tr.appendChild(
+        el('td', '', isRevoked ? `Revoked (${formatTimestamp(dev.revokedAt)})` : formatTimestamp(dev.expiresAt))
+      );
+
+      const actionsTd = document.createElement('td');
+      const actionsWrap = el('div', 'vpn-device-actions');
+
+      if (!isRevoked) {
+        const showBtn = el('button', 'btn btn-secondary btn-small', 'Show config and QR');
+        showBtn.type = 'button';
+        showBtn.addEventListener('click', () => {
+          withBusyButton(showBtn, async () => {
+            showBanner('');
+            const query = `gateway=${encodeURIComponent(dev.gatewayName)}&device=${encodeURIComponent(dev.deviceId)}`;
+            const cfgRes = await apiRequest(`/api/vpn/config?${query}`);
+            state.selectedVpnConfig = cfgRes;
+            renderVpnConfigCard();
+          }).catch((err) => showBanner(err.message, true));
+        });
+        actionsWrap.appendChild(showBtn);
+
+        const revokeBtn = el('button', 'btn btn-quiet btn-small', 'Revoke');
+        revokeBtn.type = 'button';
+        revokeBtn.addEventListener('click', () => {
+          withBusyButton(revokeBtn, async () => {
+            showBanner('');
+            await apiRequest('/api/vpn/revoke', {
+              method: 'POST',
+              body: { gateway: dev.gatewayName, deviceId: dev.deviceId }
+            });
+            if (
+              state.selectedVpnConfig &&
+              state.selectedVpnConfig.device &&
+              state.selectedVpnConfig.device.deviceId === dev.deviceId &&
+              state.selectedVpnConfig.device.gatewayName === dev.gatewayName
+            ) {
+              state.selectedVpnConfig = null;
+              renderVpnConfigCard();
+            }
+            await loadVpn();
+            showBanner(`Revoked VPN device ${dev.deviceId}.`);
+          }).catch((err) => showBanner(err.message, true));
+        });
+        actionsWrap.appendChild(revokeBtn);
+      } else {
+        actionsWrap.appendChild(el('span', 'tag', 'Revoked'));
+      }
+
+      actionsTd.appendChild(actionsWrap);
+      tr.appendChild(actionsTd);
+      tbody.appendChild(tr);
+    }
+  }
+
+  async function loadVpn() {
+    const [gwData, devData] = await Promise.all([
+      apiRequest('/api/vpn/gateways'),
+      apiRequest('/api/vpn/devices')
+    ]);
+    state.vpnGateways = Array.isArray(gwData.gateways) ? gwData.gateways : [];
+    state.vpnDevices = Array.isArray(devData.devices) ? devData.devices : [];
+    renderVpnGateways();
+    renderVpnDevices();
+    renderVpnConfigCard();
+  }
+
   /* Identity and peers view */
 
   function appendIdentityRow(dl, label, value, copyLabel) {
@@ -598,7 +818,7 @@
   }
 
   async function refreshAll() {
-    await Promise.all([loadStatusAndPeers(), loadRooms(), loadMail(), loadRepos()]);
+    await Promise.all([loadStatusAndPeers(), loadRooms(), loadMail(), loadRepos(), loadVpn()]);
   }
 
   function wireEvents() {
@@ -818,6 +1038,84 @@
         await loadStatusAndPeers();
         showBanner('Peer registered.');
       }).catch((err) => showBanner(err.message, true));
+    });
+
+    document.getElementById('vpn-gateway-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const btn = document.getElementById('vpn-gw-save-btn');
+      withBusyButton(btn, async () => {
+        showBanner('');
+        const name = document.getElementById('vpn-gw-name-input').value.trim();
+        const gatewayEd25519Pub = document.getElementById('vpn-gw-pub-input').value.trim();
+        const controlUrl = document.getElementById('vpn-gw-control-input').value.trim() || null;
+        const feedKeyHex = document.getElementById('vpn-gw-feed-input').value.trim() || null;
+        const region = document.getElementById('vpn-gw-region-input').value.trim();
+
+        await apiRequest('/api/vpn/gateways', {
+          method: 'POST',
+          body: { name, gatewayEd25519Pub, controlUrl, feedKeyHex, region }
+        });
+        document.getElementById('vpn-gateway-form').reset();
+        await loadVpn();
+        showBanner(`Registered exit gateway ${name}.`);
+      }).catch((err) => showBanner(err.message, true));
+    });
+
+    const vpnSyncBtn = document.getElementById('vpn-sync-btn');
+    vpnSyncBtn.addEventListener('click', () => {
+      withBusyButton(vpnSyncBtn, async () => {
+        showBanner('');
+        const feedInput = document.getElementById('vpn-gw-feed-input').value.trim();
+        const gatewayFeedKeys = feedInput
+          ? feedInput.split(',').map((s) => s.trim()).filter(Boolean)
+          : [];
+        const res = await apiRequest('/api/vpn/gateways', {
+          method: 'POST',
+          body: { sync: true, gatewayFeedKeys }
+        });
+        await loadVpn();
+        showBanner(`Synchronized ${res.syncedCount || 0} VPN gateway feed(s).`);
+      }).catch((err) => showBanner(err.message, true));
+    });
+
+    document.getElementById('vpn-enroll-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const btn = document.getElementById('vpn-enroll-btn');
+      withBusyButton(btn, async () => {
+        showBanner('');
+        const gateway = document.getElementById('vpn-enroll-gateway-select').value.trim();
+        const deviceId = document.getElementById('vpn-enroll-device-input').value.trim();
+        const ttlDays = Number(document.getElementById('vpn-enroll-ttl-input').value || 90);
+        const enrolled = await apiRequest('/api/vpn/enroll', {
+          method: 'POST',
+          body: { gateway, deviceId, ttlDays }
+        });
+        state.selectedVpnConfig = enrolled;
+        document.getElementById('vpn-enroll-device-input').value = '';
+        await loadVpn();
+        showBanner(`Enrolled VPN device ${deviceId} on ${gateway}.`);
+      }).catch((err) => showBanner(err.message, true));
+    });
+
+    document.getElementById('vpn-config-copy-btn').addEventListener('click', () => {
+      if (!state.selectedVpnConfig || !state.selectedVpnConfig.configText) return;
+      copyText(state.selectedVpnConfig.configText, 'WireGuard configuration');
+    });
+
+    document.getElementById('vpn-config-download-btn').addEventListener('click', () => {
+      if (!state.selectedVpnConfig || !state.selectedVpnConfig.configText) return;
+      const dev = state.selectedVpnConfig.device || {};
+      const filename = `${dev.gatewayName || 'pineroot'}-${dev.deviceId || 'device'}.conf`;
+      const blob = new Blob([state.selectedVpnConfig.configText], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+      showBanner(`Downloaded ${filename}.`);
     });
   }
 

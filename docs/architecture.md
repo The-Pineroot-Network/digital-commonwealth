@@ -19,7 +19,7 @@ Pineroot uses blind community mailboxes run by independent volunteer operators. 
 
 The built-in app covers identity, invites, private rooms, mail and code sharing. The Pineroot layer on top of the peer-to-peer runtime is 300 lines of code.
 
-Builders on the network can create new tools on top of that layer. Members can share reading rooms and publishing apps straight from computer to computer.
+Builders on the network can create new tools on top of that layer. Members can share reading rooms and publishing apps straight from computer to computer, while optional operator gateways provide `@pineroot.net` outside email and WireGuard VPN exit tunnels.
 
 END: SIMPLE -->
 
@@ -79,7 +79,8 @@ Builders distribute apps directly over `pear://` links.
 
 Tier 1 services are `ChannelsService` for encrypted rooms and opt-in public archives, `MailService` for private mail and `GitExchangeService` for P2P `git bundle` sharing.
 Internal member-to-member mail runs peer-to-peer (`[INTERNAL-E2EE]`).
-The [`you@pineroot.net` mail bridge](future-legacy-services.md) seals outside SMTP mail to the member's X25519 public key in RAM and writes zero plaintext to disk.
+The [`you@pineroot.net` mail bridge](future-legacy-services.md) (`commonwealth-mail-bridge`) seals outside SMTP mail to the member's X25519 public key in RAM, relays authenticated outbound mail (`POST /v1/outbound`) and writes zero plaintext to disk.
+The Charter-backed WireGuard exit gateway (`commonwealth-vpn-gateway`) routes enrolled member device traffic through kernel `wg0` using `vpn:exit` device subkeys.
 Tier 2 bridges export public data only.
 Urbit links `%commonwealth` ships with two-way Ed25519 proofs, and Nostr exports public announcements.
 
@@ -102,7 +103,7 @@ Off-site mirrors preserve full state for a rebuild onto a replacement Linux host
 ## Operator packaging and six-shard CI
 
 Operators run `commonwealth/cli/operator_daemon.js` directly on host Linux UDP sockets.
-Declarative NixOS configurations in [flake.nix](../flake.nix) and [nix/module.nix](../nix/module.nix) build reproducible VPS hosts, custom ISO installers and outbound-only private mirrors.
+Declarative NixOS configurations in [flake.nix](../flake.nix), [nix/module.nix](../nix/module.nix), [nix/mail-bridge-module.nix](../nix/mail-bridge-module.nix) and [nix/vpn-gateway-module.nix](../nix/vpn-gateway-module.nix) build reproducible VPS hosts, custom ISO installers, outbound-only private mirrors, mail bridges and WireGuard VPN gateways.
 Operators on standard Ubuntu or Debian hosts use the plain `systemd` installer in [deploy/README.md](../deploy/README.md) and [scripts/bootstrap-operator.sh](../scripts/bootstrap-operator.sh).
 Portable six-shard CI via [scripts/run-shard.sh](../scripts/run-shard.sh) runs locally, on GitHub Actions or on self-hosted Forgejo.
 

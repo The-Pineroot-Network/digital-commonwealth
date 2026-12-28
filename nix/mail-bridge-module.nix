@@ -60,6 +60,24 @@ in
       description = "HTTP POST path accepting Svix-signed Resend inbound webhooks.";
     };
 
+    enableOutboundRelay = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable authenticated outbound mail relay for active charter members.";
+    };
+
+    outboundPath = lib.mkOption {
+      type = lib.types.str;
+      default = "/v1/outbound";
+      description = "HTTP POST path accepting Ed25519-signed outbound mail relay requests.";
+    };
+
+    outboundRateLimitPerHour = lib.mkOption {
+      type = lib.types.ints.positive;
+      default = 20;
+      description = "Maximum authenticated outbound messages relayed per member within a 1-hour sliding window.";
+    };
+
     swarmHost = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;
@@ -110,6 +128,10 @@ in
         assertion = cfg.charterPubHex == null || builtins.match "[0-9a-fA-F]{64}" cfg.charterPubHex != null;
         message = "services.commonwealth-mail-bridge.charterPubHex must be a 64-character hex string when set.";
       }
+      {
+        assertion = lib.hasPrefix "/" cfg.outboundPath;
+        message = "services.commonwealth-mail-bridge.outboundPath must start with \"/\".";
+      }
     ];
 
     environment.systemPackages = [ cfg.package ];
@@ -149,6 +171,9 @@ in
           CW_WEBHOOK_BIND_HOST = cfg.webhookBindHost;
           CW_WEBHOOK_PORT = toString cfg.webhookPort;
           CW_WEBHOOK_PATH = cfg.webhookPath;
+          CW_ENABLE_OUTBOUND_RELAY = lib.boolToString cfg.enableOutboundRelay;
+          CW_OUTBOUND_PATH = cfg.outboundPath;
+          CW_OUTBOUND_RATE_LIMIT_PER_HOUR = toString cfg.outboundRateLimitPerHour;
           CW_SWARM_PORT = toString cfg.swarmPort;
         }
         // lib.optionalAttrs (cfg.charterPubHex != null) {
@@ -185,17 +210,25 @@ in
 
     services.caddy = lib.mkIf (cfg.tlsHostname != null) {
       enable = true;
-      virtualHosts.${cfg.tlsHostname}.extraConfig = ''
-        handle ${cfg.webhookPath} {
-          reverse_proxy ${cfg.webhookBindHost}:${toString cfg.webhookPort}
-        }
-        handle /healthz {
-          reverse_proxy ${cfg.webhookBindHost}:${toString cfg.webhookPort}
-        }
-        handle {
-          respond "Not found" 404
-        }
-      '';
+      virtualHosts.${cfg.tlsHostname}.extraConfig =
+        ''
+          handle ${cfg.webhookPath} {
+            reverse_proxy ${cfg.webhookBindHost}:${toString cfg.webhookPort}
+          }
+        ''
+        + lib.optionalString cfg.enableOutboundRelay ''
+          handle ${cfg.outboundPath} {
+            reverse_proxy ${cfg.webhookBindHost}:${toString cfg.webhookPort}
+          }
+        ''
+        + ''
+          handle /healthz {
+            reverse_proxy ${cfg.webhookBindHost}:${toString cfg.webhookPort}
+          }
+          handle {
+            respond "Not found" 404
+          }
+        '';
     };
   };
 }
