@@ -6,6 +6,7 @@ const { parseArgs } = require('node:util');
 
 const { parseNumericEndpoint } = require('../packages/mesh');
 const { MemberClientSession } = require('../client/session');
+const { renderQrTerminal } = require('../bridges/wireguard/qr');
 
 class CliCommandError extends Error {
   constructor(message, code = 'CLI_USAGE_ERROR') {
@@ -58,6 +59,15 @@ function parseNonNegativeInt(raw, fallback, flagName) {
   const trimmed = String(raw).trim();
   if (!/^\d+$/.test(trimmed)) {
     throw new CliCommandError(`${flagName} must be a non-negative integer`);
+  }
+  return Number(trimmed);
+}
+
+function parsePositiveInt(raw, fallback, flagName) {
+  if (raw === undefined) return fallback;
+  const trimmed = String(raw).trim();
+  if (!/^\d+$/.test(trimmed) || Number(trimmed) < 1) {
+    throw new CliCommandError(`${flagName} must be a positive integer`);
   }
   return Number(trimmed);
 }
@@ -139,6 +149,19 @@ async function resolveResendApiKey(values) {
   return undefined;
 }
 
+function resolveMailRelayUrl(values) {
+  if (typeof values['mail-relay-url'] === 'string' && values['mail-relay-url'].trim().length > 0) {
+    return values['mail-relay-url'].trim();
+  }
+  if (
+    typeof process.env.CW_MAIL_RELAY_URL === 'string' &&
+    process.env.CW_MAIL_RELAY_URL.trim().length > 0
+  ) {
+    return process.env.CW_MAIL_RELAY_URL.trim();
+  }
+  return undefined;
+}
+
 function resolveMemberDir(values) {
   const raw =
     typeof values.dir === 'string' && values.dir.trim().length > 0
@@ -160,8 +183,8 @@ async function openSessionFromValues(values, extra = {}) {
   const ledgerPath = values.ledger ? path.resolve(values.ledger.trim()) : undefined;
   const charterFeedKeyHex = values['charter-feed'] ? values['charter-feed'].trim() : undefined;
   const localDomain = values.domain ? values.domain.trim() : undefined;
-  const gatewayFeedKeys = splitCsv(values['gateway-feed']);
-  const trustedGatewayEd25519Pubs = splitCsv(values['gateway-pub']);
+  const gatewayFeedKeys = extra.isVpnCommand ? [] : splitCsv(values['gateway-feed']);
+  const trustedGatewayEd25519Pubs = extra.isVpnCommand ? [] : splitCsv(values['gateway-pub']);
 
   let resendBridge;
   if (extra.resendApiKey) {
@@ -179,6 +202,7 @@ async function openSessionFromValues(values, extra = {}) {
     ledgerPath,
     charterFeedKeyHex,
     localDomain,
+    mailRelayUrl: extra.mailRelayUrl,
     gatewayFeedKeys: gatewayFeedKeys.length > 0 ? gatewayFeedKeys : undefined,
     trustedGatewayEd25519Pubs:
       trustedGatewayEd25519Pubs.length > 0 ? trustedGatewayEd25519Pubs : undefined,
@@ -515,7 +539,8 @@ async function handleMail(args, io, globalJson) {
         'acknowledge-gateway': { type: 'boolean', default: false },
         'resend-api-key': { type: 'string' },
         'resend-api-key-file': { type: 'string' },
-        'resend-from': { type: 'string' }
+        'resend-from': { type: 'string' },
+        'mail-relay-url': { type: 'string' }
       }
     });
     const asJson = Boolean(globalJson || values.json);
@@ -526,9 +551,11 @@ async function handleMail(args, io, globalJson) {
     }
 
     const resendApiKey = await resolveResendApiKey(values);
+    const mailRelayUrl = resolveMailRelayUrl(values);
     const session = await openSessionFromValues(values, {
       resendApiKey,
-      resendFrom: values['resend-from']
+      resendFrom: values['resend-from'],
+      mailRelayUrl
     });
     try {
       const sent = await session.sendMail({
@@ -558,7 +585,8 @@ async function handleMail(args, io, globalJson) {
         gateway: { type: 'string' },
         'gateway-feed': { type: 'string' },
         'gateway-pub': { type: 'string' },
-        'min-blocks': { type: 'string' }
+        'min-blocks': { type: 'string' },
+        'mail-relay-url': { type: 'string' }
       }
     });
     const asJson = Boolean(globalJson || values.json);
@@ -566,7 +594,9 @@ async function handleMail(args, io, globalJson) {
     const gatewayFeedKeys = [...splitCsv(values.gateway), ...splitCsv(values['gateway-feed'])];
     const minBlocks = parseNonNegativeInt(values['min-blocks'], 0, '--min-blocks');
 
-    const session = await openSessionFromValues(values);
+    const session = await openSessionFromValues(values, {
+      mailRelayUrl: resolveMailRelayUrl(values)
+    });
     try {
       const res = await session.syncMail({ senderFeedKeys, gatewayFeedKeys, minBlocks });
       emitOutput(io, asJson, { ok: true, ...res }, [
@@ -590,7 +620,8 @@ async function handleMail(args, io, globalJson) {
         gateway: { type: 'string' },
         'gateway-feed': { type: 'string' },
         'gateway-pub': { type: 'string' },
-        'min-blocks': { type: 'string' }
+        'min-blocks': { type: 'string' },
+        'mail-relay-url': { type: 'string' }
       }
     });
     const asJson = Boolean(globalJson || values.json);
@@ -598,7 +629,9 @@ async function handleMail(args, io, globalJson) {
     const gatewayFeedKeys = [...splitCsv(values.gateway), ...splitCsv(values['gateway-feed'])];
     const minBlocks = parseNonNegativeInt(values['min-blocks'], 0, '--min-blocks');
 
-    const session = await openSessionFromValues(values);
+    const session = await openSessionFromValues(values, {
+      mailRelayUrl: resolveMailRelayUrl(values)
+    });
     try {
       let messages;
       if (values.sync || senderFeedKeys.length > 0 || gatewayFeedKeys.length > 0) {
@@ -625,10 +658,15 @@ async function handleMail(args, io, globalJson) {
     args: rest,
     allowPositionals: false,
     strict: true,
-    options: { ...SESSION_OPTIONS }
+    options: {
+      ...SESSION_OPTIONS,
+      'mail-relay-url': { type: 'string' }
+    }
   });
   const asJson = Boolean(globalJson || values.json);
-  const session = await openSessionFromValues(values);
+  const session = await openSessionFromValues(values, {
+    mailRelayUrl: resolveMailRelayUrl(values)
+  });
   try {
     const messages = await session.listSentMail();
     const lines =
@@ -731,6 +769,271 @@ async function handleGit(args, io, globalJson) {
   }
 }
 
+async function writeSecureConfigFile(outPathRaw, configText) {
+  const outPath = path.resolve(outPathRaw.trim());
+  await fs.mkdir(path.dirname(outPath), { recursive: true, mode: 0o700 });
+  await fs.writeFile(outPath, configText, { encoding: 'utf8', mode: 0o600 });
+  await fs.chmod(outPath, 0o600);
+  return outPath;
+}
+
+async function handleVpn(args, io, globalJson) {
+  const { action, rest } = splitActionAndFlags(args, 'vpn', [
+    'gateway-add',
+    'gateways',
+    'enroll',
+    'list',
+    'revoke',
+    'config'
+  ]);
+
+  if (action === 'gateway-add') {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        ...SESSION_OPTIONS,
+        name: { type: 'string' },
+        'gateway-pub': { type: 'string' },
+        'control-url': { type: 'string' },
+        feed: { type: 'string' },
+        region: { type: 'string' },
+        'wg-endpoint': { type: 'string' },
+        'wg-pub': { type: 'string' }
+      }
+    });
+    const asJson = Boolean(globalJson || values.json);
+    const name = requireOption(values, 'name');
+    const gatewayEd25519Pub = requireOption(values, 'gateway-pub');
+
+    const session = await openSessionFromValues(values, { isVpnCommand: true });
+    try {
+      const gateway = await session.registerVpnGateway({
+        name,
+        gatewayEd25519Pub,
+        controlUrl: values['control-url'] ? values['control-url'].trim() : null,
+        feedKeyHex: values.feed ? values.feed.trim() : null,
+        region: values.region ? values.region.trim() : '',
+        wgEndpoint: values['wg-endpoint'] ? values['wg-endpoint'].trim() : null,
+        gatewayWgPubBase64: values['wg-pub'] ? values['wg-pub'].trim() : null
+      });
+      emitOutput(io, asJson, { ok: true, gateway }, [
+        `Registered VPN gateway "${gateway.name}" (${gateway.gatewayEd25519Pub})`
+      ]);
+      return 0;
+    } finally {
+      await session.close();
+    }
+  }
+
+  if (action === 'gateways') {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        ...SESSION_OPTIONS,
+        sync: { type: 'boolean', default: false },
+        feed: { type: 'string' }
+      }
+    });
+    const asJson = Boolean(globalJson || values.json);
+    const feedKeys = splitCsv(values.feed);
+
+    const session = await openSessionFromValues(values, { isVpnCommand: true });
+    try {
+      let payload;
+      if (values.sync || feedKeys.length > 0) {
+        const synced = await session.syncVpnGateways({ gatewayFeedKeys: feedKeys });
+        payload = { ok: true, syncedCount: synced.syncedCount, gateways: synced.gateways };
+      } else {
+        payload = { ok: true, gateways: session.listVpnGateways() };
+      }
+      const lines =
+        payload.gateways.length === 0
+          ? ['No VPN gateways registered']
+          : payload.gateways.map(
+              (g) =>
+                `${g.name}${g.region ? ` [${g.region}]` : ''} ${g.wgEndpoint || '(no endpoint)'} (${g.gatewayEd25519Pub})`
+            );
+      emitOutput(io, asJson, payload, lines);
+      return 0;
+    } finally {
+      await session.close();
+    }
+  }
+
+  if (action === 'enroll') {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        ...SESSION_OPTIONS,
+        gateway: { type: 'string' },
+        device: { type: 'string' },
+        'ttl-days': { type: 'string' },
+        'allowed-ips': { type: 'string' },
+        out: { type: 'string' },
+        qr: { type: 'boolean', default: false }
+      }
+    });
+    const asJson = Boolean(globalJson || values.json);
+    const gateway = requireOption(values, 'gateway');
+    const deviceId = requireOption(values, 'device');
+    const ttlDays = parsePositiveInt(values['ttl-days'], 90, '--ttl-days');
+    const allowedIps = values['allowed-ips'] ? values['allowed-ips'].trim() : '0.0.0.0/0, ::/0';
+
+    const session = await openSessionFromValues(values, { isVpnCommand: true });
+    try {
+      const enrolled = await session.enrollVpnDevice({
+        gateway,
+        deviceId,
+        ttlDays,
+        allowedIps
+      });
+      let exportedPath = null;
+      if (values.out && values.out.trim().length > 0) {
+        exportedPath = await writeSecureConfigFile(values.out, enrolled.configText);
+      }
+      const qrTerminal = values.qr ? renderQrTerminal(enrolled.configText) : null;
+      const lines = [
+        `Enrolled VPN device "${enrolled.device.deviceId}" on gateway "${enrolled.gateway.name}"`,
+        `Tunnel IPv4: ${enrolled.device.assignedIpv4}`,
+        ...(enrolled.device.assignedIpv6 ? [`Tunnel IPv6: ${enrolled.device.assignedIpv6}`] : []),
+        `Config written: ${enrolled.configPath}`,
+        ...(exportedPath ? [`Exported config: ${exportedPath}`] : []),
+        ...(qrTerminal ? ['', qrTerminal] : [])
+      ];
+      emitOutput(
+        io,
+        asJson,
+        {
+          ok: true,
+          ...enrolled,
+          ...(exportedPath ? { exportedPath } : {}),
+          ...(qrTerminal ? { qrTerminal } : {})
+        },
+        lines
+      );
+      return 0;
+    } finally {
+      await session.close();
+    }
+  }
+
+  if (action === 'list') {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        ...SESSION_OPTIONS,
+        gateway: { type: 'string' },
+        remote: { type: 'boolean', default: false }
+      }
+    });
+    const asJson = Boolean(globalJson || values.json);
+    const session = await openSessionFromValues(values, { isVpnCommand: true });
+    try {
+      const devices = await session.listVpnDevices({
+        gateway: values.gateway ? values.gateway.trim() : null,
+        remote: Boolean(values.remote)
+      });
+      const lines =
+        devices.length === 0
+          ? ['No VPN devices enrolled']
+          : devices.map(
+              (d) =>
+                `${d.deviceId} (${d.gatewayName}) ${d.assignedIpv4 || ''}${d.revokedAt ? ' [revoked]' : ' [active]'}`
+            );
+      emitOutput(io, asJson, { ok: true, devices }, lines);
+      return 0;
+    } finally {
+      await session.close();
+    }
+  }
+
+  if (action === 'revoke') {
+    const { values } = parseArgs({
+      args: rest,
+      allowPositionals: false,
+      strict: true,
+      options: {
+        ...SESSION_OPTIONS,
+        gateway: { type: 'string' },
+        device: { type: 'string' },
+        reason: { type: 'string' }
+      }
+    });
+    const asJson = Boolean(globalJson || values.json);
+    const gateway = requireOption(values, 'gateway');
+    const deviceId = requireOption(values, 'device');
+
+    const session = await openSessionFromValues(values, { isVpnCommand: true });
+    try {
+      const result = await session.revokeVpnDevice({
+        gateway,
+        deviceId,
+        reason: values.reason ? values.reason.trim() : 'revoked'
+      });
+      emitOutput(io, asJson, result, [
+        `Revoked VPN device "${result.deviceId}" on gateway "${result.gatewayName}"`
+      ]);
+      return 0;
+    } finally {
+      await session.close();
+    }
+  }
+
+  // config
+  const { values } = parseArgs({
+    args: rest,
+    allowPositionals: false,
+    strict: true,
+    options: {
+      ...SESSION_OPTIONS,
+      gateway: { type: 'string' },
+      device: { type: 'string' },
+      out: { type: 'string' },
+      qr: { type: 'boolean', default: false }
+    }
+  });
+  const asJson = Boolean(globalJson || values.json);
+  const gateway = requireOption(values, 'gateway');
+  const deviceId = requireOption(values, 'device');
+
+  const session = await openSessionFromValues(values, { isVpnCommand: true });
+  try {
+    const result = await session.getVpnDeviceConfig({ gateway, deviceId });
+    let exportedPath = null;
+    if (values.out && values.out.trim().length > 0) {
+      exportedPath = await writeSecureConfigFile(values.out, result.configText);
+    }
+    const qrTerminal = values.qr ? renderQrTerminal(result.configText) : null;
+    const lines = [
+      result.configText.trimEnd(),
+      ...(exportedPath ? [`Exported config: ${exportedPath}`] : []),
+      ...(qrTerminal ? ['', qrTerminal] : [])
+    ];
+    emitOutput(
+      io,
+      asJson,
+      {
+        ok: true,
+        ...result,
+        ...(exportedPath ? { exportedPath } : {}),
+        ...(qrTerminal ? { qrTerminal } : {})
+      },
+      lines
+    );
+    return 0;
+  } finally {
+    await session.close();
+  }
+}
+
 async function handleApp(args, io, globalJson) {
   const { values } = parseArgs({
     args,
@@ -743,6 +1046,7 @@ async function handleApp(args, io, globalJson) {
       'resend-api-key': { type: 'string' },
       'resend-api-key-file': { type: 'string' },
       'resend-from': { type: 'string' },
+      'mail-relay-url': { type: 'string' },
       'gateway-feed': { type: 'string' },
       'gateway-pub': { type: 'string' },
       'launch-url-file': { type: 'string' },
@@ -770,9 +1074,11 @@ async function handleApp(args, io, globalJson) {
   const launchUrlFile = rawLaunchUrlFile ? path.resolve(rawLaunchUrlFile) : null;
 
   const resendApiKey = await resolveResendApiKey(values);
+  const mailRelayUrl = resolveMailRelayUrl(values);
   const session = await openSessionFromValues(values, {
     resendApiKey,
-    resendFrom: values['resend-from']
+    resendFrom: values['resend-from'],
+    mailRelayUrl
   });
 
   let webServer = null;
@@ -854,5 +1160,6 @@ module.exports = {
   handleRoom,
   handleMail,
   handleGit,
+  handleVpn,
   handleApp
 };

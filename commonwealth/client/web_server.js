@@ -359,6 +359,39 @@ async function handleApiRoute(req, res, pathname, url, session) {
       sendJson(res, 200, { ok: true, repo: await session.cloneRepo(body) });
       return;
     }
+    if (method === 'GET' && pathname === '/api/vpn/gateways') {
+      sendJson(res, 200, { ok: true, gateways: await session.listVpnGateways() });
+      return;
+    }
+    if (method === 'POST' && pathname === '/api/vpn/gateways') {
+      if (body.sync === true) {
+        sendJson(res, 200, { ok: true, ...(await session.syncVpnGateways(body)) });
+      } else {
+        sendJson(res, 200, { ok: true, gateway: await session.registerVpnGateway(body) });
+      }
+      return;
+    }
+    if (method === 'GET' && pathname === '/api/vpn/devices') {
+      const gateway = url.searchParams.get('gateway') || null;
+      const remote = url.searchParams.get('remote') === '1';
+      sendJson(res, 200, { ok: true, devices: await session.listVpnDevices({ gateway, remote }) });
+      return;
+    }
+    if (method === 'POST' && pathname === '/api/vpn/enroll') {
+      sendJson(res, 200, { ok: true, ...(await session.enrollVpnDevice(body)) });
+      return;
+    }
+    if (method === 'POST' && pathname === '/api/vpn/revoke') {
+      sendJson(res, 200, { ok: true, ...(await session.revokeVpnDevice(body)) });
+      return;
+    }
+    if (method === 'GET' && pathname === '/api/vpn/config') {
+      const gateway = url.searchParams.get('gateway') || '';
+      const device = url.searchParams.get('device') || '';
+      const result = await session.getVpnDeviceConfig({ gateway, deviceId: device });
+      sendJson(res, 200, { ok: true, ...result });
+      return;
+    }
 
     sendErrorJson(res, 404, 'NOT_FOUND', 'API endpoint not found');
   } catch (err) {

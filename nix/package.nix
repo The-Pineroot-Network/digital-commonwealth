@@ -64,6 +64,8 @@ buildNpmPackage {
       --add-flags "$appDir/cli/operator_daemon.js"
     makeWrapper ${nodejs}/bin/node "$out/bin/commonwealth-mail-bridge" \
       --add-flags "$appDir/cli/mail_bridge_daemon.js"
+    makeWrapper ${nodejs}/bin/node "$out/bin/commonwealth-vpn-gateway" \
+      --add-flags "$appDir/cli/vpn_gateway_daemon.js"
     makeWrapper ${nodejs}/bin/node "$out/bin/cw" \
       --add-flags "$appDir/cli/cw.js"
 

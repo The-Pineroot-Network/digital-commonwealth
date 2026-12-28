@@ -35,6 +35,7 @@ const {
   handleRoom,
   handleMail,
   handleGit,
+  handleVpn,
   handleApp
 } = require('./client_commands');
 
@@ -64,9 +65,10 @@ Commands:
   status          --dir <memberDir> [--passphrase <pw> | --passphrase-file <file>] [--json]
   peer            <add|list> --dir <memberDir> [--profile <path> | --member-id <id> --ed25519-pub <hex> --x25519-pub <hex>] [--mail-feed <hex>] [--room-key-feed <hex>] [--json]
   room            <create|list|post|read|sync|watch> --dir <memberDir> [--slug <slug>] [--text <msg>] [--members <idOrLabel,...>] [--writer <hex,...>] [--from <hex,...>] [--json]
-  mail            <send|inbox|sent|sync> --dir <memberDir> [--to <memberOrEmail>] [--subject <text>] [--body <text>] [--acknowledge-gateway] [--from <hex,...>] [--json]
+  mail            <send|inbox|sent|sync> --dir <memberDir> [--to <memberOrEmail>] [--subject <text>] [--body <text>] [--acknowledge-gateway] [--mail-relay-url <url>] [--from <hex,...>] [--json]
   git             <publish|clone|list> --dir <memberDir> [--repo <dir> --slug <slug> | --feed <hex> --target <dir>] [--json]
-  app             --dir <memberDir> [--host 127.0.0.1] [--port 49740] [--json]
+  vpn             <gateway-add|gateways|enroll|list|revoke|config> --dir <memberDir> [--gateway <nameOrPub>] [--device <id>] [--qr] [--json]
+  app             --dir <memberDir> [--host 127.0.0.1] [--port 49740] [--mail-relay-url <url>] [--json]
 `;
 
 function requireStringOption(values, name) {
@@ -875,6 +877,7 @@ const COMMAND_HANDLERS = {
   room: handleRoom,
   mail: handleMail,
   git: handleGit,
+  vpn: handleVpn,
   app: handleApp
 };
 

@@ -15,6 +15,10 @@ Your private keys stay on your own hardware, so no volunteer host or founder can
 
 Volunteer relay servers pass locked mail and offline updates, and they have no power to read messages, mint invites, censor rooms or outvote stewards. An outsider spinning up hundreds of servers gains no vote. If a founder disappears or loses trust, members can carry their existing identities and history to a fresh steward team in minutes.
 
+## Private browsing through exit gateways
+
+When a member enrolls a laptop or phone on an operator's WireGuard exit gateway, the device receives its own scoped key separate from their mail keys. Gateways keep zero traffic logs, block direct email sending ports to stop spam abuse, isolate the host's own management services from tunnel clients and drop tunnel access automatically if a membership ends or a device lease expires.
+
 ## Proven with automated disaster drills
 
 Pineroot's test suite runs four automated disaster drills:
@@ -35,8 +39,17 @@ END: SIMPLE -->
 | Private rooms and mail | Sender and recipient keyholders only | Decrypt `[INTERNAL-E2EE]` payloads or strip AEAD headers |
 | Public feeds and `pear://` apps | Signed publisher (Ed25519 and SHA-256) | Alter published archives or slip unsigned app updates past clients |
 | Operator nodes and backups | Each independent host operator (scrypt and AEAD) | Read another operator's raw state without its backup passphrase |
+| WireGuard VPN exit | Member device (`vpn:exit` subkey) and `CharterLedger` | Read mail keys, log tunnel traffic, reach host SSH or metrics or send outbound SMTP |
 
 Outside SMTP mail enters through the [`you@pineroot.net` mail bridge](future-legacy-services.md), which seals each message to the member's X25519 public key in RAM.
+
+### WireGuard VPN exit trust boundaries
+
+- Members enroll WireGuard peers using `delegateDeviceSubkey` with scope `vpn:exit`, keeping tunnel keys isolated from master Ed25519 and mail X25519 keys.
+- `commonwealth-vpn-gateway` runs as unprivileged user `commonwealth-vpn` with only `CAP_NET_ADMIN`, never reads `/etc/wireguard/wg0.key` and keeps zero traffic logs.
+- Reconciling `CharterLedger` removes peers automatically on `REVOKE_MEMBERSHIP`, device revocation or certificate expiry.
+- Firewall rules drop outbound TCP `25`, `465` and `587` from tunnel clients to block spam relay abuse.
+- Host-service isolation drops inbound tunnel traffic targeting host SSH, metrics and loopback services, allowing only ICMP and local Unbound DNS on the gateway IP.
 
 ### Visible network metadata
 

@@ -74,6 +74,7 @@ required_files = [
     "nix/package.nix",
     "nix/module.nix",
     "nix/mail-bridge-module.nix",
+    "nix/vpn-gateway-module.nix",
     "nix/disko.nix",
     "scripts/kexec-install-operator.sh",
     "deploy/systemd/commonwealth-operator.service",
@@ -123,6 +124,7 @@ PY
       nix_out="$(nix build --no-write-lock-file --no-link --print-out-paths .#commonwealth-operator)"
       "${nix_out}/bin/commonwealth-operator" --help >/dev/null
       "${nix_out}/bin/commonwealth-mail-bridge" --help >/dev/null
+      "${nix_out}/bin/commonwealth-vpn-gateway" --help >/dev/null
       "${nix_out}/bin/cw" --help >/dev/null
 
       python3 -B - "${nix_out}" <<'PY'
@@ -183,6 +185,8 @@ PY
         .#nixosConfigurations.commonwealth-operator-iso.config.system.build.isoImage.drvPath >/dev/null
       nix eval --no-write-lock-file --raw \
         .#nixosConfigurations.commonwealth-operator-outbound.config.system.build.toplevel.drvPath >/dev/null
+      nix eval --no-write-lock-file --raw \
+        .#nixosConfigurations.commonwealth-vpn-gateway.config.system.build.toplevel.drvPath >/dev/null
     elif [[ "${CI:-}" == "true" ]]; then
       echo "nix binary required in CI" >&2
       exit 1

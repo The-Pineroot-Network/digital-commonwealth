@@ -28,12 +28,16 @@ const {
   BridgePolicyError,
   BridgeVerificationError,
   RESEND_BRIDGE_USER_AGENT,
+  MAIL_OUTBOUND_RELAY_DOMAIN,
+  DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR,
   decodeSvixSecret,
   verifyResendWebhookSignature,
   signResendWebhookPayload,
   extractEmailAddress,
   resolveCharterRecipients,
   stripHtmlToText,
+  createSignedOutboundRelayRequest,
+  sendOutboundRelayRequest,
   ResendMailBridge
 } = require('..');
 
@@ -405,6 +409,16 @@ test('End-to-end zero-plaintext-at-rest Resend bridge: inbound webhook, offline 
     assert.equal(healthJson.domain, 'pineroot.net');
     assert.equal(healthJson.gatewayFeedKeyHex, bridge.gatewayFeedKeyHex);
     assert.equal(healthJson.gatewayEd25519Pub, bridge.bridgeIdentity.ed25519Pub);
+    assert.equal(healthJson.outboundRelayEnabled, false);
+    assert.equal(healthJson.outboundPath, null);
+
+    // Outbound relay endpoint returns 404 when disabled by default
+    const disabledOutboundResp = await fetch(`http://127.0.0.1:${webhookServer.port}/v1/outbound`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    });
+    assert.equal(disabledOutboundResp.status, 404);
 
     // Non-email.received events are acknowledged without fetching or appending
     const ignoredBody = JSON.stringify({ type: 'email.delivered', data: { email_id: 'other_1' } });
@@ -632,6 +646,328 @@ test('End-to-end zero-plaintext-at-rest Resend bridge: inbound webhook, offline 
     if (aliceNode) await aliceNode.close().catch(() => {});
     if (bridgeMeshNode) await bridgeMeshNode.close().catch(() => {});
     if (operatorB) await operatorB.close().catch(() => {});
+    if (founderA) await founderA.close().catch(() => {});
+    await bs.close().catch(() => {});
+    await new Promise((resolve) => mockResendServer.close(() => resolve()));
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('Authenticated outbound HTTP relay: verification, anti-spoofing, revocation, replay, rate limit and zero plaintext on disk', async () => {
+  assert.equal(MAIL_OUTBOUND_RELAY_DOMAIN, 'cw:mail-outbound-relay:v1');
+  assert.equal(DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR, 20);
+
+  const root = await mkdtemp(join(tmpdir(), 'cw-resend-outbound-'));
+  const bs = new BootstrapNode({ host: '127.0.0.1', port: 0 });
+  const sendApiKey = 're_send_phase2_key_001';
+  const outboundSubject = 'OutboundSecretSubject-44120';
+  const outboundBody = 'OutboundSecretBody-88321';
+  const mockSendRequests = [];
+  let sendCounter = 0;
+
+  const mockResendServer = http.createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/emails') {
+      if (req.headers.authorization !== `Bearer ${sendApiKey}`) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ message: 'Unauthorized' }));
+        return;
+      }
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        sendCounter += 1;
+        mockSendRequests.push({
+          idempotencyKey: req.headers['idempotency-key'],
+          body: JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ id: `re_phase2_${sendCounter}` }));
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  let founderA;
+  let bridgeMeshNode;
+  let serverHandle;
+
+  try {
+    await new Promise((resolve, reject) => {
+      mockResendServer.once('error', reject);
+      mockResendServer.listen(0, '127.0.0.1', resolve);
+    });
+    const mockResendBaseUrl = `http://127.0.0.1:${mockResendServer.address().port}`;
+
+    await bs.start();
+    const bootstrap = [bs.bootstrapEntry];
+
+    founderA = new CommonwealthRuntime({
+      nodeId: 'founder-outbound',
+      storageDir: join(root, 'founder'),
+      bootstrap
+    });
+    bridgeMeshNode = new OperatorMeshNode({
+      nodeId: 'bridge-outbound',
+      storageDir: join(root, 'bridge'),
+      bootstrap
+    });
+    await Promise.all([founderA.start(), bridgeMeshNode.start()]);
+
+    const steward = generateEd25519Keypair();
+    const alice = createMemberIdentity({ label: 'Alice' });
+    const bob = createMemberIdentity({ label: 'Bob' });
+
+    await founderA.applyCharterOp(
+      createSignedCharterOp({
+        seq: 0,
+        timestamp: 1000,
+        type: 'GENESIS',
+        payload: {
+          commonwealthName: 'The Pineroot Network',
+          threshold: 1,
+          stewards: { s1: steward.publicKeyHex }
+        },
+        signers: [{ stewardId: 's1', seedHex: steward.seedHex }]
+      })
+    );
+    await founderA.applyCharterOp(
+      createSignedCharterOp({
+        seq: 1,
+        timestamp: 1001,
+        type: 'ADMIT_MEMBER',
+        payload: {
+          memberId: alice.id,
+          label: alice.label,
+          ed25519Pub: alice.ed25519Pub,
+          x25519Pub: alice.x25519Pub,
+          scopes: ['publishing:write']
+        },
+        signers: [{ stewardId: 's1', seedHex: steward.seedHex }]
+      })
+    );
+    await founderA.applyCharterOp(
+      createSignedCharterOp({
+        seq: 2,
+        timestamp: 1002,
+        type: 'ADMIT_MEMBER',
+        payload: {
+          memberId: bob.id,
+          label: bob.label,
+          ed25519Pub: bob.ed25519Pub,
+          x25519Pub: bob.x25519Pub,
+          scopes: ['publishing:write']
+        },
+        signers: [{ stewardId: 's1', seedHex: steward.seedHex }]
+      })
+    );
+
+    const bridge = new ResendMailBridge({
+      meshNode: bridgeMeshNode,
+      charterLedger: founderA.charterLedger,
+      domain: 'pineroot.net',
+      apiBaseUrl: mockResendBaseUrl,
+      sendApiKey,
+      enableOutboundRelay: true,
+      outboundRateLimitPerHour: 2
+    });
+    await bridge.start();
+    serverHandle = await bridge.startWebhookServer({ host: '127.0.0.1', port: 0 });
+
+    const baseRelayUrl = `http://127.0.0.1:${serverHandle.port}`;
+    const healthJson = await (await fetch(`${baseRelayUrl}/healthz`)).json();
+    assert.equal(healthJson.outboundRelayEnabled, true);
+    assert.equal(healthJson.outboundPath, '/v1/outbound');
+
+    const makeEnvelope = (id, overrides = {}) => ({
+      envelopeId: id,
+      toExternalAddress: 'partner@example.org',
+      subject: outboundSubject,
+      body: outboundBody,
+      replyTo: 'alice@pineroot.net',
+      inReplyTo: '<orig-1@example.org>',
+      confidentialityIndicator: EXTERNAL_INDICATOR,
+      queuedForTier3Gateway: true,
+      ...overrides
+    });
+
+    // 1. Authenticated outbound relay succeeds (base URL automatically appends /v1/outbound)
+    const req1 = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-1'),
+      fromDisplayName: 'Alice Example'
+    });
+    const res1 = await sendOutboundRelayRequest({
+      relayUrl: baseRelayUrl,
+      signedRequest: req1
+    });
+    assert.equal(res1.resendEmailId, 're_phase2_1');
+    assert.equal(res1.envelopeId, 'env-p2-1');
+    assert.equal(res1.from, 'Alice Example <alice@pineroot.net>');
+    assert.equal(res1.to, 'partner@example.org');
+    assert.equal(res1.confidentialityIndicator, EXTERNAL_INDICATOR);
+    assert.equal(mockSendRequests.length, 1);
+    assert.equal(mockSendRequests[0].idempotencyKey, 'pineroot-mail/env-p2-1');
+    assert.equal(mockSendRequests[0].body.subject, outboundSubject);
+    assert.equal(mockSendRequests[0].body.text, outboundBody);
+
+    // 2. Replay of exact same signed request is rejected (401 OUTBOUND_REPLAY_DETECTED)
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: req1
+      }),
+      (err) => err instanceof BridgeVerificationError && err.code === 'OUTBOUND_REPLAY_DETECTED'
+    );
+
+    // 3. Handle spoofing rejected (403 FROM_HANDLE_MISMATCH)
+    const spoofedAlice = { ...alice, label: 'bob' };
+    const spoofReq = createSignedOutboundRelayRequest({
+      identity: spoofedAlice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-spoof')
+    });
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: spoofReq
+      }),
+      (err) =>
+        err instanceof BridgePolicyError &&
+        err.code === 'FROM_HANDLE_MISMATCH' &&
+        err.details &&
+        err.details.status === 403
+    );
+
+    // 4. Expired timestamp rejected (401 OUTBOUND_TIMESTAMP_EXPIRED)
+    const expiredReq = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-expired'),
+      now: Math.floor(Date.now() / 1000) - 600
+    });
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: expiredReq
+      }),
+      (err) => err instanceof BridgeVerificationError && err.code === 'OUTBOUND_TIMESTAMP_EXPIRED'
+    );
+
+    // 5. Missing unencrypted gateway consent rejected (422 EXTERNAL_CONSENT_REQUIRED)
+    const noConsentReq = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-noconsent', { queuedForTier3Gateway: false })
+    });
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: noConsentReq
+      }),
+      (err) =>
+        err instanceof BridgePolicyError &&
+        err.code === 'EXTERNAL_CONSENT_REQUIRED' &&
+        err.details.status === 422
+    );
+
+    // 6. Invalid signature rejected (401 OUTBOUND_SIGNATURE_INVALID)
+    const tamperedReq = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-tamper')
+    });
+    tamperedReq.body = 'tampered';
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: tamperedReq
+      }),
+      (err) => err instanceof BridgeVerificationError && err.code === 'OUTBOUND_SIGNATURE_INVALID'
+    );
+
+    // 7. Revoked member rejected (401 MEMBER_NOT_ACTIVE)
+    await founderA.applyCharterOp(
+      createSignedCharterOp({
+        seq: 3,
+        timestamp: 1003,
+        type: 'REVOKE_MEMBERSHIP',
+        payload: {
+          memberId: bob.id,
+          ruleCitation: 'Charter Section 4.2',
+          evidenceDigest: 'sha256:0000',
+          appealWindowSeconds: 86400,
+          reasonSummary: 'Account closed on request'
+        },
+        signers: [{ stewardId: 's1', seedHex: steward.seedHex }]
+      })
+    );
+    const revokedReq = createSignedOutboundRelayRequest({
+      identity: bob,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-revoked')
+    });
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: revokedReq
+      }),
+      (err) => err instanceof BridgeVerificationError && err.code === 'MEMBER_NOT_ACTIVE'
+    );
+
+    // 8. Rate limit enforcement: 2nd request succeeds, 3rd returns 429 OUTBOUND_RATE_LIMIT_EXCEEDED
+    const req2 = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-2')
+    });
+    const res2 = await sendOutboundRelayRequest({
+      relayUrl: serverHandle.outboundUrl,
+      signedRequest: req2
+    });
+    assert.equal(res2.resendEmailId, 're_phase2_2');
+
+    const req3 = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-3')
+    });
+    await assert.rejects(
+      sendOutboundRelayRequest({
+        relayUrl: serverHandle.outboundUrl,
+        signedRequest: req3
+      }),
+      (err) =>
+        err instanceof BridgePolicyError &&
+        err.code === 'OUTBOUND_RATE_LIMIT_EXCEEDED' &&
+        err.details &&
+        err.details.status === 429
+    );
+
+    // Sliding window allows sending once 3600s have elapsed
+    const futureNow = Math.floor(Date.now() / 1000) + 3601;
+    const reqFuture = createSignedOutboundRelayRequest({
+      identity: alice,
+      domain: 'pineroot.net',
+      envelope: makeEnvelope('env-p2-future'),
+      now: futureNow
+    });
+    const resFuture = await bridge.handleAuthenticatedOutboundRelay(reqFuture, {
+      nowSeconds: futureNow
+    });
+    assert.equal(resFuture.resendEmailId, 're_phase2_3');
+
+    // 9. Zero plaintext written to disk in bridgeMeshNode storage
+    const bridgeDiskScan = await scanDirectoryForSubstrings(bridgeMeshNode.storageDir, [
+      outboundSubject,
+      outboundBody
+    ]);
+    assert.deepEqual(bridgeDiskScan.hits, []);
+  } finally {
+    if (serverHandle) await serverHandle.close().catch(() => {});
+    if (bridgeMeshNode) await bridgeMeshNode.close().catch(() => {});
     if (founderA) await founderA.close().catch(() => {});
     await bs.close().catch(() => {});
     await new Promise((resolve) => mockResendServer.close(() => resolve()));

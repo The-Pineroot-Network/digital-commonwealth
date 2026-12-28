@@ -31,7 +31,21 @@ const {
   REQUIRED_GIT_SCOPES,
   GitExchangeService
 } = require('../services/git_exchange');
-const { ResendMailBridge } = require('../bridges/resend/resend_mail_bridge');
+const {
+  ResendMailBridge,
+  createSignedOutboundRelayRequest,
+  sendOutboundRelayRequest
+} = require('../bridges/resend/resend_mail_bridge');
+const {
+  createSignedVpnEnrollRequest,
+  createSignedVpnListRequest,
+  createSignedVpnRevokeRequest,
+  renderWireGuardClientConfig,
+  sendVpnControlRequestOverDht,
+  sendVpnControlRequestOverHttp,
+  verifyVpnGatewayAnnouncement
+} = require('../bridges/wireguard/wireguard_vpn_gateway');
+const { encodeQrMatrix } = require('../bridges/wireguard/qr');
 
 const DEFAULT_BOOTSTRAP = Object.freeze(['127.0.0.1:49737']);
 const DEFAULT_COMMONWEALTH_NAME = 'The Pineroot Network';
@@ -190,10 +204,137 @@ function normalizeRoomWriters(rawMap) {
   return out;
 }
 
+function normalizeOptionalHttpUrl(raw, strict = false, code = 'INVALID_URL', label = 'URL') {
+  if (raw === null || raw === undefined) {
+    return null;
+  }
+  if (typeof raw !== 'string') {
+    if (strict) {
+      throw new ClientSessionError(code, `${label} must be a valid HTTP or HTTPS URL`);
+    }
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('unsupported protocol');
+    }
+    return parsed.toString().replace(/\/+$/, '');
+  } catch {
+    if (strict) {
+      throw new ClientSessionError(code, `${label} must be a valid HTTP or HTTPS URL`);
+    }
+    return null;
+  }
+}
+
+function sanitizeVpnGateway(gw) {
+  if (!gw || typeof gw !== 'object') {
+    return null;
+  }
+  if (
+    typeof gw.name !== 'string' ||
+    !gw.name.trim() ||
+    gw.name.includes('..') ||
+    !SLUG_RE.test(gw.name.trim()) ||
+    typeof gw.gatewayEd25519Pub !== 'string' ||
+    !HEX_64_RE.test(gw.gatewayEd25519Pub.trim())
+  ) {
+    return null;
+  }
+  const feedKeyHex =
+    typeof gw.feedKeyHex === 'string' && HEX_64_RE.test(gw.feedKeyHex.trim())
+      ? gw.feedKeyHex.trim().toLowerCase()
+      : null;
+  const dnsAddresses = Array.isArray(gw.dnsAddresses)
+    ? gw.dnsAddresses.map((d) => String(d || '').trim()).filter(Boolean)
+    : [];
+  const maxDevices =
+    Number.isInteger(gw.maxDevicesPerMember) && gw.maxDevicesPerMember > 0
+      ? gw.maxDevicesPerMember
+      : null;
+
+  return {
+    name: gw.name.trim(),
+    gatewayEd25519Pub: gw.gatewayEd25519Pub.trim().toLowerCase(),
+    controlUrl: normalizeOptionalHttpUrl(gw.controlUrl, false),
+    feedKeyHex,
+    region: typeof gw.region === 'string' ? gw.region.trim() : '',
+    wgEndpoint:
+      typeof gw.wgEndpoint === 'string' && gw.wgEndpoint.trim() ? gw.wgEndpoint.trim() : null,
+    gatewayWgPubBase64:
+      typeof gw.gatewayWgPubBase64 === 'string' && gw.gatewayWgPubBase64.trim()
+        ? gw.gatewayWgPubBase64.trim()
+        : null,
+    subnetCidr:
+      typeof gw.subnetCidr === 'string' && gw.subnetCidr.trim() ? gw.subnetCidr.trim() : null,
+    ipv6SubnetCidr:
+      typeof gw.ipv6SubnetCidr === 'string' && gw.ipv6SubnetCidr.trim()
+        ? gw.ipv6SubnetCidr.trim()
+        : null,
+    dnsAddresses,
+    maxDevicesPerMember: maxDevices
+  };
+}
+
+function sanitizeVpnDevice(dev) {
+  if (!dev || typeof dev !== 'object') {
+    return null;
+  }
+  if (
+    typeof dev.deviceId !== 'string' ||
+    !dev.deviceId.trim() ||
+    typeof dev.gatewayEd25519Pub !== 'string' ||
+    !HEX_64_RE.test(dev.gatewayEd25519Pub.trim())
+  ) {
+    return null;
+  }
+  const dnsAddresses = Array.isArray(dev.dnsAddresses)
+    ? dev.dnsAddresses.map((d) => String(d || '').trim()).filter(Boolean)
+    : [];
+
+  return {
+    deviceId: dev.deviceId.trim(),
+    gatewayName:
+      typeof dev.gatewayName === 'string' && dev.gatewayName.trim() ? dev.gatewayName.trim() : '',
+    gatewayEd25519Pub: dev.gatewayEd25519Pub.trim().toLowerCase(),
+    wgPublicKeyBase64:
+      typeof dev.wgPublicKeyBase64 === 'string' && dev.wgPublicKeyBase64.trim()
+        ? dev.wgPublicKeyBase64.trim()
+        : null,
+    assignedIpv4:
+      typeof dev.assignedIpv4 === 'string' && dev.assignedIpv4.trim()
+        ? dev.assignedIpv4.trim()
+        : null,
+    assignedIpv6:
+      typeof dev.assignedIpv6 === 'string' && dev.assignedIpv6.trim()
+        ? dev.assignedIpv6.trim()
+        : null,
+    wgEndpoint:
+      typeof dev.wgEndpoint === 'string' && dev.wgEndpoint.trim() ? dev.wgEndpoint.trim() : null,
+    dnsAddresses,
+    configPath:
+      typeof dev.configPath === 'string' && dev.configPath.trim() ? dev.configPath.trim() : null,
+    issuedAt: Number.isFinite(dev.issuedAt) ? dev.issuedAt : null,
+    expiresAt: Number.isFinite(dev.expiresAt) ? dev.expiresAt : null,
+    revokedAt: Number.isFinite(dev.revokedAt) ? dev.revokedAt : null
+  };
+}
+
 function normalizeConfig(raw) {
   const watched = raw && typeof raw.watchedFeeds === 'object' && raw.watchedFeeds ? raw.watchedFeeds : {};
   const knownPeers = Array.isArray(raw && raw.knownPeers)
     ? raw.knownPeers.map(sanitizePeerRecord).filter(Boolean)
+    : [];
+  const vpnGateways = Array.isArray(raw && raw.vpnGateways)
+    ? raw.vpnGateways.map(sanitizeVpnGateway).filter(Boolean)
+    : [];
+  const vpnDevices = Array.isArray(raw && raw.vpnDevices)
+    ? raw.vpnDevices.map(sanitizeVpnDevice).filter(Boolean)
     : [];
 
   return {
@@ -214,13 +355,17 @@ function normalizeConfig(raw) {
       raw && typeof raw.localDomain === 'string' && raw.localDomain.trim()
         ? raw.localDomain.trim().toLowerCase()
         : DEFAULT_LOCAL_DOMAIN,
+    mailRelayUrl: normalizeOptionalHttpUrl(raw && raw.mailRelayUrl, false),
     bootstrapEndpoints: normalizeEndpointArray(raw && raw.bootstrapEndpoints),
     knownPeers,
     trustedGatewayEd25519Pubs: dedupeHexList(raw && raw.trustedGatewayEd25519Pubs, false),
+    vpnGateways,
+    vpnDevices,
     watchedFeeds: {
       mailOutboxes: dedupeHexList(watched.mailOutboxes, false),
       channelKeyOutboxes: dedupeHexList(watched.channelKeyOutboxes, false),
       gatewayFeeds: dedupeHexList(watched.gatewayFeeds, false),
+      vpnGatewayFeeds: dedupeHexList(watched.vpnGatewayFeeds, false),
       roomWriters: normalizeRoomWriters(watched.roomWriters),
       gitFeeds: dedupeHexList(watched.gitFeeds, false)
     }
@@ -280,7 +425,9 @@ class MemberClientSession {
     mail,
     git,
     resendBridge = null,
-    resendFromAddress = null
+    resendFromAddress = null,
+    mailRelayUrl = null,
+    fetchImpl = globalThis.fetch
   }) {
     this.memberDir = memberDir;
     this.configPath = path.join(memberDir, 'client-config.json');
@@ -296,6 +443,8 @@ class MemberClientSession {
     this.git = git;
     this.resendBridge = resendBridge;
     this.resendFromAddress = resendFromAddress;
+    this.mailRelayUrl = mailRelayUrl || config.mailRelayUrl || null;
+    this.fetchImpl = fetchImpl;
     this._closed = false;
   }
 
@@ -354,6 +503,15 @@ class MemberClientSession {
 
     if (typeof options.localDomain === 'string' && options.localDomain.trim().length > 0) {
       config.localDomain = options.localDomain.trim().toLowerCase();
+    }
+
+    if (typeof options.mailRelayUrl === 'string' && options.mailRelayUrl.trim().length > 0) {
+      config.mailRelayUrl = normalizeOptionalHttpUrl(
+        options.mailRelayUrl,
+        true,
+        'INVALID_MAIL_RELAY_URL',
+        'mailRelayUrl'
+      );
     }
 
     if (Array.isArray(options.gatewayFeedKeys) && options.gatewayFeedKeys.length > 0) {
@@ -549,7 +707,9 @@ class MemberClientSession {
         mail,
         git,
         resendBridge,
-        resendFromAddress
+        resendFromAddress,
+        mailRelayUrl: config.mailRelayUrl || null,
+        fetchImpl: options.fetchImpl || globalThis.fetch
       });
     } catch (err) {
       await runtime.close().catch(() => {});
@@ -684,6 +844,7 @@ class MemberClientSession {
    * Return member identity, mesh, outbox feed, and peer status summary.
    */
   getStatus() {
+    const relayUrl = this.mailRelayUrl || this.config.mailRelayUrl || null;
     return {
       member: {
         id: this.identity.id,
@@ -696,12 +857,15 @@ class MemberClientSession {
       charterPubHex: this.runtime.charterLedger._charterPub || this.config.charterPubHex || null,
       charterFeedKeyHex: this.config.charterFeedKeyHex || null,
       localDomain: this.localDomain,
+      mailRelayUrl: relayUrl,
       bootstrapEndpoints: [...this.config.bootstrapEndpoints],
       activePeerConnections: this.runtime._meshNode.activeSockets.size,
       outboxFeeds: this.getLocalOutboxFeedKeys(),
       knownMembers: this.listMembers(),
       watchedFeeds: this.getWatchedFeeds(),
-      outboundGatewayConfigured: Boolean(this.resendBridge && this.resendFromAddress),
+      vpnGateways: this.config.vpnGateways.length,
+      vpnDevices: this.config.vpnDevices.length,
+      outboundGatewayConfigured: Boolean((this.resendBridge && this.resendFromAddress) || relayUrl),
       outboundFromAddress: this.resendFromAddress || null
     };
   }
@@ -1066,6 +1230,7 @@ class MemberClientSession {
       });
 
       const delivery = { status: 'queued', providerId: null };
+      const relayUrl = this.mailRelayUrl || this.config.mailRelayUrl || null;
       if (this.resendBridge && this.resendFromAddress) {
         if (typeof this.resendBridge.sendOutboundMail === 'function') {
           const sent = await this.resendBridge.sendOutboundMail({
@@ -1086,6 +1251,20 @@ class MemberClientSession {
           delivery.status = 'sent';
           delivery.providerId = (sent && (sent.resendEmailId || sent.id)) || null;
         }
+      } else if (relayUrl) {
+        const signedRequest = createSignedOutboundRelayRequest({
+          identity: this.identity,
+          domain: this.localDomain,
+          envelope: env,
+          fromDisplayName: this.identity.label
+        });
+        const relayed = await sendOutboundRelayRequest({
+          relayUrl,
+          signedRequest,
+          fetchImpl: this.fetchImpl
+        });
+        delivery.status = 'sent';
+        delivery.providerId = (relayed && relayed.resendEmailId) || null;
       }
 
       await this.mailCtx.storage.put(`sent/${env.envelopeId}`, {
@@ -1373,6 +1552,538 @@ class MemberClientSession {
       feedKeyHex: normalized,
       minBlocks
     });
+  }
+
+  _upsertVpnGatewayRecord(record, { preserveControlUrl = false } = {}) {
+    const idx = this.config.vpnGateways.findIndex(
+      (g) =>
+        g.gatewayEd25519Pub.toLowerCase() === record.gatewayEd25519Pub.toLowerCase() ||
+        g.name.toLowerCase() === record.name.toLowerCase()
+    );
+    if (idx >= 0) {
+      const existing = this.config.vpnGateways[idx];
+      const merged = {
+        ...record,
+        controlUrl:
+          preserveControlUrl && !record.controlUrl ? existing.controlUrl || null : record.controlUrl
+      };
+      this.config.vpnGateways[idx] = merged;
+      return merged;
+    }
+    this.config.vpnGateways.push(record);
+    return record;
+  }
+
+  /**
+   * Register or update a trusted WireGuard VPN exit gateway descriptor.
+   */
+  async registerVpnGateway({
+    name,
+    gatewayEd25519Pub,
+    controlUrl = null,
+    feedKeyHex = null,
+    region = '',
+    wgEndpoint = null,
+    gatewayWgPubBase64 = null,
+    subnetCidr = null,
+    ipv6SubnetCidr = null,
+    dnsAddresses = [],
+    maxDevicesPerMember = null
+  }) {
+    const cleanName = normalizeSlug(name, 'name');
+    const cleanPub = normalizeFeedKeyHex(gatewayEd25519Pub, 'gatewayEd25519Pub');
+    const cleanControlUrl = normalizeOptionalHttpUrl(
+      controlUrl,
+      true,
+      'INVALID_CONTROL_URL',
+      'controlUrl'
+    );
+    const cleanFeedKey =
+      typeof feedKeyHex === 'string' && feedKeyHex.trim().length > 0
+        ? normalizeFeedKeyHex(feedKeyHex, 'feedKeyHex')
+        : null;
+
+    const cleanDns = Array.isArray(dnsAddresses)
+      ? dnsAddresses.map((d) => String(d || '').trim()).filter(Boolean)
+      : typeof dnsAddresses === 'string' && dnsAddresses.trim().length > 0
+        ? dnsAddresses
+            .split(',')
+            .map((d) => d.trim())
+            .filter(Boolean)
+        : [];
+
+    let cleanMaxDevices = null;
+    if (maxDevicesPerMember !== null && maxDevicesPerMember !== undefined && maxDevicesPerMember !== '') {
+      const parsedMax = Number(maxDevicesPerMember);
+      if (!Number.isInteger(parsedMax) || parsedMax < 1) {
+        throw new ClientSessionError('INVALID_MAX_DEVICES', 'maxDevicesPerMember must be a positive integer');
+      }
+      cleanMaxDevices = parsedMax;
+    }
+
+    const record = {
+      name: cleanName,
+      gatewayEd25519Pub: cleanPub,
+      controlUrl: cleanControlUrl,
+      feedKeyHex: cleanFeedKey,
+      region: typeof region === 'string' ? region.trim() : '',
+      wgEndpoint:
+        typeof wgEndpoint === 'string' && wgEndpoint.trim().length > 0 ? wgEndpoint.trim() : null,
+      gatewayWgPubBase64:
+        typeof gatewayWgPubBase64 === 'string' && gatewayWgPubBase64.trim().length > 0
+          ? gatewayWgPubBase64.trim()
+          : null,
+      subnetCidr:
+        typeof subnetCidr === 'string' && subnetCidr.trim().length > 0 ? subnetCidr.trim() : null,
+      ipv6SubnetCidr:
+        typeof ipv6SubnetCidr === 'string' && ipv6SubnetCidr.trim().length > 0
+          ? ipv6SubnetCidr.trim()
+          : null,
+      dnsAddresses: cleanDns,
+      maxDevicesPerMember: cleanMaxDevices
+    };
+
+    const stored = this._upsertVpnGatewayRecord(record);
+    if (cleanFeedKey) {
+      appendUniqueHex(this.config.watchedFeeds.vpnGatewayFeeds, [cleanFeedKey], 'feedKeyHex');
+    }
+    await this._saveConfig();
+    return { ...stored, dnsAddresses: [...stored.dnsAddresses] };
+  }
+
+  /**
+   * Sync verified WireGuard VPN gateway announcements from Hypercore feeds.
+   */
+  async syncVpnGateways({ gatewayFeedKeys = [], timeoutMs = 4000 } = {}) {
+    const passedFeeds = dedupeHexList(gatewayFeedKeys, true, 'gatewayFeedKeys');
+    let configChanged = false;
+    if (passedFeeds.length > 0) {
+      configChanged =
+        appendUniqueHex(this.config.watchedFeeds.vpnGatewayFeeds, passedFeeds, 'gatewayFeedKeys') ||
+        configChanged;
+    }
+
+    const allFeeds = dedupeHexList(
+      [...(this.config.watchedFeeds.vpnGatewayFeeds || []), ...passedFeeds],
+      false
+    );
+    const meshNode = this.runtime.meshNode || this.runtime._meshNode;
+    let syncedCount = 0;
+
+    for (const feedKeyHex of allFeeds) {
+      const replica = await meshNode.openRemoteReplica(
+        feedKeyHex,
+        `vpn-gw-${feedKeyHex.slice(0, 12)}`,
+        { valueEncoding: 'json' }
+      );
+      const deadline = Date.now() + timeoutMs;
+      await replica.update({ wait: false }).catch(() => {});
+      while (replica.length < 1 && Date.now() < deadline && !replica.closed) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        await replica.update({ wait: false }).catch(() => {});
+      }
+
+      let latest = null;
+      for (let i = replica.length - 1; i >= 0; i -= 1) {
+        const remaining = Math.max(100, deadline - Date.now());
+        const entry = await replica.get(i, { wait: true, timeout: remaining }).catch(() => null);
+        if (entry && verifyVpnGatewayAnnouncement(entry)) {
+          latest = entry;
+          break;
+        }
+      }
+
+      if (latest) {
+        const rawName = latest.name || latest.gatewayId || `exit-${feedKeyHex.slice(0, 8)}`;
+        const cleanName = SLUG_RE.test(String(rawName).trim())
+          ? String(rawName).trim()
+          : sanitizeFeedSegment(rawName);
+        const record = {
+          name: cleanName,
+          gatewayEd25519Pub: String(latest.gatewayEd25519Pub).trim().toLowerCase(),
+          controlUrl: null,
+          feedKeyHex,
+          region: typeof latest.region === 'string' ? latest.region.trim() : '',
+          wgEndpoint:
+            typeof latest.wgEndpoint === 'string' && latest.wgEndpoint.trim()
+              ? latest.wgEndpoint.trim()
+              : null,
+          gatewayWgPubBase64:
+            typeof latest.gatewayWgPubBase64 === 'string' && latest.gatewayWgPubBase64.trim()
+              ? latest.gatewayWgPubBase64.trim()
+              : null,
+          subnetCidr:
+            typeof latest.subnetCidr === 'string' && latest.subnetCidr.trim()
+              ? latest.subnetCidr.trim()
+              : null,
+          ipv6SubnetCidr:
+            typeof latest.ipv6SubnetCidr === 'string' && latest.ipv6SubnetCidr.trim()
+              ? latest.ipv6SubnetCidr.trim()
+              : null,
+          dnsAddresses: Array.isArray(latest.dnsAddresses)
+            ? latest.dnsAddresses.map((d) => String(d || '').trim()).filter(Boolean)
+            : [],
+          maxDevicesPerMember:
+            Number.isInteger(latest.maxDevicesPerMember) && latest.maxDevicesPerMember > 0
+              ? latest.maxDevicesPerMember
+              : null
+        };
+        this._upsertVpnGatewayRecord(record, { preserveControlUrl: true });
+        syncedCount += 1;
+        configChanged = true;
+      }
+    }
+
+    if (configChanged) {
+      await this._saveConfig();
+    }
+    return {
+      syncedCount,
+      gateways: this.listVpnGateways()
+    };
+  }
+
+  /**
+   * Return a copy of registered WireGuard VPN exit gateways.
+   */
+  listVpnGateways() {
+    return this.config.vpnGateways.map((g) => ({
+      ...g,
+      dnsAddresses: [...(g.dnsAddresses || [])]
+    }));
+  }
+
+  _resolveVpnGateway(gatewayRef) {
+    if (typeof gatewayRef !== 'string' || gatewayRef.trim().length === 0) {
+      throw new ClientSessionError('VPN_GATEWAY_NOT_FOUND', 'VPN gateway name or public key is required');
+    }
+    const needle = gatewayRef.trim().toLowerCase();
+    const match = this.config.vpnGateways.find(
+      (g) => g.gatewayEd25519Pub.toLowerCase() === needle || g.name.toLowerCase() === needle
+    );
+    if (!match) {
+      throw new ClientSessionError('VPN_GATEWAY_NOT_FOUND', `Unknown VPN gateway "${gatewayRef.trim()}"`);
+    }
+    return match;
+  }
+
+  async _sendVpnRequest(gw, action, request) {
+    if (gw.controlUrl) {
+      return sendVpnControlRequestOverHttp({
+        controlUrl: gw.controlUrl,
+        action,
+        request,
+        fetchImpl: this.fetchImpl
+      });
+    }
+    return sendVpnControlRequestOverDht({
+      bootstrap: this.config.bootstrapEndpoints,
+      gatewayEd25519Pub: gw.gatewayEd25519Pub,
+      request
+    });
+  }
+
+  /**
+   * Enroll a local device on a WireGuard VPN exit gateway and write its 0600 .conf file.
+   */
+  async enrollVpnDevice({ gateway, deviceId, ttlDays = 90, allowedIps = '0.0.0.0/0, ::/0' }) {
+    const gw = this._resolveVpnGateway(gateway);
+    if (typeof deviceId !== 'string' || deviceId.trim().length === 0) {
+      throw new ClientSessionError('INVALID_DEVICE_ID', 'deviceId is required');
+    }
+    const cleanDeviceId = deviceId.trim();
+    const parsedTtlDays = Number(ttlDays);
+    if (!Number.isInteger(parsedTtlDays) || parsedTtlDays < 1) {
+      throw new ClientSessionError('INVALID_TTL_DAYS', 'ttlDays must be a positive integer');
+    }
+
+    const { request, device: subkeyDevice } = createSignedVpnEnrollRequest({
+      identity: this.identity,
+      gatewayEd25519Pub: gw.gatewayEd25519Pub,
+      deviceId: cleanDeviceId,
+      ttlSeconds: parsedTtlDays * 86400
+    });
+
+    const resp = await this._sendVpnRequest(gw, 'enroll', request);
+    if (!resp || resp.ok !== true || !resp.peer) {
+      throw new ClientSessionError(
+        (resp && resp.error) || 'VPN_ENROLL_FAILED',
+        (resp && resp.message) || 'VPN device enrollment failed'
+      );
+    }
+
+    if (resp.gateway && typeof resp.gateway === 'object') {
+      if (resp.gateway.wgEndpoint) gw.wgEndpoint = String(resp.gateway.wgEndpoint).trim();
+      if (resp.gateway.gatewayWgPubBase64) {
+        gw.gatewayWgPubBase64 = String(resp.gateway.gatewayWgPubBase64).trim();
+      }
+      if (resp.gateway.subnetCidr) gw.subnetCidr = String(resp.gateway.subnetCidr).trim();
+      if (resp.gateway.ipv6SubnetCidr !== undefined) {
+        gw.ipv6SubnetCidr = resp.gateway.ipv6SubnetCidr
+          ? String(resp.gateway.ipv6SubnetCidr).trim()
+          : null;
+      }
+      if (Array.isArray(resp.gateway.dnsAddresses)) {
+        gw.dnsAddresses = resp.gateway.dnsAddresses.map((d) => String(d || '').trim()).filter(Boolean);
+      }
+      if (resp.gateway.region !== undefined) {
+        gw.region = String(resp.gateway.region || '').trim();
+      }
+      if (
+        Number.isInteger(resp.gateway.maxDevicesPerMember) &&
+        resp.gateway.maxDevicesPerMember > 0
+      ) {
+        gw.maxDevicesPerMember = resp.gateway.maxDevicesPerMember;
+      }
+      if (
+        typeof resp.gateway.gatewayFeedKeyHex === 'string' &&
+        HEX_64_RE.test(resp.gateway.gatewayFeedKeyHex.trim())
+      ) {
+        const fk = resp.gateway.gatewayFeedKeyHex.trim().toLowerCase();
+        gw.feedKeyHex = fk;
+        appendUniqueHex(this.config.watchedFeeds.vpnGatewayFeeds, [fk], 'feedKeyHex');
+      }
+    }
+
+    const peer = resp.peer;
+    const configText = renderWireGuardClientConfig({
+      privateKeyBase64: subkeyDevice.wgPrivateKeyBase64,
+      addressCidr: peer.addressCidr || `${peer.assignedIpv4}/24`,
+      ipv6AddressCidr: peer.ipv6AddressCidr || null,
+      dns: gw.dnsAddresses || [],
+      gatewayPublicKeyBase64: gw.gatewayWgPubBase64,
+      endpoint: gw.wgEndpoint,
+      allowedIps
+    });
+
+    const vpnDir = path.join(this.memberDir, 'vpn');
+    await fs.mkdir(vpnDir, { recursive: true, mode: 0o700 });
+    await fs.chmod(vpnDir, 0o700);
+    const confName = `${sanitizeFeedSegment(gw.name)}-${sanitizeFeedSegment(cleanDeviceId)}.conf`;
+    const configPath = path.join(vpnDir, confName);
+    await fs.writeFile(configPath, configText, { encoding: 'utf8', mode: 0o600 });
+    await fs.chmod(configPath, 0o600);
+
+    const deviceRecord = {
+      deviceId: peer.deviceId || cleanDeviceId,
+      gatewayName: gw.name,
+      gatewayEd25519Pub: gw.gatewayEd25519Pub,
+      wgPublicKeyBase64: peer.wgPublicKeyBase64 || subkeyDevice.wgPublicKeyBase64,
+      assignedIpv4: peer.assignedIpv4,
+      assignedIpv6: peer.assignedIpv6 || null,
+      wgEndpoint: gw.wgEndpoint || null,
+      dnsAddresses: [...(gw.dnsAddresses || [])],
+      configPath,
+      issuedAt: peer.issuedAt ?? subkeyDevice.issuedAt,
+      expiresAt: peer.expiresAt ?? subkeyDevice.expiresAt,
+      revokedAt: peer.revokedAt ?? null
+    };
+
+    const existingIdx = this.config.vpnDevices.findIndex(
+      (d) =>
+        d.gatewayEd25519Pub.toLowerCase() === gw.gatewayEd25519Pub.toLowerCase() &&
+        d.deviceId === deviceRecord.deviceId
+    );
+    if (existingIdx >= 0) {
+      this.config.vpnDevices[existingIdx] = deviceRecord;
+    } else {
+      this.config.vpnDevices.push(deviceRecord);
+    }
+
+    await this._saveConfig();
+
+    return {
+      device: { ...deviceRecord, dnsAddresses: [...deviceRecord.dnsAddresses] },
+      gateway: { ...gw, dnsAddresses: [...(gw.dnsAddresses || [])] },
+      configText,
+      configPath,
+      qr: encodeQrMatrix(configText)
+    };
+  }
+
+  /**
+   * List local enrolled VPN devices, optionally filtered and merged with remote gateway state.
+   */
+  async listVpnDevices({ gateway = null, remote = false } = {}) {
+    let resolvedGw = null;
+    if (gateway !== null && gateway !== undefined && String(gateway).trim().length > 0) {
+      resolvedGw = this._resolveVpnGateway(gateway);
+    }
+
+    const localFiltered = this.config.vpnDevices
+      .filter(
+        (d) =>
+          !resolvedGw ||
+          d.gatewayEd25519Pub.toLowerCase() === resolvedGw.gatewayEd25519Pub.toLowerCase()
+      )
+      .map((d) => ({
+        ...d,
+        dnsAddresses: [...(d.dnsAddresses || [])]
+      }));
+
+    if (remote === true && resolvedGw) {
+      const request = createSignedVpnListRequest({
+        identity: this.identity,
+        gatewayEd25519Pub: resolvedGw.gatewayEd25519Pub
+      });
+      const resp = await this._sendVpnRequest(resolvedGw, 'list', request);
+      if (!resp || resp.ok !== true || !Array.isArray(resp.devices)) {
+        throw new ClientSessionError(
+          (resp && resp.error) || 'VPN_LIST_FAILED',
+          (resp && resp.message) || 'Failed to query remote VPN devices'
+        );
+      }
+
+      const localById = new Map(localFiltered.map((d) => [d.deviceId, d]));
+      const merged = [];
+      const seenIds = new Set();
+
+      for (const rPeer of resp.devices) {
+        const local = localById.get(rPeer.deviceId) || null;
+        seenIds.add(rPeer.deviceId);
+        merged.push({
+          deviceId: rPeer.deviceId,
+          gatewayName: resolvedGw.name,
+          gatewayEd25519Pub: resolvedGw.gatewayEd25519Pub,
+          wgPublicKeyBase64: rPeer.wgPublicKeyBase64,
+          assignedIpv4: rPeer.assignedIpv4,
+          assignedIpv6: rPeer.assignedIpv6 || null,
+          wgEndpoint: (local && local.wgEndpoint) || resolvedGw.wgEndpoint || null,
+          dnsAddresses: local ? [...local.dnsAddresses] : [...(resolvedGw.dnsAddresses || [])],
+          configPath: local ? local.configPath : null,
+          issuedAt: rPeer.issuedAt,
+          expiresAt: rPeer.expiresAt,
+          revokedAt: rPeer.revokedAt ?? null,
+          inLocal: Boolean(local),
+          inRemote: true
+        });
+      }
+
+      for (const local of localFiltered) {
+        if (!seenIds.has(local.deviceId)) {
+          merged.push({
+            ...local,
+            inLocal: true,
+            inRemote: false
+          });
+        }
+      }
+
+      return merged;
+    }
+
+    return localFiltered;
+  }
+
+  /**
+   * Revoke an enrolled VPN device on the gateway and delete its local 0600 .conf file.
+   */
+  async revokeVpnDevice({ gateway, deviceId, reason = 'revoked' }) {
+    const gw = this._resolveVpnGateway(gateway);
+    if (typeof deviceId !== 'string' || deviceId.trim().length === 0) {
+      throw new ClientSessionError('INVALID_DEVICE_ID', 'deviceId is required');
+    }
+    const cleanDeviceId = deviceId.trim();
+
+    const request = createSignedVpnRevokeRequest({
+      identity: this.identity,
+      gatewayEd25519Pub: gw.gatewayEd25519Pub,
+      deviceId: cleanDeviceId,
+      reason
+    });
+    const resp = await this._sendVpnRequest(gw, 'revoke', request);
+    if (!resp || resp.ok !== true) {
+      throw new ClientSessionError(
+        (resp && resp.error) || 'VPN_REVOKE_FAILED',
+        (resp && resp.message) || 'VPN device revocation failed'
+      );
+    }
+
+    const revokedAt = Number.isFinite(resp.revokedAt)
+      ? resp.revokedAt
+      : Math.floor(Date.now() / 1000);
+    const localDevice = this.config.vpnDevices.find(
+      (d) =>
+        d.gatewayEd25519Pub.toLowerCase() === gw.gatewayEd25519Pub.toLowerCase() &&
+        d.deviceId === cleanDeviceId
+    );
+    if (localDevice) {
+      localDevice.revokedAt = revokedAt;
+      if (localDevice.configPath) {
+        await fs.rm(localDevice.configPath, { force: true }).catch(() => {});
+      }
+    }
+    const fallbackConfPath = path.join(
+      this.memberDir,
+      'vpn',
+      `${sanitizeFeedSegment(gw.name)}-${sanitizeFeedSegment(cleanDeviceId)}.conf`
+    );
+    await fs.rm(fallbackConfPath, { force: true }).catch(() => {});
+
+    await this._saveConfig();
+    return {
+      ok: true,
+      deviceId: cleanDeviceId,
+      gatewayName: gw.name,
+      revoked: true,
+      revokedAt
+    };
+  }
+
+  /**
+   * Read the local 0600 WireGuard .conf file and QR matrix for an enrolled device.
+   */
+  async getVpnDeviceConfig({ gateway, deviceId }) {
+    const gw = this._resolveVpnGateway(gateway);
+    if (typeof deviceId !== 'string' || deviceId.trim().length === 0) {
+      throw new ClientSessionError('INVALID_DEVICE_ID', 'deviceId is required');
+    }
+    const cleanDeviceId = deviceId.trim();
+    const device = this.config.vpnDevices.find(
+      (d) =>
+        d.gatewayEd25519Pub.toLowerCase() === gw.gatewayEd25519Pub.toLowerCase() &&
+        d.deviceId === cleanDeviceId
+    );
+    if (!device) {
+      throw new ClientSessionError(
+        'VPN_DEVICE_NOT_FOUND',
+        `VPN device "${cleanDeviceId}" not found for gateway "${gw.name}"`
+      );
+    }
+    if (device.revokedAt !== null && device.revokedAt !== undefined) {
+      throw new ClientSessionError(
+        'VPN_DEVICE_REVOKED',
+        `VPN device "${cleanDeviceId}" has been revoked`
+      );
+    }
+    if (!device.configPath) {
+      throw new ClientSessionError(
+        'VPN_CONFIG_NOT_FOUND',
+        `No local WireGuard config path stored for device "${cleanDeviceId}"`
+      );
+    }
+
+    let configText;
+    try {
+      configText = await fs.readFile(device.configPath, 'utf8');
+    } catch (err) {
+      if (err && err.code === 'ENOENT') {
+        throw new ClientSessionError(
+          'VPN_CONFIG_NOT_FOUND',
+          `WireGuard config file not found at ${device.configPath}`
+        );
+      }
+      throw new ClientSessionError(
+        'FILE_READ_ERROR',
+        `Failed to read WireGuard config file: ${err.message}`
+      );
+    }
+
+    return {
+      device: { ...device, dnsAddresses: [...(device.dnsAddresses || [])] },
+      configText,
+      qr: encodeQrMatrix(configText)
+    };
   }
 
   /**

@@ -10,11 +10,11 @@ They pair static-IP public bootstrap hosts on independent networks and jurisdict
 2. On public VPS hosts, pass a concrete numeric IPv4 address to `CW_BIND_HOST` or `services.commonwealth-operator.bindHost` instead of `0.0.0.0` or a DNS name. NAT hole-punching then exchanges direct source ports.
 3. On Linux 6.2 and later, set `net.core.rmem_max` and `net.core.wmem_max` to `16777216` (16 MiB). Set `net.core.rmem_default` and `net.core.wmem_default` to `1048576` (1 MiB) and `net.core.netdev_max_backlog` to `5000`. The 1 MiB defaults give `libudx` 2 MiB receive and transmit socket buffers, so large `git bundle` syncs run without `SndbufErrors`.
 4. Set `net.core.default_qdisc = fq` and `net.ipv4.tcp_congestion_control = bbr`, with `tcp_bbr` loaded through `modules-load.d` or `boot.kernelModules`. BBR raises TCP throughput over high-RTT wide-area links for `.cwbackup` SSH pulls and HTTPS mail webhooks.
-5. Leave `net.ipv4.ip_forward` at `0`. `commonwealth-operator` uses userspace UDP sockets and forwards no Layer-3 `tun` packets.
+5. Operator-only nodes leave `net.ipv4.ip_forward` at `0` because `commonwealth-operator` uses userspace UDP sockets. Hosts enabling `services.commonwealth-vpn-gateway` open `51820/udp` for WireGuard and enable `net.ipv4.ip_forward = 1` automatically.
 
 ## Primary path: declarative NixOS
 
-The root [flake.nix](../flake.nix) builds `commonwealth-operator`, `commonwealth-mail-bridge` and `cw` from [package.nix](../nix/package.nix). It exports the [module.nix](../nix/module.nix) and optional [mail-bridge-module.nix](../nix/mail-bridge-module.nix) NixOS modules. [disko.nix](../nix/disko.nix) defines a hybrid BIOS and UEFI GPT layout. The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
+The root [flake.nix](../flake.nix) builds `commonwealth-operator`, `commonwealth-mail-bridge`, `commonwealth-vpn-gateway` and `cw` from [package.nix](../nix/package.nix). It exports the [module.nix](../nix/module.nix), [mail-bridge-module.nix](../nix/mail-bridge-module.nix) and [vpn-gateway-module.nix](../nix/vpn-gateway-module.nix) NixOS modules. [disko.nix](../nix/disko.nix) defines a hybrid BIOS and UEFI GPT layout. The layout pairs an `EF02` BIOS boot partition with a `512M` `EF00` EFI system partition and removable GRUB so one image boots on legacy KVM VPS hosts and UEFI NVMe bare metal.
 
 ### Remote kexec install without local Nix
 
@@ -107,6 +107,52 @@ List multiple independent public bootstrap endpoints in `peerBootstraps` and `ba
 
 On bare-metal mirrors, set the firmware's "Restore on AC Power Loss" option to "Power On" and use NVMe or SSD storage so the host restarts unattended.
 When a mirror comes back online, Hyperswarm fast-forwards the mirror's missed Hypercore blocks and `git bundle` feeds. The `Persistent = true` `systemd.timer` then pulls the missed encrypted `.cwbackup` snapshots over SSH.
+
+### Mail bridge and authenticated outbound relay
+
+Import `nixosModules.commonwealth-mail-bridge` ([mail-bridge-module.nix](../nix/mail-bridge-module.nix)) to run `commonwealth-mail-bridge`. Setting `services.commonwealth-mail-bridge.enableOutboundRelay = true` exposes `POST /v1/outbound` (`outboundPath` and `outboundRateLimitPerHour`, default 20 per hour) behind Caddy ACME TLS when `tlsHostname` is set, verifying Ed25519 member signatures against `CharterLedger` in RAM.
+
+```nix
+{
+  imports = [ commonwealth.nixosModules.commonwealth-mail-bridge ];
+
+  services.commonwealth-mail-bridge = {
+    enable = true;
+    bootstrapEndpoints = [ "198.51.100.10:49737" ];
+    charterFeedKeyHex = "0000000000000000000000000000000000000000000000000000000000000000";
+    enableOutboundRelay = true;
+    tlsHostname = "mail.example.net";
+    environmentFile = "/run/agenix/commonwealth-mail-bridge.env";
+  };
+}
+```
+
+### WireGuard VPN exit gateway
+
+Import `nixosModules.commonwealth-vpn-gateway` ([vpn-gateway-module.nix](../nix/vpn-gateway-module.nix)) or deploy `nixosConfigurations.commonwealth-vpn-gateway` from [flake.nix](../flake.nix). The module configures kernel WireGuard (`interfaceName`, default `wg0`, on `listenPort`, default `51820`), NAT masquerading, a local Unbound recursive resolver bound strictly to the gateway tunnel IP (`enableLocalDns`, default `true`), outbound SMTP port drops (`blockOutboundSmtp`, default `true`, dropping forwarded TCP `25`, `465` and `587`), host-service isolation (`isolateHostServices`, default `true`, blocking tunnel clients from SSH, metrics and loopback services), per-member device limits (`maxDevicesPerMember`, default 5) and optional Caddy ACME TLS for `/v1/*` and `/healthz` (`tlsHostname`).
+
+`commonwealth-vpn-gateway.service` runs as unprivileged user `commonwealth-vpn` with `AmbientCapabilities = [ "CAP_NET_ADMIN" ]` and `CapabilityBoundingSet = [ "CAP_NET_ADMIN" ]`. `/etc/wireguard/<iface>.key` stays `0700` root-only and unreadable by the Node.js daemon.
+
+```nix
+{
+  imports = [ commonwealth.nixosModules.commonwealth-vpn-gateway ];
+
+  services.commonwealth-vpn-gateway = {
+    enable = true;
+    bootstrapEndpoints = [ "198.51.100.10:49737" ];
+    charterFeedKeyHex = "0000000000000000000000000000000000000000000000000000000000000000";
+    interfaceName = "wg0";
+    listenPort = 51820;
+    publicEndpointHost = "198.51.100.10";
+    subnetCidr = "10.66.0.0/24";
+    enableLocalDns = true;
+    blockOutboundSmtp = true;
+    isolateHostServices = true;
+    maxDevicesPerMember = 5;
+    tlsHostname = "vpn.example.net";
+  };
+}
+```
 
 ## Encrypted off-site backup pull
 

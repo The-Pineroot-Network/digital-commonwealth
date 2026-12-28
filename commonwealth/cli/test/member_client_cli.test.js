@@ -7,7 +7,13 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { BootstrapNode } = require('../../packages/mesh');
+const { BootstrapNode, OperatorMeshNode } = require('../../packages/mesh');
+const { CharterLedger } = require('../../packages/charter');
+const {
+  InMemoryWgBackend,
+  WireGuardVpnGateway
+} = require('../../bridges/wireguard/wireguard_vpn_gateway');
+const { ResendMailBridge } = require('../../bridges/resend/resend_mail_bridge');
 const { MemberClientSession } = require('../../client/session');
 const { runCli } = require('../cw');
 
@@ -612,4 +618,349 @@ test('cw app launches loopback server and exits cleanly on SIGTERM', async (t) =
   child.kill('SIGTERM');
   const exitResult = await exitPromise;
   assert.equal(exitResult.code, 0, `Expected clean exit 0, got code=${exitResult.code} signal=${exitResult.signal}`);
+});
+
+test('cw vpn lifecycle (HTTP + DHT + feed sync + QR) and cw mail outbound relay end-to-end', async (t) => {
+  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cw-vpn-mail-relay-'));
+  const bootstrap = new BootstrapNode({ host: '127.0.0.1', port: 0 });
+  await bootstrap.start();
+
+  let gwMesh = null;
+  let gateway = null;
+  let gwHttp = null;
+  let mailMesh = null;
+  let mailServer = null;
+
+  t.after(async () => {
+    if (gwHttp) await gwHttp.close().catch(() => {});
+    if (gateway) await gateway.close().catch(() => {});
+    if (gwMesh) await gwMesh.close().catch(() => {});
+    if (mailServer) await mailServer.close().catch(() => {});
+    if (mailMesh) await mailMesh.close().catch(() => {});
+    await bootstrap.close().catch(() => {});
+    await fs.rm(workDir, { recursive: true, force: true });
+  });
+
+  const stewardsDir = path.join(workDir, 'stewards');
+  const aliceDir = path.join(workDir, 'member-alice');
+  const alicePass = 'alice-vpn-relay-passphrase-1';
+
+  await execCli([
+    'init-stewards',
+    '--dir',
+    stewardsDir,
+    '--name',
+    'The Pineroot Network',
+    '--bootstrap',
+    bootstrap.endpoint,
+    '--json'
+  ]);
+  const inv = JSON.parse(
+    (await execCli(['invite', '--dir', stewardsDir, '--hint', 'alice', '--json'])).stdout
+  );
+  const onboarded = await execCli([
+    'onboard',
+    '--dir',
+    aliceDir,
+    '--label',
+    'alice',
+    '--invite',
+    inv.code,
+    '--passphrase',
+    alicePass,
+    '--stewards-dir',
+    stewardsDir,
+    '--json'
+  ]);
+  assert.equal(onboarded.exitCode, 0, onboarded.stderr);
+
+  const ledgerData = JSON.parse(
+    await fs.readFile(path.join(stewardsDir, 'charter-ledger.json'), 'utf8')
+  );
+  const ledger = CharterLedger.fromEntries(ledgerData.entries);
+
+  // Start real in-process WireGuardVpnGateway (Hypercore feed + HyperDHT + HTTP control)
+  gwMesh = new OperatorMeshNode({
+    nodeId: 'test-vpn-gw',
+    storageDir: path.join(workDir, 'gw-mesh'),
+    bootstrap: [bootstrap.endpoint]
+  });
+  await gwMesh.start();
+
+  const wgBackend = new InMemoryWgBackend();
+  gateway = new WireGuardVpnGateway({
+    meshNode: gwMesh,
+    charterLedger: ledger,
+    gatewayId: 'gw-test-1',
+    name: 'exit-us',
+    region: 'us-east',
+    wgEndpoint: '198.51.100.10:51820',
+    subnetCidr: '10.66.0.0/24',
+    ipv6SubnetCidr: 'fd70:696e:6572:66::/64',
+    maxDevicesPerMember: 3,
+    statePath: path.join(workDir, 'gw-peers.json'),
+    wgBackend
+  });
+  const gwInfo = await gateway.start();
+  gwHttp = await gateway.startHttpServer({ host: '127.0.0.1', port: 0 });
+
+  // 1. Register gateway via HTTP control URL and enroll device with --qr and --out
+  const gwAddRes = await execCli([
+    'vpn',
+    'gateway-add',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--name',
+    'exit-us',
+    '--gateway-pub',
+    gwInfo.gatewayEd25519Pub,
+    '--control-url',
+    gwHttp.url,
+    '--region',
+    'us-east',
+    '--json'
+  ]);
+  assert.equal(gwAddRes.exitCode, 0, gwAddRes.stderr);
+
+  const exportedConfPath = path.join(workDir, 'exported-phone.conf');
+  const enrollHttpRes = await execCli([
+    'vpn',
+    'enroll',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--gateway',
+    'exit-us',
+    '--device',
+    'phone',
+    '--ttl-days',
+    '30',
+    '--out',
+    exportedConfPath,
+    '--qr'
+  ]);
+  assert.equal(enrollHttpRes.exitCode, 0, enrollHttpRes.stderr);
+  assert.match(enrollHttpRes.stdout, /Enrolled VPN device "phone" on gateway "exit-us"/);
+  assert.match(enrollHttpRes.stdout, /[█▀▄]/);
+
+  const storedConfPath = path.join(aliceDir, 'vpn', 'exit-us-phone.conf');
+  const storedStat = await fs.stat(storedConfPath);
+  assert.equal(storedStat.mode & 0o777, 0o600);
+  const exportedStat = await fs.stat(exportedConfPath);
+  assert.equal(exportedStat.mode & 0o777, 0o600);
+
+  const confText = await fs.readFile(storedConfPath, 'utf8');
+  assert.match(confText, /\[Interface\]/);
+  assert.match(confText, /PrivateKey = [A-Za-z0-9+/]{43}=/);
+  assert.match(confText, /Endpoint = 198\.51\.100\.10:51820/);
+  assert.match(confText, /DNS = 10\.66\.0\.1/);
+
+  // Verify client-config.json NEVER persists WireGuard private keys
+  const cfgRaw = await fs.readFile(path.join(aliceDir, 'client-config.json'), 'utf8');
+  assert.equal(cfgRaw.includes('PrivateKey'), false);
+  assert.equal(cfgRaw.includes('wgPrivateKeyBase64'), false);
+  const cfgJson = JSON.parse(cfgRaw);
+  assert.equal(cfgJson.vpnDevices.length, 1);
+  assert.equal(cfgJson.vpnDevices[0].deviceId, 'phone');
+
+  // 2. List remote + local devices and inspect config --qr
+  const listRemoteRes = await execCli([
+    'vpn',
+    'list',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--gateway',
+    'exit-us',
+    '--remote',
+    '--json'
+  ]);
+  assert.equal(listRemoteRes.exitCode, 0, listRemoteRes.stderr);
+  const listRemoteJson = JSON.parse(listRemoteRes.stdout);
+  assert.equal(listRemoteJson.devices.length, 1);
+  assert.equal(listRemoteJson.devices[0].inRemote, true);
+  assert.equal(listRemoteJson.devices[0].inLocal, true);
+
+  const cfgCmdRes = await execCli([
+    'vpn',
+    'config',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--gateway',
+    'exit-us',
+    '--device',
+    'phone',
+    '--qr',
+    '--json'
+  ]);
+  assert.equal(cfgCmdRes.exitCode, 0, cfgCmdRes.stderr);
+  const cfgCmdJson = JSON.parse(cfgCmdRes.stdout);
+  assert.equal(cfgCmdJson.configText, confText);
+  assert.ok(Array.isArray(cfgCmdJson.qr.modules));
+  assert.match(cfgCmdJson.qrTerminal, /[█▀▄]/);
+
+  // 3. Revoke phone and verify local .conf is deleted and backend peer removed
+  const revokeRes = await execCli([
+    'vpn',
+    'revoke',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--gateway',
+    'exit-us',
+    '--device',
+    'phone',
+    '--json'
+  ]);
+  assert.equal(revokeRes.exitCode, 0, revokeRes.stderr);
+  assert.equal(JSON.parse(revokeRes.stdout).revoked, true);
+  await assert.rejects(() => fs.stat(storedConfPath), { code: 'ENOENT' });
+  assert.equal((await wgBackend.listPeers()).size, 0);
+
+  // 4. Sync gateway via Hypercore feed and enroll laptop over HyperDHT (without controlUrl)
+  await execCli([
+    'vpn',
+    'gateway-add',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--name',
+    'exit-us',
+    '--gateway-pub',
+    gwInfo.gatewayEd25519Pub,
+    '--feed',
+    gwInfo.gatewayFeedKeyHex,
+    '--json'
+  ]);
+  const syncGwRes = await execCli([
+    'vpn',
+    'gateways',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--sync',
+    '--json'
+  ]);
+  assert.equal(syncGwRes.exitCode, 0, syncGwRes.stderr);
+  const syncGwJson = JSON.parse(syncGwRes.stdout);
+  assert.equal(syncGwJson.syncedCount, 1);
+  assert.equal(syncGwJson.gateways[0].wgEndpoint, '198.51.100.10:51820');
+
+  const enrollDhtRes = await execCli([
+    'vpn',
+    'enroll',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--gateway',
+    'exit-us',
+    '--device',
+    'laptop',
+    '--json'
+  ]);
+  assert.equal(enrollDhtRes.exitCode, 0, enrollDhtRes.stderr);
+  const enrollDhtJson = JSON.parse(enrollDhtRes.stdout);
+  assert.equal(enrollDhtJson.device.deviceId, 'laptop');
+  assert.equal((await wgBackend.listPeers()).size, 1);
+
+  // 5. Test cw mail send --mail-relay-url against a real in-process ResendMailBridge outbound relay
+  mailMesh = new OperatorMeshNode({
+    nodeId: 'test-mail-bridge',
+    storageDir: path.join(workDir, 'mail-mesh'),
+    bootstrap: [bootstrap.endpoint]
+  });
+  await mailMesh.start();
+
+  const resendCalls = [];
+  const mockFetch = async (url, opts) => {
+    resendCalls.push({ url, opts, body: JSON.parse(opts.body) });
+    return new Response(JSON.stringify({ id: `re_mock_${resendCalls.length}` }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  };
+
+  const mailBridge = new ResendMailBridge({
+    meshNode: mailMesh,
+    charterLedger: ledger,
+    domain: 'pineroot.net',
+    sendApiKey: 're_test_send_key',
+    fetchImpl: mockFetch,
+    enableOutboundRelay: true
+  });
+  await mailBridge.start();
+  mailServer = await mailBridge.startWebhookServer({ host: '127.0.0.1', port: 0 });
+
+  const relaySend1 = await execCli([
+    'mail',
+    'send',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--to',
+    'partner@example.org',
+    '--subject',
+    'Relay Hello',
+    '--body',
+    'Sent over authenticated relay.',
+    '--acknowledge-gateway',
+    '--mail-relay-url',
+    mailServer.outboundUrl,
+    '--json'
+  ]);
+  assert.equal(relaySend1.exitCode, 0, relaySend1.stderr);
+  const relayJson1 = JSON.parse(relaySend1.stdout);
+  assert.equal(relayJson1.deliveryStatus, 'sent');
+  assert.equal(relayJson1.providerId, 're_mock_1');
+  assert.equal(resendCalls.length, 1);
+  assert.equal(resendCalls[0].body.from, 'alice <alice@pineroot.net>');
+  assert.deepEqual(resendCalls[0].body.to, ['partner@example.org']);
+
+  // Second send without --mail-relay-url uses persisted config.mailRelayUrl
+  const relaySend2 = await execCli([
+    'mail',
+    'send',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--to',
+    'partner2@example.org',
+    '--subject',
+    'Relay Persisted',
+    '--body',
+    'Using persisted relay URL.',
+    '--acknowledge-gateway',
+    '--json'
+  ]);
+  assert.equal(relaySend2.exitCode, 0, relaySend2.stderr);
+  const relayJson2 = JSON.parse(relaySend2.stdout);
+  assert.equal(relayJson2.deliveryStatus, 'sent');
+  assert.equal(relayJson2.providerId, 're_mock_2');
+
+  // Verify cw status reflects mailRelayUrl, vpnGateways, and vpnDevices
+  const statusRes = await execCli([
+    'status',
+    '--dir',
+    aliceDir,
+    '--passphrase',
+    alicePass,
+    '--json'
+  ]);
+  assert.equal(statusRes.exitCode, 0, statusRes.stderr);
+  const statusJson = JSON.parse(statusRes.stdout);
+  assert.equal(statusJson.mailRelayUrl, mailServer.outboundUrl);
+  assert.equal(statusJson.vpnGateways, 1);
+  assert.equal(statusJson.vpnDevices, 2);
 });

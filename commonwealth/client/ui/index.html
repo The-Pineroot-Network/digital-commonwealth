@@ -23,6 +23,7 @@
         <button type="button" class="nav-tab" role="tab" id="tab-rooms" data-view="rooms" aria-selected="true" aria-controls="panel-rooms">Rooms</button>
         <button type="button" class="nav-tab" role="tab" id="tab-mail" data-view="mail" aria-selected="false" aria-controls="panel-mail">Mail</button>
         <button type="button" class="nav-tab" role="tab" id="tab-code" data-view="code" aria-selected="false" aria-controls="panel-code">Code</button>
+        <button type="button" class="nav-tab" role="tab" id="tab-vpn" data-view="vpn" aria-selected="false" aria-controls="panel-vpn">VPN</button>
         <button type="button" class="nav-tab" role="tab" id="tab-identity" data-view="identity" aria-selected="false" aria-controls="panel-identity">Identity and peers</button>
       </nav>
 
@@ -231,6 +232,112 @@
               <button type="submit" class="btn btn-secondary" id="repo-clone-btn">Clone repository bundle</button>
             </div>
           </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VPN view -->
+    <section class="view-panel" id="panel-vpn" role="tabpanel" aria-labelledby="tab-vpn" hidden>
+      <div class="split-layout">
+        <aside class="sidebar-column">
+          <div class="surface">
+            <div class="surface-head">
+              <h2>Exit gateways</h2>
+              <button type="button" class="btn btn-secondary btn-small" id="vpn-sync-btn">Sync feeds</button>
+            </div>
+            <ul class="item-list" id="vpn-gateways-list"></ul>
+          </div>
+
+          <div class="surface">
+            <h3>Register gateway</h3>
+            <form id="vpn-gateway-form" class="stack-form">
+              <label class="field">
+                <span>Gateway name</span>
+                <input type="text" id="vpn-gw-name-input" name="name" placeholder="pineroot-exit" required>
+              </label>
+              <label class="field">
+                <span>Gateway Ed25519 public key</span>
+                <input type="text" id="vpn-gw-pub-input" name="gatewayEd25519Pub" placeholder="64-character hex key" required>
+              </label>
+              <label class="field">
+                <span>Control URL (optional)</span>
+                <input type="text" id="vpn-gw-control-input" name="controlUrl" placeholder="http://127.0.0.1:49742">
+              </label>
+              <label class="field">
+                <span>Announcement feed key (optional)</span>
+                <input type="text" id="vpn-gw-feed-input" name="feedKeyHex" placeholder="64-character hex feed key">
+              </label>
+              <label class="field">
+                <span>Region (optional)</span>
+                <input type="text" id="vpn-gw-region-input" name="region" placeholder="us-east">
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary" id="vpn-gw-save-btn">Register gateway</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+
+        <div class="main-column">
+          <div class="surface">
+            <h3>Enroll device</h3>
+            <form id="vpn-enroll-form" class="stack-form">
+              <div class="two-column-grid vpn-enroll-grid">
+                <label class="field">
+                  <span>Exit gateway</span>
+                  <select id="vpn-enroll-gateway-select" name="gateway" required></select>
+                </label>
+                <label class="field">
+                  <span>Device name</span>
+                  <input type="text" id="vpn-enroll-device-input" name="deviceId" placeholder="phone or laptop" required>
+                </label>
+              </div>
+              <label class="field">
+                <span>Lease length (days)</span>
+                <input type="number" id="vpn-enroll-ttl-input" name="ttlDays" min="1" max="3650" value="90" required>
+              </label>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="vpn-enroll-btn">Enroll device</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="surface">
+            <div class="surface-head">
+              <h2>Enrolled devices</h2>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Device</th>
+                    <th>Gateway</th>
+                    <th>Tunnel IP</th>
+                    <th>Expires</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="vpn-devices-list"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="surface" id="vpn-config-card" hidden>
+            <div class="surface-head">
+              <div>
+                <h2 id="vpn-config-title">WireGuard configuration</h2>
+                <p class="meta-line" id="vpn-config-meta"></p>
+              </div>
+              <div class="form-actions">
+                <button type="button" class="btn btn-primary btn-small" id="vpn-config-download-btn">Download .conf</button>
+                <button type="button" class="btn btn-secondary btn-small" id="vpn-config-copy-btn">Copy config</button>
+              </div>
+            </div>
+            <div class="vpn-config-grid">
+              <pre class="vpn-config-pre" id="vpn-config-text"></pre>
+              <div class="vpn-qr-wrap" id="vpn-qr-container"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

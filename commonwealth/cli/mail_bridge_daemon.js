@@ -11,6 +11,7 @@ const { CharterLedger, generateEd25519Keypair } = require('../packages/charter')
 const { OperatorMeshNode, parseNumericEndpoint } = require('../packages/mesh');
 const {
   DEFAULT_MAIL_DOMAIN,
+  DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR,
   DEFAULT_RESEND_API_BASE,
   ResendMailBridge,
   decodeSvixSecret
@@ -20,9 +21,10 @@ const DEFAULT_DATA_DIR = '/var/lib/commonwealth-mail-bridge';
 const DEFAULT_BIND_HOST = '127.0.0.1';
 const DEFAULT_WEBHOOK_PORT = 49741;
 const DEFAULT_WEBHOOK_PATH = '/webhooks/resend';
+const DEFAULT_OUTBOUND_PATH = '/v1/outbound';
 const HEX_64_RE = /^[0-9a-fA-F]{64}$/;
 
-const USAGE_TEXT = `The Pineroot Network zero-plaintext inbound mail webhook bridge
+const USAGE_TEXT = `The Pineroot Network zero-plaintext inbound/outbound mail bridge
 
 Usage:
   mail_bridge_daemon.js [options]
@@ -36,10 +38,14 @@ Options:
   --bind-host <host>              Webhook HTTP bind host (env: CW_WEBHOOK_BIND_HOST, default: 127.0.0.1)
   --webhook-port <port>           Webhook HTTP port 0..65535 (env: CW_WEBHOOK_PORT, default: 49741)
   --webhook-path <path>           Webhook HTTP POST path (env: CW_WEBHOOK_PATH, default: /webhooks/resend)
+  --enable-outbound-relay         Enable authenticated outbound mail relay (env: CW_ENABLE_OUTBOUND_RELAY=1|true, default: false)
+  --outbound-path <path>          Outbound relay HTTP POST path (env: CW_OUTBOUND_PATH, default: /v1/outbound)
+  --outbound-rate-limit <n>       Per-member outbound messages per hour (env: CW_OUTBOUND_RATE_LIMIT_PER_HOUR, default: 20)
   --swarm-host <ip>               Public IP for OperatorMeshNode swarmHost (env: CW_SWARM_HOST)
   --swarm-port <port>             Fixed Hyperswarm UDP port 0..65535 (env: CW_SWARM_PORT, default: 0)
   --api-base-url <url>            Resend API base URL (env: CW_RESEND_API_BASE, default: https://api.resend.com)
   --receiving-api-key-file <path> File containing Resend receiving API key (env: CW_RESEND_RECEIVING_API_KEY / CW_RESEND_API_KEY)
+  --send-api-key-file <path>      Optional file containing Resend send API key (env: CW_RESEND_SEND_API_KEY_FILE / CW_RESEND_SEND_API_KEY)
   --webhook-secret-file <path>    File containing Svix whsec_ webhook signing secret (env: CW_RESEND_WEBHOOK_SECRET)
   -h, --help                      Show this help text and exit
 `;
@@ -48,6 +54,33 @@ function nonEmptyString(value) {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function parseBooleanEnv(value) {
+  const clean = nonEmptyString(value);
+  if (!clean) return false;
+  const lower = clean.toLowerCase();
+  if (lower === '1' || lower === 'true') return true;
+  if (lower === '0' || lower === 'false') return false;
+  throw new Error(`CW_ENABLE_OUTBOUND_RELAY must be 1, true, 0, or false, got: ${value}`);
+}
+
+function parsePositiveInt(raw, label) {
+  if (typeof raw === 'number') {
+    if (!Number.isInteger(raw) || raw <= 0) {
+      throw new Error(`${label} must be a positive integer, got: ${raw}`);
+    }
+    return raw;
+  }
+  const text = String(raw).trim();
+  if (!/^\d+$/.test(text)) {
+    throw new Error(`${label} must be a positive integer, got: ${raw}`);
+  }
+  const val = Number(text);
+  if (!Number.isInteger(val) || val <= 0) {
+    throw new Error(`${label} must be a positive integer, got: ${raw}`);
+  }
+  return val;
 }
 
 function dedupePreserveOrder(items) {
@@ -144,10 +177,14 @@ function parseMailBridgeConfig(argv = process.argv.slice(2), env = process.env) 
       'bind-host': { type: 'string' },
       'webhook-port': { type: 'string' },
       'webhook-path': { type: 'string' },
+      'enable-outbound-relay': { type: 'boolean', default: false },
+      'outbound-path': { type: 'string' },
+      'outbound-rate-limit': { type: 'string' },
       'swarm-host': { type: 'string' },
       'swarm-port': { type: 'string' },
       'api-base-url': { type: 'string' },
       'receiving-api-key-file': { type: 'string' },
+      'send-api-key-file': { type: 'string' },
       'webhook-secret-file': { type: 'string' },
       help: { type: 'boolean', short: 'h', default: false }
     },
@@ -205,6 +242,24 @@ function parseMailBridgeConfig(argv = process.argv.slice(2), env = process.env) 
     throw new Error(`webhook-path must start with "/", got: ${webhookPath}`);
   }
 
+  const enableOutboundRelay =
+    Boolean(values['enable-outbound-relay']) || parseBooleanEnv(env.CW_ENABLE_OUTBOUND_RELAY);
+
+  const outboundPath =
+    nonEmptyString(values['outbound-path']) ||
+    nonEmptyString(env.CW_OUTBOUND_PATH) ||
+    DEFAULT_OUTBOUND_PATH;
+  if (!outboundPath.startsWith('/')) {
+    throw new Error(`outbound-path must start with "/", got: ${outboundPath}`);
+  }
+
+  const outboundRateLimitPerHour = parsePositiveInt(
+    nonEmptyString(values['outbound-rate-limit']) ||
+      nonEmptyString(env.CW_OUTBOUND_RATE_LIMIT_PER_HOUR) ||
+      String(DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR),
+    'outbound-rate-limit'
+  );
+
   const swarmHost =
     nonEmptyString(values['swarm-host']) || nonEmptyString(env.CW_SWARM_HOST) || null;
   if (swarmHost && (!net.isIP(swarmHost) || swarmHost === '0.0.0.0' || swarmHost === '::')) {
@@ -234,6 +289,13 @@ function parseMailBridgeConfig(argv = process.argv.slice(2), env = process.env) 
     );
   }
 
+  const sendKeyFile =
+    nonEmptyString(values['send-api-key-file']) ||
+    nonEmptyString(env.CW_RESEND_SEND_API_KEY_FILE);
+  const sendApiKey = sendKeyFile
+    ? readSecretFileSync(sendKeyFile, '--send-api-key-file')
+    : nonEmptyString(env.CW_RESEND_SEND_API_KEY) || receivingApiKey;
+
   const webhookSecretFile =
     nonEmptyString(values['webhook-secret-file']) ||
     nonEmptyString(env.CW_RESEND_WEBHOOK_SECRET_FILE);
@@ -257,10 +319,14 @@ function parseMailBridgeConfig(argv = process.argv.slice(2), env = process.env) 
     bindHost,
     webhookPort,
     webhookPath,
+    enableOutboundRelay,
+    outboundPath,
+    outboundRateLimitPerHour,
     swarmHost,
     swarmPort,
     apiBaseUrl,
     receivingApiKey,
+    sendApiKey,
     webhookSecret
   };
 }
@@ -331,6 +397,17 @@ async function startMailBridgeDaemon(config = {}) {
   if (!webhookPath.startsWith('/')) {
     throw new Error(`webhookPath must start with "/", got: ${webhookPath}`);
   }
+  const enableOutboundRelay = Boolean(config.enableOutboundRelay);
+  const outboundPath = nonEmptyString(config.outboundPath) || DEFAULT_OUTBOUND_PATH;
+  if (!outboundPath.startsWith('/')) {
+    throw new Error(`outboundPath must start with "/", got: ${outboundPath}`);
+  }
+  const outboundRateLimitPerHour = parsePositiveInt(
+    config.outboundRateLimitPerHour !== undefined
+      ? config.outboundRateLimitPerHour
+      : DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR,
+    'outboundRateLimitPerHour'
+  );
   const swarmHost = nonEmptyString(config.swarmHost) || null;
   const swarmPort = parsePort(
     config.swarmPort !== undefined ? config.swarmPort : 0,
@@ -346,6 +423,10 @@ async function startMailBridgeDaemon(config = {}) {
   if (!receivingApiKey) {
     throw new Error('receivingApiKey is required');
   }
+
+  const sendApiKey = config.sendApiKeyFile
+    ? readSecretFileSync(config.sendApiKeyFile, 'sendApiKeyFile')
+    : nonEmptyString(config.sendApiKey) || receivingApiKey;
 
   const webhookSecret = config.webhookSecretFile
     ? readSecretFileSync(config.webhookSecretFile, 'webhookSecretFile')
@@ -514,7 +595,10 @@ async function startMailBridgeDaemon(config = {}) {
       domain,
       apiBaseUrl,
       receivingApiKey,
-      webhookSecret
+      sendApiKey,
+      webhookSecret,
+      enableOutboundRelay,
+      outboundRateLimitPerHour
     });
 
     const originalHandleWebhook = bridge.handleWebhookPayload.bind(bridge);
@@ -534,11 +618,30 @@ async function startMailBridgeDaemon(config = {}) {
       return res;
     };
 
+    const originalHandleOutboundRelay = bridge.handleAuthenticatedOutboundRelay.bind(bridge);
+    bridge.handleAuthenticatedOutboundRelay = async (signedRequest, opts) => {
+      await syncCharterLedger({ minBlocks: 0, timeoutMs: 1500 }).catch(() => {});
+      const res = await originalHandleOutboundRelay(signedRequest, opts);
+      if (res && res.resendEmailId) {
+        process.stdout.write(
+          `${JSON.stringify({
+            event: 'outbound_mail_relayed',
+            envelopeId: res.envelopeId,
+            resendEmailId: res.resendEmailId,
+            memberId: signedRequest && signedRequest.memberId ? signedRequest.memberId : null
+          })}\n`
+        );
+      }
+      return res;
+    };
+
     await bridge.start();
     httpHandle = await bridge.startWebhookServer({
       host: bindHost,
       port: webhookPort,
-      webhookPath
+      webhookPath,
+      outboundPath,
+      enableOutboundRelay
     });
 
     const gatewayInfoPath = path.join(dataDir, 'gateway-info.json');
@@ -546,7 +649,9 @@ async function startMailBridgeDaemon(config = {}) {
       domain,
       gatewayFeedKeyHex: bridge.gatewayFeedKeyHex,
       gatewayEd25519Pub: bridgeIdentity.ed25519Pub,
-      webhookPath
+      webhookPath,
+      outboundRelayEnabled: enableOutboundRelay,
+      outboundPath: enableOutboundRelay ? outboundPath : null
     };
     await fs.writeFile(gatewayInfoPath, `${JSON.stringify(gatewayInfo, null, 2)}\n`, {
       encoding: 'utf8',
@@ -579,6 +684,9 @@ async function startMailBridgeDaemon(config = {}) {
       domain,
       webhookEndpoint: httpHandle.url,
       webhookPath,
+      outboundRelayEnabled: enableOutboundRelay,
+      outboundPath: enableOutboundRelay ? outboundPath : null,
+      outboundEndpoint: httpHandle.outboundUrl,
       swarmEndpoint,
       gatewayFeedKeyHex: bridge.gatewayFeedKeyHex,
       gatewayEd25519Pub: bridgeIdentity.ed25519Pub,
@@ -625,6 +733,9 @@ async function main() {
       domain: daemon.domain,
       webhookEndpoint: daemon.webhookEndpoint,
       webhookPath: daemon.webhookPath,
+      outboundRelayEnabled: daemon.outboundRelayEnabled,
+      outboundPath: daemon.outboundPath,
+      outboundEndpoint: daemon.outboundEndpoint,
       swarmEndpoint: daemon.swarmEndpoint,
       gatewayFeedKeyHex: daemon.gatewayFeedKeyHex,
       gatewayEd25519Pub: daemon.gatewayEd25519Pub,

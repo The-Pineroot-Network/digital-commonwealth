@@ -6,7 +6,9 @@ const { URL } = require('node:url');
 
 const {
   generateEd25519Keypair,
-  sealCorrespondenceEnvelope
+  sealCorrespondenceEnvelope,
+  signDomain,
+  verifyDomain
 } = require('../../packages/charter');
 const { BridgePolicyError, BridgeVerificationError } = require('../errors');
 const {
@@ -19,6 +21,9 @@ const DEFAULT_RESEND_API_BASE = 'https://api.resend.com';
 const DEFAULT_MAIL_DOMAIN = 'pineroot.net';
 const RESEND_BRIDGE_USER_AGENT = 'pineroot-mail-bridge/0.1.0';
 const EXTERNAL_MAIL_CONTEXT = 'cw-external-mail-v1';
+const MAIL_OUTBOUND_RELAY_DOMAIN = 'cw:mail-outbound-relay:v1';
+const DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR = 20;
+const MAX_SEEN_OUTBOUND_NONCES = 4096;
 
 const BASE64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -384,6 +389,127 @@ function extractHeaderValue(headers, targetName) {
   return null;
 }
 
+function createSignedOutboundRelayRequest({
+  identity,
+  domain = DEFAULT_MAIL_DOMAIN,
+  envelope,
+  fromDisplayName = null,
+  replyTo = null,
+  now = Math.floor(Date.now() / 1000)
+}) {
+  if (!identity || typeof identity !== 'object' || !identity.id || !identity.ed25519SeedHex) {
+    throw new BridgePolicyError('identity with id and ed25519SeedHex is required', 'INVALID_IDENTITY');
+  }
+  if (!envelope || typeof envelope !== 'object') {
+    throw new BridgePolicyError('envelope object is required', 'INVALID_PREPARED_ENVELOPE');
+  }
+  const normalizedDomain = String(domain || DEFAULT_MAIL_DOMAIN).trim().toLowerCase();
+  const payload = {
+    memberId: identity.id,
+    fromHandle: normalizeMemberHandle(identity.label),
+    fromDisplayName: fromDisplayName || null,
+    domain: normalizedDomain,
+    envelopeId: envelope.envelopeId,
+    toExternalAddress: envelope.toExternalAddress,
+    subject: String(envelope.subject || ''),
+    body: String(envelope.body || ''),
+    replyTo: replyTo || envelope.replyTo || null,
+    inReplyTo: envelope.inReplyTo || null,
+    acknowledgeUnencryptedGateway: Boolean(
+      envelope.confidentialityIndicator === EXTERNAL_INDICATOR &&
+      envelope.queuedForTier3Gateway === true
+    ),
+    requestedAt: now,
+    nonce: crypto.randomBytes(16).toString('hex')
+  };
+  const signature = signDomain(MAIL_OUTBOUND_RELAY_DOMAIN, payload, identity.ed25519SeedHex);
+  return {
+    ...payload,
+    signature
+  };
+}
+
+async function sendOutboundRelayRequest({
+  relayUrl,
+  signedRequest,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 10000
+}) {
+  if (typeof fetchImpl !== 'function') {
+    throw new BridgePolicyError('fetch implementation is required', 'MISSING_FETCH_IMPL');
+  }
+  if (!relayUrl || typeof relayUrl !== 'string') {
+    throw new BridgePolicyError('relayUrl is required', 'INVALID_RELAY_URL');
+  }
+  if (!signedRequest || typeof signedRequest !== 'object') {
+    throw new BridgePolicyError('signedRequest object is required', 'INVALID_OUTBOUND_REQUEST');
+  }
+
+  const parsedUrl = new URL(relayUrl);
+  if (!parsedUrl.pathname || parsedUrl.pathname === '/') {
+    parsedUrl.pathname = '/v1/outbound';
+  }
+  const targetUrl = parsedUrl.toString();
+
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer = null;
+  if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) {
+    timer = setTimeout(() => controller.abort(), timeoutMs);
+  }
+
+  let resp;
+  try {
+    resp = await fetchImpl(targetUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'User-Agent': RESEND_BRIDGE_USER_AGENT
+      },
+      body: JSON.stringify(signedRequest),
+      ...(controller ? { signal: controller.signal } : {})
+    });
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+
+  const data = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    const errCode =
+      data && typeof data.error === 'string' && data.error.trim().length > 0
+        ? data.error.trim()
+        : `HTTP_${resp.status}`;
+    const errMessage =
+      data && typeof data.message === 'string' && data.message.trim().length > 0
+        ? data.message.trim()
+        : `Outbound relay request failed (${errCode}, HTTP ${resp.status})`;
+
+    if (
+      resp.status === 400 ||
+      resp.status === 401 ||
+      resp.status === 502 ||
+      errCode === 'RESEND_API_ERROR' ||
+      errCode === 'MEMBER_NOT_ACTIVE' ||
+      errCode.startsWith('OUTBOUND_SIGNATURE') ||
+      errCode.startsWith('OUTBOUND_TIMESTAMP') ||
+      errCode.startsWith('OUTBOUND_REPLAY')
+    ) {
+      throw new BridgeVerificationError(errMessage, errCode, { status: resp.status });
+    }
+    throw new BridgePolicyError(errMessage, errCode, { status: resp.status });
+  }
+
+  return {
+    resendEmailId: data.resendEmailId,
+    envelopeId: data.envelopeId,
+    from: data.from,
+    to: data.to,
+    confidentialityIndicator: data.confidentialityIndicator
+  };
+}
+
 class ResendMailBridge {
   constructor({
     meshNode,
@@ -397,7 +523,9 @@ class ResendMailBridge {
     operatorMirrors = [],
     fetchImpl = globalThis.fetch,
     feedAlias = 'mail-gateway-outbox',
-    maxSeenIds = 2048
+    maxSeenIds = 2048,
+    enableOutboundRelay = false,
+    outboundRateLimitPerHour = DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR
   } = {}) {
     if (!meshNode || typeof meshNode.openLocalFeed !== 'function') {
       throw new BridgePolicyError('meshNode with openLocalFeed() is required', 'INVALID_MESH_NODE');
@@ -429,11 +557,19 @@ class ResendMailBridge {
     this.fetchImpl = fetchImpl;
     this.feedAlias = String(feedAlias || 'mail-gateway-outbox');
     this.maxSeenIds = Number.isInteger(maxSeenIds) && maxSeenIds > 0 ? maxSeenIds : 2048;
+    this.enableOutboundRelay = Boolean(enableOutboundRelay);
+    const parsedRateLimit = Number(outboundRateLimitPerHour);
+    this.outboundRateLimitPerHour =
+      Number.isInteger(parsedRateLimit) && parsedRateLimit > 0
+        ? parsedRateLimit
+        : DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR;
 
     this._outboxCore = null;
     this.gatewayFeedKeyHex = null;
     this._seenSvixIds = new Set();
     this._seenEmailIds = new Set();
+    this._seenOutboundNonces = new Set();
+    this._outboundTimestampsByMember = new Map();
   }
 
   _recordSeenId(set, id) {
@@ -712,10 +848,137 @@ class ResendMailBridge {
     };
   }
 
+  async handleAuthenticatedOutboundRelay(
+    signedRequest,
+    { nowSeconds = Math.floor(Date.now() / 1000), toleranceSeconds = 300 } = {}
+  ) {
+    if (this.enableOutboundRelay !== true) {
+      throw new BridgePolicyError(
+        'Outbound mail relay is disabled on this bridge',
+        'OUTBOUND_RELAY_DISABLED'
+      );
+    }
+    if (!signedRequest || typeof signedRequest !== 'object' || Array.isArray(signedRequest)) {
+      throw new BridgeVerificationError(
+        'Outbound relay request must be a JSON object',
+        'INVALID_OUTBOUND_REQUEST'
+      );
+    }
+
+    const requestedAt = signedRequest.requestedAt;
+    if (
+      typeof requestedAt !== 'number' ||
+      !Number.isSafeInteger(requestedAt) ||
+      Math.abs(nowSeconds - requestedAt) > toleranceSeconds
+    ) {
+      throw new BridgeVerificationError(
+        'Outbound relay request timestamp is invalid or expired',
+        'OUTBOUND_TIMESTAMP_EXPIRED'
+      );
+    }
+
+    const nonce = typeof signedRequest.nonce === 'string' ? signedRequest.nonce.trim() : '';
+    if (!nonce || this._seenOutboundNonces.has(nonce)) {
+      throw new BridgeVerificationError(
+        'Outbound relay request nonce is missing or replayed',
+        'OUTBOUND_REPLAY_DETECTED'
+      );
+    }
+
+    const reqDomain =
+      typeof signedRequest.domain === 'string' ? signedRequest.domain.trim().toLowerCase() : '';
+    if (!reqDomain || reqDomain !== this.domain) {
+      throw new BridgePolicyError(
+        `Outbound relay domain "${reqDomain}" does not match bridge domain "${this.domain}"`,
+        'OUTBOUND_DOMAIN_MISMATCH'
+      );
+    }
+
+    const memberId = typeof signedRequest.memberId === 'string' ? signedRequest.memberId.trim() : '';
+    const snap = this.charterLedger.snapshot();
+    const member = memberId && snap && snap.members ? snap.members[memberId] : null;
+    if (!member || member.active !== true) {
+      throw new BridgeVerificationError(
+        'Member is not active in the charter ledger',
+        'MEMBER_NOT_ACTIVE'
+      );
+    }
+
+    const { signature, ...payloadWithoutSignature } = signedRequest;
+    if (
+      typeof signature !== 'string' ||
+      !verifyDomain(MAIL_OUTBOUND_RELAY_DOMAIN, payloadWithoutSignature, signature, member.ed25519Pub)
+    ) {
+      throw new BridgeVerificationError(
+        'Invalid outbound relay request signature',
+        'OUTBOUND_SIGNATURE_INVALID'
+      );
+    }
+
+    const expectedHandle = normalizeMemberHandle(member.label);
+    const requestedHandle = normalizeMemberHandle(signedRequest.fromHandle);
+    if (!expectedHandle || requestedHandle !== expectedHandle) {
+      throw new BridgePolicyError(
+        'fromHandle does not match active member handle',
+        'FROM_HANDLE_MISMATCH'
+      );
+    }
+
+    if (signedRequest.acknowledgeUnencryptedGateway !== true) {
+      throw new BridgePolicyError(
+        'Explicit external unencrypted gateway consent is required',
+        'EXTERNAL_CONSENT_REQUIRED'
+      );
+    }
+
+    const windowStart = nowSeconds - 3600;
+    const existingTimestamps = this._outboundTimestampsByMember.get(memberId) || [];
+    const recentTimestamps = existingTimestamps.filter((ts) => ts > windowStart);
+    if (recentTimestamps.length >= this.outboundRateLimitPerHour) {
+      this._outboundTimestampsByMember.set(memberId, recentTimestamps);
+      throw new BridgePolicyError(
+        `Outbound rate limit of ${this.outboundRateLimitPerHour} messages per hour exceeded`,
+        'OUTBOUND_RATE_LIMIT_EXCEEDED'
+      );
+    }
+
+    this._seenOutboundNonces.add(nonce);
+    while (this._seenOutboundNonces.size > MAX_SEEN_OUTBOUND_NONCES) {
+      const oldest = this._seenOutboundNonces.values().next().value;
+      this._seenOutboundNonces.delete(oldest);
+    }
+
+    recentTimestamps.push(nowSeconds);
+    this._outboundTimestampsByMember.set(memberId, recentTimestamps);
+
+    const preparedEnvelope = {
+      envelopeId:
+        typeof signedRequest.envelopeId === 'string' && signedRequest.envelopeId.trim().length > 0
+          ? signedRequest.envelopeId.trim()
+          : `env-${crypto.randomBytes(12).toString('hex')}`,
+      toExternalAddress: signedRequest.toExternalAddress,
+      subject: String(signedRequest.subject || ''),
+      body: String(signedRequest.body || ''),
+      replyTo: signedRequest.replyTo || null,
+      inReplyTo: signedRequest.inReplyTo || null,
+      confidentialityIndicator: EXTERNAL_INDICATOR,
+      queuedForTier3Gateway: true
+    };
+
+    return this.sendOutboundEnvelope({
+      preparedEnvelope,
+      fromHandle: expectedHandle,
+      fromDisplayName: signedRequest.fromDisplayName || null,
+      replyTo: signedRequest.replyTo || null
+    });
+  }
+
   async startWebhookServer({
     host = '127.0.0.1',
     port = 0,
     webhookPath = '/webhooks/resend',
+    outboundPath = '/v1/outbound',
+    enableOutboundRelay = this.enableOutboundRelay,
     maxBodyBytes = 262144
   } = {}) {
     const sendJson = (res, statusCode, bodyObj) => {
@@ -730,6 +993,39 @@ class ResendMailBridge {
       res.end(encoded);
     };
 
+    const readRequestBody = (req, res, onComplete) => {
+      const chunks = [];
+      let totalBytes = 0;
+      let aborted = false;
+
+      req.on('data', (chunk) => {
+        if (aborted) {
+          return;
+        }
+        totalBytes += chunk.length;
+        if (totalBytes > maxBodyBytes) {
+          aborted = true;
+          sendJson(res, 413, { ok: false, error: 'PAYLOAD_TOO_LARGE' });
+          req.destroy();
+          return;
+        }
+        chunks.push(chunk);
+      });
+
+      req.on('end', () => {
+        if (aborted) {
+          return;
+        }
+        onComplete(Buffer.concat(chunks));
+      });
+
+      req.on('error', () => {
+        if (!aborted) {
+          sendJson(res, 400, { ok: false, error: 'REQUEST_STREAM_ERROR' });
+        }
+      });
+    };
+
     const server = http.createServer((req, res) => {
       const reqUrl = new URL(req.url || '/', 'http://localhost');
       if (req.method === 'GET' && reqUrl.pathname === '/healthz') {
@@ -737,36 +1033,16 @@ class ResendMailBridge {
           ok: true,
           domain: this.domain,
           gatewayFeedKeyHex: this.gatewayFeedKeyHex,
-          gatewayEd25519Pub: this.bridgeIdentity.ed25519Pub
+          gatewayEd25519Pub: this.bridgeIdentity.ed25519Pub,
+          outboundRelayEnabled: Boolean(enableOutboundRelay),
+          outboundPath: enableOutboundRelay ? outboundPath : null
         });
         return;
       }
 
       if (req.method === 'POST' && reqUrl.pathname === webhookPath) {
-        const chunks = [];
-        let totalBytes = 0;
-        let aborted = false;
-
-        req.on('data', (chunk) => {
-          if (aborted) {
-            return;
-          }
-          totalBytes += chunk.length;
-          if (totalBytes > maxBodyBytes) {
-            aborted = true;
-            sendJson(res, 413, { ok: false, error: 'PAYLOAD_TOO_LARGE' });
-            req.destroy();
-            return;
-          }
-          chunks.push(chunk);
-        });
-
-        req.on('end', async () => {
-          if (aborted) {
-            return;
-          }
+        readRequestBody(req, res, async (rawBuf) => {
           try {
-            const rawBuf = Buffer.concat(chunks);
             const result = await this.handleWebhookPayload(rawBuf, req.headers);
             sendJson(res, 200, { ok: true, ...result });
           } catch (err) {
@@ -787,10 +1063,45 @@ class ResendMailBridge {
             sendJson(res, 500, { ok: false, error: 'INTERNAL_BRIDGE_ERROR' });
           }
         });
+        return;
+      }
 
-        req.on('error', () => {
-          if (!aborted) {
-            sendJson(res, 400, { ok: false, error: 'REQUEST_STREAM_ERROR' });
+      if (enableOutboundRelay && req.method === 'POST' && reqUrl.pathname === outboundPath) {
+        readRequestBody(req, res, async (rawBuf) => {
+          let parsed;
+          try {
+            parsed = JSON.parse(rawBuf.toString('utf8'));
+          } catch {
+            sendJson(res, 400, {
+              ok: false,
+              error: 'INVALID_JSON',
+              message: 'Invalid JSON request body'
+            });
+            return;
+          }
+          try {
+            const result = await this.handleAuthenticatedOutboundRelay(parsed);
+            sendJson(res, 200, { ok: true, ...result });
+          } catch (err) {
+            if (err instanceof BridgePolicyError) {
+              let status = 422;
+              if (err.code === 'OUTBOUND_RATE_LIMIT_EXCEEDED') {
+                status = 429;
+              } else if (
+                err.code === 'FROM_HANDLE_MISMATCH' ||
+                err.code === 'OUTBOUND_RELAY_DISABLED'
+              ) {
+                status = 403;
+              }
+              sendJson(res, status, { ok: false, error: err.code, message: err.message });
+              return;
+            }
+            if (err instanceof BridgeVerificationError) {
+              const status = err.code === 'RESEND_API_ERROR' ? 502 : 401;
+              sendJson(res, status, { ok: false, error: err.code, message: err.message });
+              return;
+            }
+            sendJson(res, 500, { ok: false, error: 'INTERNAL_BRIDGE_ERROR' });
           }
         });
         return;
@@ -814,6 +1125,7 @@ class ResendMailBridge {
       host,
       port: boundPort,
       url: `http://${host}:${boundPort}${webhookPath}`,
+      outboundUrl: enableOutboundRelay ? `http://${host}:${boundPort}${outboundPath}` : null,
       close: () =>
         new Promise((resolve, reject) => {
           server.close((err) => (err ? reject(err) : resolve()));
@@ -827,6 +1139,8 @@ module.exports = {
   DEFAULT_MAIL_DOMAIN,
   RESEND_BRIDGE_USER_AGENT,
   EXTERNAL_MAIL_CONTEXT,
+  MAIL_OUTBOUND_RELAY_DOMAIN,
+  DEFAULT_OUTBOUND_RATE_LIMIT_PER_HOUR,
   decodeSvixSecret,
   verifyResendWebhookSignature,
   signResendWebhookPayload,
@@ -834,5 +1148,7 @@ module.exports = {
   normalizeMemberHandle,
   resolveCharterRecipients,
   stripHtmlToText,
+  createSignedOutboundRelayRequest,
+  sendOutboundRelayRequest,
   ResendMailBridge
 };

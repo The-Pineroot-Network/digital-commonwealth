@@ -18,6 +18,8 @@
   --teal-wash: #e4efee;
   --danger: #8c2d23;
   --danger-wash: #f6e7e5;
+  --qr-bg: #ffffff;
+  --qr-fg: #000000;
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "URW Palladio L", P052, "Book Antiqua", Georgia, serif;
   --mono: ui-monospace, "Aporetic Sans Mono", "Iosevka", "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
   --radius-inline: 3px;
@@ -715,4 +717,67 @@ code, pre, .mono {
 
 .data-table td {
   font-variant-numeric: tabular-nums;
+}
+
+/* WireGuard VPN view */
+
+.vpn-enroll-grid {
+  margin-top: 0;
+}
+
+.vpn-device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.vpn-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .vpn-config-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vpn-config-pre {
+  margin: 0;
+  padding: 0.875rem;
+  background-color: var(--paper-deep);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-control);
+  font-family: var(--mono);
+  font-size: 0.825rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vpn-qr-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0.5rem;
+  background-color: var(--paper-deep);
+  border: 1px solid var(--paper-edge);
+  border-radius: var(--radius-control);
+}
+
+.vpn-qr-svg {
+  display: block;
+  width: 200px;
+  height: 200px;
+  background-color: var(--qr-bg);
+}
+
+.vpn-qr-bg {
+  fill: var(--qr-bg);
+}
+
+.vpn-qr-module {
+  fill: var(--qr-fg);
 }
