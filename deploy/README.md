@@ -143,8 +143,12 @@ Import `nixosModules.commonwealth-vpn-gateway` ([vpn-gateway-module.nix](../nix/
     charterFeedKeyHex = "0000000000000000000000000000000000000000000000000000000000000000";
     interfaceName = "wg0";
     listenPort = 51820;
+    externalInterface = "ens3";
+    externalInterface6 = "ens4"; # optional when IPv6 uses a second uplink NIC
     publicEndpointHost = "198.51.100.10";
     subnetCidr = "10.66.0.0/24";
+    ipv6SubnetCidr = "fd70:696e:6572:66::/64";
+    ipv6GatewayAddress = "fd70:696e:6572:66::1/64";
     enableLocalDns = true;
     blockOutboundSmtp = true;
     isolateHostServices = true;
